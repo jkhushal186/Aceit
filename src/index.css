@@ -464,15 +464,19 @@ body,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  justify-content: center;
+  gap: 5px;
+  width: min(92vw, 420px);
+  margin: clamp(14px, 3.2vh, 26px) auto 8px;
+  padding: 0 12px;
   overflow: hidden;
   text-align: center;
-  color: #111827;
+  color: #263445;
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-  font-size: 12px;
-  line-height: 1.35;
-  letter-spacing: 0.015em;
-  font-weight: 700;
+  font-size: clamp(20px, 5.4vw, 25px);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  font-weight: 650;
 }
 
 .ace-trade-tagline-line {
@@ -486,8 +490,10 @@ body,
 
 .ace-trade-tagline-second {
   animation-delay: 0.82s;
-  color: #15803D;
-  font-weight: 800;
+  color: #0F8B61;
+  font-size: clamp(22px, 5.9vw, 27px);
+  font-weight: 850;
+  letter-spacing: 0.015em;
 }
 
 /* Bottom-to-top green liquid fill for Sign In button */
