@@ -689,6 +689,206 @@ app.get('/api/bse-directory', async (req, res) => {
   }
 });
 
+
+interface NseSectorDirectoryEntry {
+  symbol: string;
+  name: string;
+  industry: string;
+  yahooSymbol: string;
+}
+
+const NSE_TOTAL_MARKET_URLS = [
+  'https://nsearchives.nseindia.com/content/indices/ind_niftytotalmarket_list.csv',
+  'https://www.niftyindices.com/IndexConstituent/ind_niftytotalmarket_list.csv',
+];
+const NSE_SECTOR_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+let nseSectorDirectoryCache: {
+  expiresAt: number;
+  items: NseSectorDirectoryEntry[];
+  source: string;
+} | null = null;
+let nseSectorDirectoryInflight: Promise<{
+  items: NseSectorDirectoryEntry[];
+  source: string;
+}> | null = null;
+
+// Map the app's visible sector groups to official NSE Indices industry labels.
+// This is deliberately based on industry labels, not guessed ticker lists.
+const NSE_SECTOR_INDUSTRY_RULES: Record<string, RegExp> = {
+  'sec-it': /(information technology|it\s*[-&]\s*(software|services)|software|computer software)/i,
+  'sec-auto': /(automobiles?|auto components?|auto ancillaries|tyres|automotive)/i,
+  'sec-psu': /(public sector banks?|state owned banks?)/i,
+  'sec-bank': /(^banks?$|private sector banks?|banking)/i,
+  'sec-fin': /(finance|financial services|capital markets|insurance|investment banking|nbfc|housing finance|microfinance|asset management)/i,
+  'sec-pharma': /(pharmaceuticals?|biotechnology|drug formulation)/i,
+  'sec-metal': /(metals?|mining|iron\s*&\s*steel|aluminium|copper|zinc|minerals)/i,
+  'sec-realty': /(realty|real estate|reit)/i,
+  'sec-fmcg': /(fmcg|food products|beverages|tobacco|personal care|household products|consumer staples)/i,
+  'sec-media': /(media|entertainment|broadcasting|publishing)/i,
+  'sec-energy': /(oil|gas|refineries|petroleum|consumable fuels)/i,
+  'sec-power': /(power|electric utilities|renewable energy|generation|transmission|distribution)/i,
+  'sec-infra': /(capital goods|construction|engineering|infrastructure|industrial products|industrial manufacturing|logistics)/i,
+  'sec-consumer': /(consumer durables|consumer services|retailing|apparel|hotels|restaurants|leisure)/i,
+  'sec-defence': /(aerospace|defen[cs]e)/i,
+  'sec-telecom': /(telecom|telecommunication)/i,
+  'sec-chem': /(chemicals?|fertilizers?|agrochemicals?)/i,
+};
+
+function parseNseCsv(csvText: string): string[][] {
+  const text = csvText.replace(/^\uFEFF/, '');
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = '';
+  let quoted = false;
+
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === '"') {
+      if (quoted && text[i + 1] === '"') {
+        field += '"';
+        i += 1;
+      } else {
+        quoted = !quoted;
+      }
+    } else if (ch === ',' && !quoted) {
+      row.push(field.trim());
+      field = '';
+    } else if ((ch === '\n' || ch === '\r') && !quoted) {
+      if (ch === '\r' && text[i + 1] === '\n') i += 1;
+      row.push(field.trim());
+      field = '';
+      if (row.some((cell) => cell.length > 0)) rows.push(row);
+      row = [];
+    } else {
+      field += ch;
+    }
+  }
+
+  if (field.length > 0 || row.length > 0) {
+    row.push(field.trim());
+    if (row.some((cell) => cell.length > 0)) rows.push(row);
+  }
+  return rows;
+}
+
+async function loadNseSectorDirectory(): Promise<{
+  items: NseSectorDirectoryEntry[];
+  source: string;
+}> {
+  if (nseSectorDirectoryCache && nseSectorDirectoryCache.expiresAt > Date.now()) {
+    return {
+      items: nseSectorDirectoryCache.items,
+      source: nseSectorDirectoryCache.source,
+    };
+  }
+  if (nseSectorDirectoryInflight) return nseSectorDirectoryInflight;
+
+  nseSectorDirectoryInflight = (async () => {
+    let lastError = 'NSE Total Market constituent file unavailable';
+
+    for (const url of NSE_TOTAL_MARKET_URLS) {
+      try {
+        const resp = await fetch(url, {
+          headers: {
+            'User-Agent': YAHOO_HEADERS['User-Agent'],
+            Accept: 'text/csv,text/plain,application/octet-stream,*/*',
+            Referer: 'https://www.niftyindices.com/',
+          },
+          signal: AbortSignal.timeout(15000),
+        });
+        if (!resp.ok) {
+          lastError = `NSE constituent source HTTP ${resp.status}`;
+          continue;
+        }
+
+        const rows = parseNseCsv(await resp.text());
+        if (rows.length < 2) {
+          lastError = 'NSE constituent file returned no rows';
+          continue;
+        }
+
+        const headers = rows[0].map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
+        const symbolIdx = headers.findIndex((h) => h === 'symbol' || h.endsWith('symbol'));
+        const industryIdx = headers.findIndex((h) => h.includes('industry'));
+        const companyIdx = headers.findIndex((h) => h.includes('companyname') || h === 'company' || h === 'name');
+        const seriesIdx = headers.findIndex((h) => h === 'series');
+
+        if (symbolIdx < 0 || industryIdx < 0) {
+          lastError = 'NSE constituent file did not include Symbol and Industry columns';
+          continue;
+        }
+
+        const bySymbol = new Map<string, NseSectorDirectoryEntry>();
+        for (const cells of rows.slice(1)) {
+          const symbol = String(cells[symbolIdx] || '').trim().toUpperCase();
+          const industry = String(cells[industryIdx] || '').trim();
+          const name = String((companyIdx >= 0 ? cells[companyIdx] : '') || symbol).trim();
+          const series = seriesIdx >= 0 ? String(cells[seriesIdx] || '').trim().toUpperCase() : 'EQ';
+          if (!symbol || !industry || (series && series !== 'EQ')) continue;
+          if (!/^[A-Z0-9&.\-_]{1,30}$/.test(symbol) || bySymbol.has(symbol)) continue;
+
+          bySymbol.set(symbol, {
+            symbol,
+            name,
+            industry,
+            yahooSymbol: `${symbol}.NS`,
+          });
+        }
+
+        const items = Array.from(bySymbol.values()).sort((a, b) => a.symbol.localeCompare(b.symbol));
+        if (items.length === 0) {
+          lastError = 'NSE constituent file contained no eligible equity rows';
+          continue;
+        }
+
+        nseSectorDirectoryCache = {
+          expiresAt: Date.now() + NSE_SECTOR_CACHE_TTL_MS,
+          items,
+          source: 'NSE Indices · Nifty Total Market',
+        };
+        return { items, source: nseSectorDirectoryCache.source };
+      } catch (err) {
+        lastError = err instanceof Error ? err.message : 'Unable to load NSE constituents';
+      }
+    }
+    throw new Error(lastError);
+  })();
+
+  try {
+    return await nseSectorDirectoryInflight;
+  } finally {
+    nseSectorDirectoryInflight = null;
+  }
+}
+
+app.get('/api/sector-directory', async (req, res) => {
+  const sectorId = String(req.query.sector || '').trim().slice(0, 48);
+  const industryRule = NSE_SECTOR_INDUSTRY_RULES[sectorId];
+  if (!industryRule) {
+    res.status(400).json({ items: [], total: 0, error: 'Unknown sector group' });
+    return;
+  }
+
+  try {
+    const { items, source } = await loadNseSectorDirectory();
+    const sectorItems = items.filter((item) => industryRule.test(item.industry));
+    res.json({
+      sectorId,
+      total: sectorItems.length,
+      items: sectorItems,
+      source,
+      refreshedEveryHours: 12,
+    });
+  } catch (err) {
+    res.status(502).json({
+      sectorId,
+      total: 0,
+      items: [],
+      error: err instanceof Error ? err.message : 'Unable to load NSE sector constituents',
+    });
+  }
+});
+
 async function startServer() {
   if (!IS_PROD) {
     const { createServer } = await import('vite');
