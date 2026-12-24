@@ -445,6 +445,51 @@ body,
   font-size: 13px;
 }
 
+/* Two-line trading tagline: each sentence enters from the left in sequence. */
+@keyframes aceTaglineSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-34px);
+  }
+  68% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.ace-trade-tagline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+  text-align: center;
+  color: #111827;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.35;
+  letter-spacing: 0.015em;
+  font-weight: 700;
+}
+
+.ace-trade-tagline-line {
+  opacity: 0;
+  animation: aceTaglineSlideIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ace-trade-tagline-first {
+  animation-delay: 0.12s;
+}
+
+.ace-trade-tagline-second {
+  animation-delay: 0.82s;
+  color: #15803D;
+  font-weight: 800;
+}
+
 /* Bottom-to-top green liquid fill for Sign In button */
 @keyframes liquidRiseUp {
   0% {
@@ -796,6 +841,7 @@ body,
   .animate-liquid-rise,
   .welcome-crest-svg,
   .welcome-wordmark-char,
+  .ace-trade-tagline-line,
   .animate-asset-overlay,
   .animate-asset-ring,
   .animate-asset-ring-delayed,
