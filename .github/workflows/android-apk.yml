@@ -24,54 +24,44 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Create one-time release signing key
+      - name: Create temporary PKCS12 release signing key
         shell: bash
         run: |
           set -euo pipefail
-          KEYSTORE="$RUNNER_TEMP/aceit-release.jks"
-          STORE_PASS="$(openssl rand -hex 24)"
-          KEY_PASS="$(openssl rand -hex 24)"
+          KEYSTORE="$RUNNER_TEMP/aceit-release.p12"
+          STORE_PASS="$(openssl rand -hex 32)"
+          echo "::add-mask::$STORE_PASS"
           keytool -genkeypair -v \
+            -storetype PKCS12 \
             -keystore "$KEYSTORE" \
             -alias aceit \
             -keyalg RSA -keysize 3072 -validity 10000 \
-            -storepass "$STORE_PASS" -keypass "$KEY_PASS" \
+            -storepass "$STORE_PASS" -keypass "$STORE_PASS" \
             -dname "CN=ACE IT, OU=Mobile, O=ACE IT, L=Gaya, ST=Bihar, C=IN"
+          keytool -exportcert -rfc \
+            -storetype PKCS12 \
+            -keystore "$KEYSTORE" -alias aceit \
+            -storepass "$STORE_PASS" -keypass "$STORE_PASS" \
+            -file "$RUNNER_TEMP/aceit-release-cert.pem"
           {
             echo "ACEIT_KEYSTORE_PATH=$KEYSTORE"
             echo "ACEIT_KEYSTORE_PASSWORD=$STORE_PASS"
             echo "ACEIT_KEY_ALIAS=aceit"
-            echo "ACEIT_KEY_PASSWORD=$KEY_PASS"
           } >> "$GITHUB_ENV"
-          mkdir -p release-signing-backup
-          cp "$KEYSTORE" release-signing-backup/aceit-release.jks
-          {
-            echo "ACE IT Android release signing backup"
-            echo "Keep this file and the keystore private and safe."
-            echo "Keystore: aceit-release.jks"
-            echo "Alias: aceit"
-            echo "Store password: $STORE_PASS"
-            echo "Key password: $KEY_PASS"
-            echo ""
-            echo "This key is needed to sign future updates of this app."
-            echo "Do not delete it. Do not share it publicly."
-          } > release-signing-backup/KEEP-PRIVATE.txt
 
       - name: Build signed release APK
         run: gradle -p android :app:assembleRelease
+
+      - name: Verify APK signature
+        run: |
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          apksigner verify --verbose "$APK"
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
           name: ACE-IT-Android-release
           path: android/app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
-          retention-days: 90
-
-      - name: Upload private signing backup
-        uses: actions/upload-artifact@v4
-        with:
-          name: ACE-IT-release-signing-backup
-          path: release-signing-backup/
           if-no-files-found: error
           retention-days: 90

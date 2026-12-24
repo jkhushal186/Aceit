@@ -4,10 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val releaseStorePath = System.getenv("ACEIT_KEYSTORE_PATH") ?: "missing-release-key.jks"
+val releaseStorePath = System.getenv("ACEIT_KEYSTORE_PATH") ?: "missing-release-key.p12"
 val releaseStorePassword = System.getenv("ACEIT_KEYSTORE_PASSWORD") ?: "missing"
 val releaseKeyAlias = System.getenv("ACEIT_KEY_ALIAS") ?: "aceit"
-val releaseKeyPassword = System.getenv("ACEIT_KEY_PASSWORD") ?: "missing"
+val releaseKeyPassword = releaseStorePassword
 
 android {
     namespace = "com.aceit.app"
@@ -24,6 +24,7 @@ android {
     signingConfigs {
         create("release") {
             storeFile = file(releaseStorePath)
+            storeType = "PKCS12"
             storePassword = releaseStorePassword
             keyAlias = releaseKeyAlias
             keyPassword = releaseKeyPassword
