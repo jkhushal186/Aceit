@@ -716,23 +716,74 @@ let nseSectorDirectoryInflight: Promise<{
 // This is deliberately based on industry labels, not guessed ticker lists.
 const NSE_SECTOR_INDUSTRY_RULES: Record<string, RegExp> = {
   'sec-it': /(information technology|it\s*[-&]\s*(software|services)|software|computer software)/i,
-  'sec-auto': /(automobiles?|auto components?|auto ancillaries|tyres|automotive)/i,
-  'sec-psu': /(public sector banks?|state owned banks?)/i,
-  'sec-bank': /(^banks?$|private sector banks?|banking)/i,
-  'sec-fin': /(finance|financial services|capital markets|insurance|investment banking|nbfc|housing finance|microfinance|asset management)/i,
-  'sec-pharma': /(pharmaceuticals?|biotechnology|drug formulation)/i,
-  'sec-metal': /(metals?|mining|iron\s*&\s*steel|aluminium|copper|zinc|minerals)/i,
-  'sec-realty': /(realty|real estate|reit)/i,
-  'sec-fmcg': /(fmcg|food products|beverages|tobacco|personal care|household products|consumer staples)/i,
-  'sec-media': /(media|entertainment|broadcasting|publishing)/i,
-  'sec-energy': /(oil|gas|refineries|petroleum|consumable fuels)/i,
-  'sec-power': /(power|electric utilities|renewable energy|generation|transmission|distribution)/i,
-  'sec-infra': /(capital goods|construction|engineering|infrastructure|industrial products|industrial manufacturing|logistics)/i,
-  'sec-consumer': /(consumer durables|consumer services|retailing|apparel|hotels|restaurants|leisure)/i,
-  'sec-defence': /(aerospace|defen[cs]e)/i,
-  'sec-telecom': /(telecom|telecommunication)/i,
-  'sec-chem': /(chemicals?|fertilizers?|agrochemicals?)/i,
+  'sec-auto': /(automobile and auto components|automobiles?|auto components?|auto ancillaries|tyres|automotive)/i,
+  'sec-psu': /financial services/i,
+  'sec-bank': /financial services/i,
+  'sec-fin': /financial services/i,
+  'sec-pharma': /healthcare/i,
+  'sec-metal': /(metals?\s*&\s*mining|metals?|mining|iron\s*&\s*steel|aluminium|copper|zinc|minerals)/i,
+  'sec-realty': /realty/i,
+  'sec-fmcg': /fast moving consumer goods/i,
+  'sec-media': /media entertainment\s*&\s*publication/i,
+  'sec-energy': /oil gas\s*&\s*consumable fuels/i,
+  'sec-power': /power/i,
+  'sec-infra': /(capital goods|construction|construction materials)/i,
+  'sec-consumer': /(consumer durables|consumer services)/i,
+  'sec-defence': /./i,
+  'sec-telecom': /telecommunication/i,
+  'sec-chem': /chemicals/i,
 };
+
+const PSU_BANK_NAME_RE =
+  /state bank of india|bank of baroda|bank of india|punjab national bank|canara bank|union bank of india|indian bank|central bank of india|indian overseas bank|uco bank|bank of maharashtra|punjab\s*&\s*sind bank|idbi bank/i;
+
+const NSE_DEFENCE_INDEX_URL =
+  'https://www.niftyindices.com/IndexConstituent/ind_niftyindiadefence_list.csv';
+let nseDefenceDirectoryCache: {
+  expiresAt: number;
+  items: NseSectorDirectoryEntry[];
+} | null = null;
+
+async function loadNseDefenceDirectory(): Promise<NseSectorDirectoryEntry[]> {
+  if (nseDefenceDirectoryCache && nseDefenceDirectoryCache.expiresAt > Date.now()) {
+    return nseDefenceDirectoryCache.items;
+  }
+
+  const resp = await fetch(NSE_DEFENCE_INDEX_URL, {
+    headers: {
+      'User-Agent': YAHOO_HEADERS['User-Agent'],
+      Accept: 'text/csv,text/plain,application/octet-stream,*/*',
+      Referer: 'https://www.niftyindices.com/',
+    },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!resp.ok) throw new Error(`NSE India Defence constituent source HTTP ${resp.status}`);
+
+  const rows = parseNseCsv(await resp.text());
+  if (rows.length < 2) throw new Error('NSE India Defence index returned no constituents');
+
+  const headers = rows[0].map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
+  const symbolIdx = headers.findIndex((h) => h === 'symbol' || h.endsWith('symbol'));
+  const companyIdx = headers.findIndex((h) => h.includes('companyname') || h === 'company' || h === 'name');
+  if (symbolIdx < 0) throw new Error('NSE India Defence file did not include a Symbol column');
+
+  const bySymbol = new Map<string, NseSectorDirectoryEntry>();
+  for (const cells of rows.slice(1)) {
+    const symbol = String(cells[symbolIdx] || '').trim().toUpperCase();
+    const name = String((companyIdx >= 0 ? cells[companyIdx] : '') || symbol).trim();
+    if (!symbol || !/^[A-Z0-9&.\-_]{1,30}$/.test(symbol) || bySymbol.has(symbol)) continue;
+    bySymbol.set(symbol, {
+      symbol,
+      name,
+      industry: 'Defence',
+      yahooSymbol: `${symbol}.NS`,
+    });
+  }
+
+  const items = Array.from(bySymbol.values()).sort((a, b) => a.symbol.localeCompare(b.symbol));
+  nseDefenceDirectoryCache = { expiresAt: Date.now() + NSE_SECTOR_CACHE_TTL_MS, items };
+  return items;
+}
 
 function parseNseCsv(csvText: string): string[][] {
   const text = csvText.replace(/^\uFEFF/, '');
@@ -863,18 +914,6 @@ async function loadNseSectorDirectory(): Promise<{
 
 app.get('/api/sector-directory', async (req, res) => {
   const sectorId = String(req.query.sector || '').trim().slice(0, 48);
-  if (sectorId === '__industries') {
-    try {
-      const { items } = await loadNseSectorDirectory();
-      const counts: Record<string, number> = {};
-      for (const item of items) counts[item.industry] = (counts[item.industry] || 0) + 1;
-      res.json({ industries: Object.entries(counts).sort((a, b) => a[0].localeCompare(b[0])) });
-    } catch (err) {
-      res.status(502).json({ error: err instanceof Error ? err.message : 'Unable to load NSE industries' });
-    }
-    return;
-  }
-
   const industryRule = NSE_SECTOR_INDUSTRY_RULES[sectorId];
   if (!industryRule) {
     res.status(400).json({ items: [], total: 0, error: 'Unknown sector group' });
@@ -883,12 +922,34 @@ app.get('/api/sector-directory', async (req, res) => {
 
   try {
     const { items, source } = await loadNseSectorDirectory();
-    const sectorItems = items.filter((item) => industryRule.test(item.industry));
+    let sectorItems: NseSectorDirectoryEntry[];
+
+    if (sectorId === 'sec-defence') {
+      sectorItems = await loadNseDefenceDirectory();
+    } else if (sectorId === 'sec-psu') {
+      sectorItems = items.filter(
+        (item) => /financial services/i.test(item.industry) && PSU_BANK_NAME_RE.test(item.name),
+      );
+    } else if (sectorId === 'sec-bank') {
+      sectorItems = items.filter(
+        (item) =>
+          /financial services/i.test(item.industry) &&
+          /\bbank\b/i.test(item.name) &&
+          !PSU_BANK_NAME_RE.test(item.name),
+      );
+    } else if (sectorId === 'sec-fin') {
+      sectorItems = items.filter(
+        (item) => /financial services/i.test(item.industry) && !/\bbank\b/i.test(item.name),
+      );
+    } else {
+      sectorItems = items.filter((item) => industryRule.test(item.industry));
+    }
+
     res.json({
       sectorId,
       total: sectorItems.length,
       items: sectorItems,
-      source,
+      source: sectorId === 'sec-defence' ? 'NSE Indices · Nifty India Defence' : source,
       refreshedEveryHours: 12,
     });
   } catch (err) {
