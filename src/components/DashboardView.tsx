@@ -8,7 +8,6 @@ import {
   ChevronRight,
   ClipboardList,
   Flame,
-  LineChart,
   Moon,
   Palette,
   RotateCcw,
