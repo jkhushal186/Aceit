@@ -240,9 +240,17 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
     dragStartX.current = null;
     setDragAngleOffset(0);
 
-    // Reverse the gesture-to-rotation mapping so the visible triangle motion
-    // matches the intended direction on touch devices.
+    // Rightward turn reveals top-performing sectors; leftward turn reveals weak sectors.
     if (dx > 36) {
+      if (topCount === 0) return;
+      const nextTopIdx =
+        activeSlide.kind === 'sector' && activeSlide.group === 'top'
+          ? safeActiveIdx === topCount
+            ? 0
+            : safeActiveIdx + 1
+          : 1;
+      rotateToSlot(nextTopIdx, -1);
+    } else if (dx < -36) {
       if (weakCount === 0) return;
       const weakStart = topCount + 1;
       const weakEnd = topCount + weakCount;
@@ -252,18 +260,8 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
             ? 0
             : safeActiveIdx + 1
           : weakStart;
-      rotateToSlot(nextWeakIdx, -1);
-    } else if (dx < -36) {
-      if (topCount === 0) return;
-      const nextTopIdx =
-        activeSlide.kind === 'sector' && activeSlide.group === 'top'
-          ? safeActiveIdx === topCount
-            ? 0
-            : safeActiveIdx + 1
-          : 1;
-      rotateToSlot(nextTopIdx, 1);
-    }
-  };
+      rotateToSlot(nextWeakIdx, 1);
+    }  };
 
   const buildSparklinePaths = (values: number[]) => {
     const safeVals = values.length > 1 ? values : [1, 1];
