@@ -820,31 +820,6 @@ export default function App() {
       >
         {screen === 'splash' && (
           <SplashView
-            onEmailSignIn={(email) => {
-              const namePart = email.split('@')[0]?.replace(/[._-]+/g, ' ').trim();
-              const displayName = namePart
-                ? namePart.replace(/\b\w/g, (c) => c.toUpperCase())
-                : 'Ace Trader';
-              setUserProfile((prev) => ({
-                authMethod: 'google',
-                fullName: prev?.fullName && prev.fullName !== 'Guest Trader' ? prev.fullName : displayName,
-                email,
-                phone: prev?.phone || '',
-                pan: prev?.pan || '',
-                dob: prev?.dob || '',
-                bankAccount: prev?.bankAccount || '',
-                ifsc: prev?.ifsc || '',
-                incomeRange: prev?.incomeRange || '',
-                experience: prev?.experience || '',
-                nominee: prev?.nominee || '',
-                kycComplete: prev?.kycComplete ?? false,
-              }));
-              setScreen('assets');
-              setFanOpen(false);
-              setOnboardingMode(false);
-              triggerRocketBoost();
-              showToast(`Signed in as ${email}`);
-            }}
             onPhoneSignIn={(digits) => {
               setUserProfile((prev) => ({
                 authMethod: 'phone',
