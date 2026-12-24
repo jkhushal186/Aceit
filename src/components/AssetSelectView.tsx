@@ -1,0 +1,536 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
+import {
+  Briefcase,
+  Building2,
+  ChevronRight,
+  CreditCard,
+  HandCoins,
+  Landmark,
+  ReceiptText,
+  TrendingUp,
+} from 'lucide-react';
+import type { AssetClass } from '../types/trading';
+import { AceCrest, AceWordmark } from './AceLogo';
+
+interface AssetSelectViewProps {
+  selectedAsset: AssetClass;
+  onSelectAsset: (asset: AssetClass) => void;
+}
+
+const LAUNCH_DELAY_MS = 820;
+
+const LAUNCH_THEMES: Record<
+  AssetClass,
+  {
+    label: string;
+    meta: string;
+    bg: string;
+    accent: string;
+    accentSoft: string;
+    ringStroke: string;
+    renderEmblem: () => React.ReactNode;
+  }
+> = {
+  Stocks: {
+    label: 'Stocks',
+    meta: 'NSE · BSE · Equity & F&O Desk',
+    bg: 'radial-gradient(circle at 50% 44%, #0E3F29 0%, #071F15 52%, #050B08 100%)',
+    accent: '#4ADE80',
+    accentSoft: 'rgba(74, 222, 128, 0.16)',
+    ringStroke: 'rgba(74, 222, 128, 0.45)',
+    renderEmblem: () => (
+      <div className="w-[88px] h-[88px] rounded-[26px] bg-white text-[#0D0E12] flex items-center justify-center shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+        <TrendingUp className="w-11 h-11 stroke-[2.5] text-[#15803D]" />
+      </div>
+    ),
+  },
+  'MF/ETF': {
+    label: "MF's, ETF's & Bonds",
+    meta: 'SIPs · Index Funds · Fixed Income',
+    bg: 'radial-gradient(circle at 50% 44%, #0B4A41 0%, #052622 52%, #040E0D 100%)',
+    accent: '#2DD4BF',
+    accentSoft: 'rgba(45, 212, 191, 0.16)',
+    ringStroke: 'rgba(94, 234, 212, 0.42)',
+    renderEmblem: () => (
+      <div className="w-[88px] h-[88px] rounded-[26px] bg-[#064E3B] text-white flex items-center justify-center border border-white/20 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+        <Briefcase className="w-10 h-10 stroke-[2.1]" />
+      </div>
+    ),
+  },
+  Crypto: {
+    label: 'Crypto',
+    meta: '24×7 Spot · Perps · Options',
+    bg: 'radial-gradient(circle at 50% 44%, #3D2109 0%, #160D06 50%, #06080D 100%)',
+    accent: '#F7931A',
+    accentSoft: 'rgba(247, 147, 26, 0.2)',
+    ringStroke: 'rgba(251, 146, 60, 0.48)',
+    renderEmblem: () => (
+      <div className="w-[88px] h-[88px] rounded-[26px] bg-[#F7931A] text-white flex items-center justify-center font-black text-[46px] leading-none shadow-[0_24px_60px_rgba(247,147,26,0.35)]">
+        ₿
+      </div>
+    ),
+  },
+  'US Stocks': {
+    label: 'US Stocks',
+    meta: 'NASDAQ · NYSE · Global Leaders',
+    bg: 'radial-gradient(circle at 50% 44%, #102B5C 0%, #08152C 52%, #04070E 100%)',
+    accent: '#60A5FA',
+    accentSoft: 'rgba(96, 165, 250, 0.18)',
+    ringStroke: 'rgba(147, 197, 253, 0.44)',
+    renderEmblem: () => (
+      <div className="w-[88px] h-[88px] rounded-[26px] bg-[#111827] text-white flex items-center justify-center font-extrabold text-[44px] leading-none border border-[#60A5FA]/35 shadow-[0_24px_60px_rgba(59,130,246,0.28)]">
+        $
+      </div>
+    ),
+  },
+  'Real Estate': {
+    label: 'Real Estate',
+    meta: 'REITs · Commercial · Homes · Plots',
+    bg: 'radial-gradient(circle at 50% 44%, #3B2D1F 0%, #1C150F 52%, #090807 100%)',
+    accent: '#D4A373',
+    accentSoft: 'rgba(212, 163, 115, 0.2)',
+    ringStroke: 'rgba(212, 163, 115, 0.45)',
+    renderEmblem: () => (
+      <div className="w-[88px] h-[88px] rounded-[26px] bg-[#78350F] text-white flex items-center justify-center border border-[#FCD34D]/25 shadow-[0_24px_60px_rgba(120,53,15,0.4)]">
+        <Building2 className="w-10 h-10 stroke-[2]" />
+      </div>
+    ),
+  },
+};
+
+const ASSET_ROWS: {
+  id: AssetClass;
+  label: string;
+  sub: string;
+  renderIcon: () => React.ReactNode;
+}[] = [
+  {
+    id: 'Stocks',
+    label: 'Stocks',
+    sub: 'NSE · BSE · F&O',
+    renderIcon: () => (
+      <span className="w-9 h-9 rounded-xl bg-[#0D0E12]/[0.05] flex items-center justify-center shrink-0">
+        <TrendingUp className="w-5 h-5 text-[#18181B] stroke-[2.4]" />
+      </span>
+    ),
+  },
+  {
+    id: 'MF/ETF',
+    label: "MF's, Etf's & Bonds",
+    sub: 'SIPs · Sovereign & Corp Bonds',
+    renderIcon: () => (
+      <span className="w-9 h-9 rounded-xl bg-[#064E3B] text-white flex items-center justify-center shrink-0">
+        <Briefcase className="w-4.5 h-4.5 stroke-[2.2]" />
+      </span>
+    ),
+  },
+  {
+    id: 'Crypto',
+    label: 'Crypto',
+    sub: 'Spot · Perpetuals · Options',
+    renderIcon: () => (
+      <span className="w-9 h-9 rounded-xl bg-[#F7931A] text-white flex items-center justify-center font-black text-[18px] leading-none shrink-0">
+        ₿
+      </span>
+    ),
+  },
+  {
+    id: 'US Stocks',
+    label: 'Us Stocks',
+    sub: 'NASDAQ · NYSE · ETFs',
+    renderIcon: () => (
+      <span className="w-9 h-9 rounded-xl bg-[#111216] text-white flex items-center justify-center font-extrabold text-[16px] leading-none shrink-0">
+        $
+      </span>
+    ),
+  },
+  {
+    id: 'Real Estate',
+    label: 'Real Estate',
+    sub: 'REITs · Commercial · Homes · Plots',
+    renderIcon: () => (
+      <span className="w-9 h-9 rounded-xl bg-[#78350F] text-white flex items-center justify-center shrink-0">
+        <Building2 className="w-4.5 h-4.5 stroke-[2.1]" />
+      </span>
+    ),
+  },
+];
+
+const LIABILITY_ROWS = [
+  {
+    id: 'margin',
+    label: 'Margin Borrowed',
+    sub: 'MTF & Intraday leverage',
+    note: 'No active margin borrowing linked to this account.',
+    Icon: Landmark,
+  },
+  {
+    id: 'loan',
+    label: 'Personal Loans',
+    sub: 'No active loans linked',
+    note: 'Link or track personal loans and repayment schedules.',
+    Icon: HandCoins,
+  },
+  {
+    id: 'cards',
+    label: 'Credit Cards',
+    sub: 'Track upcoming card dues',
+    note: 'No credit cards added yet. Track billing cycles cleanly here.',
+    Icon: CreditCard,
+  },
+  {
+    id: 'emi',
+    label: 'Monthly EMIs',
+    sub: '0 scheduled mandates',
+    note: 'No active EMI auto-debit mandates scheduled.',
+    Icon: ReceiptText,
+  },
+];
+
+/**
+ * Responsive full-screen Asset Selector with Framer Motion shared-origin
+ * iris wipe and precision reticle reveal when launching any asset desk.
+ */
+export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
+  selectedAsset,
+  onSelectAsset,
+}) => {
+  const [tab, setTab] = useState<'assets' | 'liabilities'>('assets');
+  const [expandedLiability, setExpandedLiability] = useState<string | null>(null);
+  const [launching, setLaunching] = useState<{
+    asset: AssetClass;
+    originX: string;
+    originY: string;
+  } | null>(null);
+  const launchTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (launchTimerRef.current) window.clearTimeout(launchTimerRef.current);
+    };
+  }, []);
+
+  const handleLaunchAsset = (
+    asset: AssetClass,
+    e: React.MouseEvent<HTMLButtonElement>,
+  ) => {
+    if (launching) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ox = Math.round(((rect.left + 32) / (window.innerWidth || 1)) * 100);
+    const oy = Math.round(((rect.top + rect.height / 2) / (window.innerHeight || 1)) * 100);
+    setLaunching({
+      asset,
+      originX: `${ox}%`,
+      originY: `${oy}%`,
+    });
+    launchTimerRef.current = window.setTimeout(() => {
+      onSelectAsset(asset);
+    }, LAUNCH_DELAY_MS);
+  };
+
+  const launchTheme = launching ? LAUNCH_THEMES[launching.asset] : null;
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="relative w-full h-full bg-[#EDEFD9] flex flex-col justify-between overflow-hidden">
+        {/* Subtle Ace of Spades watermark in top cream area */}
+        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+          <img
+            src="/assets/aistudio/image_d58afaf8.png"
+            alt=""
+            className="w-full h-full object-cover object-center opacity-[0.18] mix-blend-multiply scale-[1.08]"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(237,239,217,0.72)_0%,rgba(237,239,217,0.28)_34%,rgba(237,239,217,0.65)_60%,rgba(237,239,217,0.92)_100%)]" />
+        </div>
+
+        {/* Top Brand Stage */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+          className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 pt-[max(env(safe-area-inset-top,20px),28px)] pb-6 min-h-[240px]"
+        >
+          <AceCrest
+            className="w-[72px] h-[90px] drop-shadow-[0_6px_14px_rgba(13,14,18,0.08)]"
+            leftRayColor="#9C223B"
+            rightRayColor="#0D0E12"
+          />
+          <div className="mt-2">
+            <AceWordmark size="lg" />
+          </div>
+        </motion.div>
+
+        {/* Crisp White Rounded-Top Bottom Sheet */}
+        <motion.section
+          initial={{ y: 28, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+          className="relative z-10 w-full max-w-[600px] mx-auto bg-white rounded-t-[36px] px-6 sm:px-8 pt-7 pb-[max(env(safe-area-inset-bottom,22px),26px)] shadow-[0_-10px_36px_rgba(13,14,18,0.07)]"
+        >
+          {/* Two Centered Circular Toggles: ASSETS & LIABILITIES */}
+          <div className="flex items-center justify-center gap-10 pb-6">
+            <button
+              type="button"
+              onClick={() => setTab('assets')}
+              className="flex flex-col items-center gap-1.5 cursor-pointer group focus:outline-none"
+              aria-pressed={tab === 'assets'}
+            >
+              <motion.div
+                whileTap={{ scale: 0.94 }}
+                className={`w-[72px] h-[72px] rounded-full flex flex-col items-center justify-center transition-all duration-200 ${
+                  tab === 'assets'
+                    ? 'bg-gradient-to-b from-[#FBBF24] to-[#F59E0B] text-[#111216] shadow-[0_8px_20px_rgba(245,158,11,0.32)] ring-2 ring-[#F59E0B]/40 scale-105'
+                    : 'bg-[#F4F6FA] text-[#374151] hover:bg-[#ECEFF5]'
+                }`}
+              >
+                <svg viewBox="0 0 36 36" className="w-8 h-8" fill="none">
+                  <path
+                    d="M6 17 L13 10 L19 15 L29 7"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M24 7 H29 V12"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <rect x="7" y="20" width="22" height="10" rx="2.5" stroke="currentColor" strokeWidth="2.1" />
+                  <circle cx="18" cy="25" r="2.2" fill="currentColor" />
+                </svg>
+                <span className="text-[7px] font-black tracking-[0.14em] uppercase mt-0.5 leading-none">
+                  ASSETS
+                </span>
+              </motion.div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTab('liabilities')}
+              className="flex flex-col items-center gap-1.5 cursor-pointer group focus:outline-none"
+              aria-pressed={tab === 'liabilities'}
+            >
+              <motion.div
+                whileTap={{ scale: 0.94 }}
+                className={`w-[72px] h-[72px] rounded-full flex flex-col items-center justify-center transition-all duration-200 ${
+                  tab === 'liabilities'
+                    ? 'bg-gradient-to-b from-[#334155] to-[#0F172A] text-white shadow-[0_8px_20px_rgba(15,23,42,0.28)] ring-2 ring-[#0F172A]/25 scale-105'
+                    : 'bg-[#F4F6FA] text-[#111216] hover:bg-[#ECEFF5]'
+                }`}
+              >
+                <HandCoins className="w-7 h-7 stroke-[1.9]" />
+                <span className="text-[6.2px] font-black tracking-[0.1em] uppercase mt-1 leading-none">
+                  LIABILITIES
+                </span>
+              </motion.div>
+            </button>
+          </div>
+
+          {/* Divider-Separated Asset / Liability Rows */}
+          {tab === 'assets' ? (
+            <div className="border-t border-[#111216]/15 divide-y divide-[#111216]/12">
+              {ASSET_ROWS.map((row, idx) => {
+                const isSelected = selectedAsset === row.id;
+                return (
+                  <motion.button
+                    key={row.id}
+                    type="button"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.3,
+                      delay: idx * 0.045,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    whileTap={{ scale: 0.985 }}
+                    disabled={Boolean(launching)}
+                    onClick={(e) => handleLaunchAsset(row.id, e)}
+                    className="w-full py-4 sm:py-[18px] px-1 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#FAFBF4] active:bg-[#F1F3E6] transition-colors group"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="transition-transform duration-200 group-hover:scale-105">
+                        {row.renderIcon()}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[18px] sm:text-[20px] font-semibold text-[#0D0E12] tracking-[-0.015em] truncate">
+                            {row.label}
+                          </span>
+                          {isSelected && (
+                            <span className="text-[10.5px] font-semibold text-[#15803D] shrink-0">
+                              Active
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11.5px] text-[#6B7280] mt-0.5 truncate">
+                          {row.sub}
+                        </div>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-[#111216]/75 stroke-[1.8] shrink-0 group-hover:translate-x-1 transition-transform" />
+                  </motion.button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="border-t border-[#111216]/15 divide-y divide-[#111216]/12">
+              {LIABILITY_ROWS.map(({ id, label, sub, note, Icon }) => {
+                const isOpen = expandedLiability === id;
+                return (
+                  <div key={id}>
+                    <button
+                      type="button"
+                      onClick={() => setExpandedLiability(isOpen ? null : id)}
+                      className="w-full py-4 sm:py-[18px] px-1 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#FAFBF4] active:bg-[#F1F3E6] transition-colors group"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <span className="w-9 h-9 rounded-xl bg-[#F1F5F9] text-[#0F172A] flex items-center justify-center shrink-0">
+                          <Icon className="w-4.5 h-4.5 stroke-[2.1]" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-[18px] sm:text-[20px] font-semibold text-[#0D0E12] tracking-[-0.015em] truncate">
+                            {label}
+                          </div>
+                          <div className="text-[11.5px] text-[#6B7280] mt-0.5 truncate">{sub}</div>
+                        </div>
+                      </div>
+                      <ChevronRight
+                        className={`w-5 h-5 text-[#111216]/75 stroke-[1.8] shrink-0 transition-transform ${
+                          isOpen ? 'rotate-90' : 'group-hover:translate-x-1'
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="pb-3.5 pl-[52px] pr-2 text-[12px] text-[#6B7280] leading-relaxed">
+                        {note}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </motion.section>
+
+        {/* Framer Motion Shared-Origin Aperture Launch Sequence */}
+        <AnimatePresence>
+          {launchTheme && launching && (
+            <motion.div
+              key={launching.asset}
+              className="fixed inset-0 z-[95] flex flex-col items-center justify-center overflow-hidden"
+              style={{ background: launchTheme.bg }}
+              initial={{
+                clipPath: `circle(0% at ${launching.originX} ${launching.originY})`,
+              }}
+              animate={{
+                clipPath: `circle(155% at ${launching.originX} ${launching.originY})`,
+              }}
+              transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
+              aria-live="polite"
+            >
+              {/* Subtle precision reticle rings */}
+              <motion.svg
+                viewBox="0 0 320 320"
+                className="absolute w-[300px] h-[300px] sm:w-[360px] sm:h-[360px] pointer-events-none"
+                initial={{ opacity: 0, scale: 0.72, rotate: -18 }}
+                animate={{ opacity: 1, scale: 1.04, rotate: 16 }}
+                transition={{ duration: 0.82, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <circle
+                  cx="160"
+                  cy="160"
+                  r="118"
+                  fill="none"
+                  stroke={launchTheme.ringStroke}
+                  strokeWidth="1"
+                  strokeDasharray="4 8"
+                />
+                <circle
+                  cx="160"
+                  cy="160"
+                  r="146"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.12)"
+                  strokeWidth="1"
+                />
+                <line x1="160" y1="22" x2="160" y2="38" stroke={launchTheme.accent} strokeWidth="1.5" strokeOpacity="0.7" />
+                <line x1="160" y1="282" x2="160" y2="298" stroke={launchTheme.accent} strokeWidth="1.5" strokeOpacity="0.7" />
+                <line x1="22" y1="160" x2="38" y2="160" stroke={launchTheme.accent} strokeWidth="1.5" strokeOpacity="0.7" />
+                <line x1="282" y1="160" x2="298" y2="160" stroke={launchTheme.accent} strokeWidth="1.5" strokeOpacity="0.7" />
+              </motion.svg>
+
+              {/* Ambient glow cushion behind emblem */}
+              <motion.div
+                className="absolute w-44 h-44 rounded-full blur-3xl pointer-events-none"
+                style={{ backgroundColor: launchTheme.accentSoft }}
+                initial={{ scale: 0.4, opacity: 0 }}
+                animate={{ scale: 1.25, opacity: 1 }}
+                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+              />
+
+              {/* Micro Ace crest */}
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 0.85, y: 0 }}
+                transition={{ delay: 0.14, duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                className="relative mb-6"
+              >
+                <AceCrest
+                  className="w-7 h-9 opacity-90"
+                  leftRayColor={launchTheme.accent}
+                  rightRayColor="#FFFFFF"
+                />
+              </motion.div>
+
+              {/* Spring-settled asset mark */}
+              <motion.div
+                initial={{ scale: 0.55, opacity: 0, y: 18 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                transition={{
+                  delay: 0.1,
+                  type: 'spring',
+                  stiffness: 340,
+                  damping: 26,
+                  mass: 0.8,
+                }}
+                className="relative z-10"
+              >
+                {launchTheme.renderEmblem()}
+              </motion.div>
+
+              {/* Clean typographic title & unboxed metadata */}
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2, duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+                className="relative z-10 mt-6 text-center px-6"
+              >
+                <div className="text-[26px] font-bold text-white tracking-[-0.025em] leading-tight">
+                  {launchTheme.label}
+                </div>
+                <div className="text-[12.5px] font-medium text-white/65 mt-1.5 tracking-[0.01em]">
+                  {launchTheme.meta}
+                </div>
+              </motion.div>
+
+              {/* Hairline progress rule */}
+              <div className="relative z-10 mt-7 w-28 h-[2px] rounded-full bg-white/15 overflow-hidden">
+                <motion.div
+                  className="h-full origin-left rounded-full"
+                  style={{ backgroundColor: launchTheme.accent }}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ delay: 0.12, duration: 0.64, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
+  );
+};
