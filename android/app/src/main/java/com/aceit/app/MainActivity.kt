@@ -3,7 +3,6 @@ package com.aceit.app
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Color
-import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.webkit.WebChromeClient
@@ -77,7 +76,7 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        private const val APP_HOST = "ace-it-live-ota-jkhushal186-2626.vercel.app"
-        private const val APP_URL = "https://ace-it-live-ota-jkhushal186-2626.vercel.app/"
+        private const val APP_HOST = "aceit-live-ota-jkhushal186-2626.vercel.app"
+        private const val APP_URL = "https://aceit-live-ota-jkhushal186-2626.vercel.app/"
     }
 }
