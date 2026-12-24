@@ -554,7 +554,11 @@ export const Drawers: React.FC<DrawersProps> = ({
     return (
       <div
         key={item.id}
-        className="flex items-center justify-between gap-2 py-2.5 px-3 rounded-xl bg-white/90 border border-black/5 hover:bg-white transition-colors"
+        className={`flex items-center justify-between gap-2 py-2.5 px-3 rounded-xl border transition-colors ${
+          isDark
+            ? 'bg-[#151D2A] border-white/10 hover:bg-[#1C293D]'
+            : 'bg-white/90 border-black/5 hover:bg-white'
+        }`}
       >
         <button
           type="button"
@@ -565,7 +569,7 @@ export const Drawers: React.FC<DrawersProps> = ({
           <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={item.change >= 0} />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-[13px] font-bold text-[#0D0E12] truncate">
+              <span className={`text-[13px] font-bold truncate ${isDark ? 'text-slate-100' : 'text-[#0D0E12]'}`}>
                 {item.symbol}
               </span>
               {isFiveXEligible(item) && (
@@ -574,7 +578,7 @@ export const Drawers: React.FC<DrawersProps> = ({
                 </span>
               )}
             </div>
-            <div className="text-[10px] text-[#6B7280] truncate">
+            <div className={`text-[10px] truncate ${isDark ? 'text-slate-400' : 'text-[#6B7280]'}`}>
               {item.exchange} · {item.shortName}{mcapLabel ? ` · ${mcapLabel}` : ''}
             </div>
           </div>
@@ -589,7 +593,7 @@ export const Drawers: React.FC<DrawersProps> = ({
           >
             {canOpen ? (
               <>
-                <div className="text-[12.5px] font-bold font-mono tabular-nums text-[#0D0E12]">
+                <div className={`text-[12.5px] font-bold font-mono tabular-nums ${isDark ? 'text-slate-100' : 'text-[#0D0E12]'}`}>
                   {item.currency}
                   {item.price.toLocaleString('en-IN', {
                     minimumFractionDigits: 2,
@@ -598,7 +602,9 @@ export const Drawers: React.FC<DrawersProps> = ({
                 </div>
                 <div
                   className={`text-[10.5px] font-mono tabular-nums font-semibold ${
-                    isUp ? 'text-[#15803D]' : 'text-[#DC2626]'
+                    isUp
+                      ? isDark ? 'text-[#4ADE80]' : 'text-[#15803D]'
+                      : isDark ? 'text-[#FB7185]' : 'text-[#DC2626]'
                   }`}
                 >
                   {isUp ? '+' : ''}
@@ -614,7 +620,7 @@ export const Drawers: React.FC<DrawersProps> = ({
             <button
               type="button"
               onClick={() => (customStarToggle ? customStarToggle(item.id) : onToggleWatch(item.id))}
-              className="p-1.5 rounded-lg hover:bg-black/5 cursor-pointer"
+              className={`p-1.5 rounded-lg cursor-pointer ${isDark ? 'hover:bg-white/8' : 'hover:bg-black/5'}`}
               aria-label="Toggle watchlist"
             >
               <Star
@@ -629,7 +635,7 @@ export const Drawers: React.FC<DrawersProps> = ({
             type="button"
             onClick={openItem}
             disabled={!canOpen}
-            className="p-1 rounded-lg hover:bg-black/5 text-[#6B7280] cursor-pointer disabled:cursor-not-allowed disabled:opacity-30"
+            className={`p-1 rounded-lg cursor-pointer disabled:cursor-not-allowed disabled:opacity-30 ${isDark ? 'hover:bg-white/8 text-slate-400' : 'hover:bg-black/5 text-[#6B7280]'}`}
             aria-label={`Open ${item.symbol}`}
           >
             <ChevronRight className="w-4 h-4" />
