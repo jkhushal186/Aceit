@@ -153,23 +153,44 @@ const BRAND_COLORS: string[] = [
   '#374151',
 ];
 
-export function getStockLogoUrl(badgeKey: string, symbol: string): string | null {
-  const key = badgeKey.toLowerCase();
-  const sym = symbol.toLowerCase();
-  const domain = BADGE_DOMAIN_MAP[key] ?? BADGE_DOMAIN_MAP[sym];
-  if (!domain) return null;
-  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`;
-}
+const CRYPTO_BADGE_KEYS = new Set([
+  'btc', 'btc/usdt', 'eth', 'eth/usdt', 'sol', 'sol/usdt',
+  'bnb', 'bnb/usdt', 'xrp', 'xrp/usdt', 'doge', 'doge/usdt',
+  'ada', 'ada/usdt', 'avax', 'avax/usdt', 'link', 'link/usdt',
+]);
 
-export function getTickerLogoFallbackUrl(symbol: string): string {
-  // LogoAPI resolves a broad ticker catalog; strip crypto quote currency and
-  // common Indian exchange suffixes before looking up the issuer logo.
-  const ticker = symbol
+function cleanTicker(symbol: string): string {
+  return symbol
     .trim()
     .split('/')[0]
     .replace(/\.(NS|BO)$/i, '')
     .toUpperCase();
-  return `https://logoapi.sh/ticker/${encodeURIComponent(ticker)}.svg`;
+}
+
+export function getStockLogoUrl(badgeKey: string, symbol: string): string | null {
+  const key = badgeKey.toLowerCase();
+  const sym = symbol.toLowerCase();
+  const ticker = cleanTicker(symbol);
+
+  // Crypto logos use the dedicated coin catalog so tickers shared with
+  // listed companies (for example LINK) cannot resolve to the wrong brand.
+  if (CRYPTO_BADGE_KEYS.has(key) || symbol.includes('/')) {
+    return `https://logoapi.sh/crypto/${encodeURIComponent(ticker)}.svg`;
+  }
+
+  // Prefer the vector brand catalog over Google favicons, which often upscale
+  // tiny 16px site icons and look soft inside 24–28px stock badges.
+  const domain = BADGE_DOMAIN_MAP[key] ?? BADGE_DOMAIN_MAP[sym];
+  if (domain) return `https://logoapi.sh/icon/${domain}.svg`;
+
+  // Dynamic / newly searched listings are resolved directly by ticker.
+  return `https://logoapi.sh/ticker/${encodeURIComponent(ticker)}.svg?shape=square`;
+}
+
+export function getTickerLogoFallbackUrl(symbol: string): string {
+  // Independent ticker lookup fallback for missing mapped brand-domain icons.
+  const ticker = cleanTicker(symbol);
+  return `https://logoapi.sh/ticker/${encodeURIComponent(ticker)}.svg?shape=square`;
 }
 
 export function getFallbackBrandColor(symbol: string): string {
