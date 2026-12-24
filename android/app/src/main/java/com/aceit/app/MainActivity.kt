@@ -300,8 +300,7 @@ private fun HomeScreen(
                 Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Your investing space", color = Color(0xFFB7C8C2), fontSize = 12.sp)
-                        Text("Build your watchlist
-and track every move.", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)
+                        Text("Build your watchlist and track every move.", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)
                         Text("Explore multiple asset classes", color = Color(0xFFB7C8C2), fontSize = 11.sp)
                     }
                     Icon(Icons.Filled.AutoGraph, null, tint = Color(0xFF8ED4B6), modifier = Modifier.size(48.dp))
