@@ -3112,8 +3112,19 @@ export const Drawers: React.FC<DrawersProps> = ({
           );
         }
         const tag = SECTOR_ID_TO_TAG[selectedSector.id];
-        const sectorStocks = instruments.filter(
-          (i) => (tag ? i.sector === tag : false),
+        const mergedSectorStocks = new Map<string, Instrument>();
+        instruments
+          .filter((i) => (tag ? i.sector === tag : false))
+          .forEach((item) => mergedSectorStocks.set(item.symbol.toUpperCase(), item));
+        // Union the complete NSE Total Market sector feed with any locally tracked
+        // instruments that are not present in that official constituent file.
+        sectorDirectoryStocks.forEach((item) =>
+          mergedSectorStocks.set(item.symbol.toUpperCase(), item),
+        );
+        const sectorStocks = Array.from(mergedSectorStocks.values());
+        const localIds = new Set(instruments.map((item) => item.id));
+        const remoteIds = new Set(
+          sectorDirectoryStocks.filter((item) => !localIds.has(item.id)).map((item) => item.id),
         );
         const sorted = sortInstruments(sectorStocks, sectorSortKey, sectorSortDir);
         const isUp = selectedSector.changePercent >= 0;
@@ -3150,15 +3161,35 @@ export const Drawers: React.FC<DrawersProps> = ({
               </div>
             </div>
 
+            {activeAsset === 'Stocks' && (
+              <div className="text-[10px] text-[#6B7280] px-1">
+                {sectorDirectoryLoading
+                  ? 'Loading expanded NSE sector constituents…'
+                  : sectorDirectoryError
+                  ? `NSE sector feed unavailable · showing locally available stocks`
+                  : `NSE Indices · Nifty Total Market · ${sectorDirectoryStocks.length.toLocaleString('en-IN')} classified constituents`}
+              </div>
+            )}
+
             {/* Universal Sort Bar: Mkt Cap, % Chg, Price, Vol, Name */}
             {renderSortBar(sectorSortKey, sectorSortDir, setSectorSortKey, setSectorSortDir)}
 
-            {/* Sorted Stock List */}
+            {/* Full sector constituent list — scrolls within the sheet without a top-N cap */}
             <div className="space-y-2">
-              {sorted.map((item) => renderInstrumentRow(item, true))}
+              {sorted.map((item) =>
+                renderInstrumentRow(
+                  item,
+                  !remoteIds.has(item.id),
+                  undefined,
+                  undefined,
+                  remoteIds.has(item.id),
+                ),
+              )}
               {sorted.length === 0 && (
                 <div className="text-center py-6 text-[12.5px] text-[#6B7280]">
-                  No constituents found for this sector.
+                  {sectorDirectoryLoading
+                    ? 'Loading sector constituents…'
+                    : 'No constituents found for this sector.'}
                 </div>
               )}
             </div>
