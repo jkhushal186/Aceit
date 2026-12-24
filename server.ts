@@ -1,0 +1,718 @@
+import express from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const PORT = Number(process.env.PORT) || 3000;
+const IS_PROD = process.env.NODE_ENV === 'production';
+
+const SYMBOL_REGEX = /^[A-Za-z0-9.^=_-]{1,24}$/;
+const YAHOO_HEADERS = {
+  'User-Agent':
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+  Accept: 'application/json',
+};
+
+interface CachedEntry<T> {
+  expiresAt: number;
+  data: T;
+}
+
+interface QuotePayload {
+  symbol: string;
+  price: number;
+  open: number;
+  high: number;
+  low: number;
+  prevClose: number;
+  change: number;
+  changePercent: number;
+  volume: number;
+  currency: string;
+  exchange: string;
+  marketState: string;
+  timestamp: number;
+}
+
+interface CandlePayload {
+  time: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+interface SearchItemPayload {
+  yahooSymbol: string;
+  symbol: string;
+  name: string;
+  exchange: string;
+  quoteType: string;
+}
+
+interface NewsItemPayload {
+  id: string;
+  title: string;
+  publisher: string;
+  link: string;
+  publishedAt: number;
+  thumbnail?: string;
+}
+
+const quoteCache = new Map<string, CachedEntry<QuotePayload>>();
+const chartCache = new Map<string, CachedEntry<CandlePayload[]>>();
+const searchCache = new Map<string, CachedEntry<SearchItemPayload[]>>();
+const newsCache = new Map<string, CachedEntry<NewsItemPayload[]>>();
+
+const QUOTE_TTL_MS = 10_000;
+const CHART_TTL_MS = 15_000;
+const SEARCH_TTL_MS = 60_000;
+const NEWS_TTL_MS = 120_000;
+
+function formatCandleTime(unixSeconds: number, range: string): string {
+  const d = new Date(unixSeconds * 1000);
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  if (range === '1d') {
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm}`;
+  }
+  if (range === '5d' || range === '1mo') {
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${d.getDate()} ${monthNames[d.getMonth()]} ${hh}:${mm}`;
+  }
+  return `${d.getDate()} ${monthNames[d.getMonth()]}`;
+}
+
+function getTimeframeParams(tf: string): { range: string; interval: string } {
+  switch (tf) {
+    case '1m':
+      return { range: '1d', interval: '1m' };
+    case '5m':
+      return { range: '5d', interval: '5m' };
+    case '15m':
+      return { range: '5d', interval: '15m' };
+    case '30m':
+      return { range: '1mo', interval: '30m' };
+    case '1H':
+      return { range: '1mo', interval: '60m' };
+    case '4H':
+      return { range: '3mo', interval: '60m' };
+    case '1D':
+      return { range: '1y', interval: '1d' };
+    case '1W':
+      return { range: '2y', interval: '1wk' };
+    case '1M':
+      return { range: '5y', interval: '1mo' };
+    case '3M':
+      return { range: '3mo', interval: '1d' };
+    case '1Y':
+      return { range: '1y', interval: '1d' };
+    case 'All':
+      return { range: '5y', interval: '1wk' };
+    default:
+      return { range: '1d', interval: '5m' };
+  }
+}
+
+async function fetchYahooQuote(yahooSymbol: string): Promise<QuotePayload | null> {
+  const cached = quoteCache.get(yahooSymbol);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.data;
+  }
+
+  try {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(
+      yahooSymbol,
+    )}?interval=5m&range=1d`;
+    const resp = await fetch(url, {
+      headers: YAHOO_HEADERS,
+      signal: AbortSignal.timeout(6500),
+    });
+    if (!resp.ok) return null;
+
+    const json = (await resp.json()) as {
+      chart?: {
+        result?: Array<{
+          meta?: {
+            symbol?: string;
+            currency?: string;
+            exchangeName?: string;
+            regularMarketPrice?: number;
+            regularMarketOpen?: number;
+            regularMarketDayHigh?: number;
+            regularMarketDayLow?: number;
+            regularMarketVolume?: number;
+            chartPreviousClose?: number;
+            previousClose?: number;
+            regularMarketTime?: number;
+          };
+          indicators?: {
+            quote?: Array<{
+              open?: Array<number | null>;
+              high?: Array<number | null>;
+              low?: Array<number | null>;
+              close?: Array<number | null>;
+              volume?: Array<number | null>;
+            }>;
+          };
+        }>;
+      };
+    };
+
+    const result = json.chart?.result?.[0];
+    const meta = result?.meta;
+    if (!meta || typeof meta.regularMarketPrice !== 'number' || !Number.isFinite(meta.regularMarketPrice)) {
+      return null;
+    }
+
+    const q = result?.indicators?.quote?.[0];
+    const validOpens = (q?.open ?? []).filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+    const validHighs = (q?.high ?? []).filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+    const validLows = (q?.low ?? []).filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+
+    const price = Number(meta.regularMarketPrice.toFixed(2));
+    const prevCloseRaw =
+      typeof meta.previousClose === 'number' && meta.previousClose > 0
+        ? meta.previousClose
+        : typeof meta.chartPreviousClose === 'number' && meta.chartPreviousClose > 0
+        ? meta.chartPreviousClose
+        : price;
+    const prevClose = Number(prevCloseRaw.toFixed(2));
+    const openRaw =
+      typeof meta.regularMarketOpen === 'number' && meta.regularMarketOpen > 0
+        ? meta.regularMarketOpen
+        : validOpens[0] ?? prevClose;
+    const highRaw =
+      typeof meta.regularMarketDayHigh === 'number' && meta.regularMarketDayHigh > 0
+        ? meta.regularMarketDayHigh
+        : validHighs.length > 0
+        ? Math.max(...validHighs, price)
+        : price;
+    const lowRaw =
+      typeof meta.regularMarketDayLow === 'number' && meta.regularMarketDayLow > 0
+        ? meta.regularMarketDayLow
+        : validLows.length > 0
+        ? Math.min(...validLows, price)
+        : price;
+
+    const change = Number((price - prevClose).toFixed(2));
+    const changePercent = prevClose > 0 ? Number(((change / prevClose) * 100).toFixed(2)) : 0;
+
+    const data: QuotePayload = {
+      symbol: yahooSymbol,
+      price,
+      open: Number(openRaw.toFixed(2)),
+      high: Number(Math.max(highRaw, price).toFixed(2)),
+      low: Number(Math.min(lowRaw, price).toFixed(2)),
+      prevClose,
+      change,
+      changePercent,
+      volume: typeof meta.regularMarketVolume === 'number' ? meta.regularMarketVolume : 0,
+      currency: meta.currency === 'USD' ? '$' : '₹',
+      exchange: meta.exchangeName ?? (yahooSymbol.endsWith('.NS') ? 'NSE' : yahooSymbol.endsWith('.BO') ? 'BSE' : 'NASDAQ'),
+      marketState: 'LIVE',
+      timestamp: typeof meta.regularMarketTime === 'number' ? meta.regularMarketTime : Math.floor(Date.now() / 1000),
+    };
+
+    quoteCache.set(yahooSymbol, { data, expiresAt: Date.now() + QUOTE_TTL_MS });
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchYahooChart(yahooSymbol: string, tf: string): Promise<CandlePayload[]> {
+  const cacheKey = `${yahooSymbol}:${tf}`;
+  const cached = chartCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.data;
+  }
+
+  const { range, interval } = getTimeframeParams(tf);
+  try {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(
+      yahooSymbol,
+    )}?interval=${interval}&range=${range}`;
+    const resp = await fetch(url, {
+      headers: YAHOO_HEADERS,
+      signal: AbortSignal.timeout(7000),
+    });
+    if (!resp.ok) return [];
+
+    const json = (await resp.json()) as {
+      chart?: {
+        result?: Array<{
+          timestamp?: number[];
+          indicators?: {
+            quote?: Array<{
+              open?: Array<number | null>;
+              high?: Array<number | null>;
+              low?: Array<number | null>;
+              close?: Array<number | null>;
+              volume?: Array<number | null>;
+            }>;
+          };
+        }>;
+      };
+    };
+
+    const result = json.chart?.result?.[0];
+    const ts = result?.timestamp ?? [];
+    const q = result?.indicators?.quote?.[0];
+    if (!ts.length || !q) return [];
+
+    const rawCandles: CandlePayload[] = [];
+    for (let i = 0; i < ts.length; i++) {
+      const o = q.open?.[i];
+      const h = q.high?.[i];
+      const l = q.low?.[i];
+      const c = q.close?.[i];
+      if (
+        typeof o !== 'number' ||
+        typeof h !== 'number' ||
+        typeof l !== 'number' ||
+        typeof c !== 'number' ||
+        !Number.isFinite(c)
+      ) {
+        continue;
+      }
+      rawCandles.push({
+        time: formatCandleTime(ts[i], range),
+        open: Number(o.toFixed(2)),
+        high: Number(h.toFixed(2)),
+        low: Number(l.toFixed(2)),
+        close: Number(c.toFixed(2)),
+        volume: Math.max(0, Math.round(q.volume?.[i] ?? 0)),
+      });
+    }
+
+    // Keep max ~260 candles so SMA 200, MACD, RSI, zoom & pan feel like TradingView
+    let sampled = rawCandles;
+    if (rawCandles.length > 260) {
+      sampled = rawCandles.slice(rawCandles.length - 260);
+    }
+
+    if (sampled.length > 0) {
+      chartCache.set(cacheKey, { data: sampled, expiresAt: Date.now() + CHART_TTL_MS });
+    }
+    return sampled;
+  } catch {
+    return [];
+  }
+}
+
+async function runWithConcurrency<T, R>(
+  items: T[],
+  limit: number,
+  fn: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let cursor = 0;
+  async function worker() {
+    while (cursor < items.length) {
+      const i = cursor++;
+      results[i] = await fn(items[i]);
+    }
+  }
+  const workers = Array.from({ length: Math.min(limit, items.length) }, () => worker());
+  await Promise.all(workers);
+  return results;
+}
+
+const app = express();
+app.disable('x-powered-by');
+
+app.get('/api/quotes', async (req, res) => {
+  const rawSymbols = typeof req.query.symbols === 'string' ? req.query.symbols : '';
+  const symbols = rawSymbols
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0 && SYMBOL_REGEX.test(s))
+    .slice(0, 100);
+
+  if (symbols.length === 0) {
+    res.json({ quotes: {}, updatedAt: Date.now() });
+    return;
+  }
+
+  const fetched = await runWithConcurrency(symbols, 8, (sym) => fetchYahooQuote(sym));
+  const quotes: Record<string, QuotePayload> = {};
+  for (let i = 0; i < symbols.length; i++) {
+    const q = fetched[i];
+    if (q) quotes[symbols[i]] = q;
+  }
+
+  res.json({
+    quotes,
+    count: Object.keys(quotes).length,
+    updatedAt: Date.now(),
+  });
+});
+
+app.get('/api/chart', async (req, res) => {
+  const symbol = typeof req.query.symbol === 'string' ? req.query.symbol.trim() : '';
+  const tf = typeof req.query.tf === 'string' ? req.query.tf.trim() : '1D';
+
+  if (!symbol || !SYMBOL_REGEX.test(symbol)) {
+    res.status(400).json({ error: 'Invalid symbol', candles: [] });
+    return;
+  }
+
+  const candles = await fetchYahooChart(symbol, tf);
+  res.json({ symbol, tf, candles, updatedAt: Date.now() });
+});
+
+app.get('/api/search', async (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+  if (q.length < 2 || q.length > 48) {
+    res.json({ results: [] });
+    return;
+  }
+
+  const cacheKey = q.toLowerCase();
+  const cached = searchCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    res.json({ results: cached.data });
+    return;
+  }
+
+  try {
+    const url = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(
+      q,
+    )}&quotesCount=14&newsCount=0`;
+    const resp = await fetch(url, {
+      headers: YAHOO_HEADERS,
+      signal: AbortSignal.timeout(5500),
+    });
+    if (!resp.ok) {
+      res.json({ results: [] });
+      return;
+    }
+    const json = (await resp.json()) as {
+      quotes?: Array<{
+        symbol?: string;
+        shortname?: string;
+        longname?: string;
+        exchange?: string;
+        exchDisp?: string;
+        quoteType?: string;
+      }>;
+    };
+
+    const allowedTypes = new Set(['EQUITY', 'ETF', 'INDEX', 'CRYPTOCURRENCY', 'FUTURE']);
+    const results: SearchItemPayload[] = (json.quotes ?? [])
+      .filter((item) => item.symbol && allowedTypes.has(item.quoteType ?? ''))
+      .slice(0, 12)
+      .map((item) => {
+        const ySym = item.symbol ?? '';
+        const cleanSym = ySym.replace(/\.(NS|BO)$/i, '').replace(/-USD$/i, '/USDT');
+        const exch =
+          ySym.endsWith('.NS')
+            ? 'NSE'
+            : ySym.endsWith('.BO')
+            ? 'BSE'
+            : item.exchDisp || item.exchange || 'MARKET';
+        return {
+          yahooSymbol: ySym,
+          symbol: cleanSym,
+          name: item.shortname || item.longname || cleanSym,
+          exchange: exch,
+          quoteType: item.quoteType || 'EQUITY',
+        };
+      });
+
+    searchCache.set(cacheKey, { data: results, expiresAt: Date.now() + SEARCH_TTL_MS });
+    res.json({ results });
+  } catch {
+    res.json({ results: [] });
+  }
+});
+
+app.get('/api/news', async (req, res) => {
+  const rawQuery = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+  const query = rawQuery.slice(0, 64);
+  if (query.length < 1) {
+    res.json({ items: [] });
+    return;
+  }
+
+  const cacheKey = query.toLowerCase();
+  const cached = newsCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    res.json({ items: cached.data });
+    return;
+  }
+
+  try {
+    const url = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(
+      query,
+    )}&quotesCount=0&newsCount=6`;
+    const resp = await fetch(url, {
+      headers: YAHOO_HEADERS,
+      signal: AbortSignal.timeout(5500),
+    });
+    if (!resp.ok) {
+      res.json({ items: [] });
+      return;
+    }
+
+    const json = (await resp.json()) as {
+      news?: Array<{
+        uuid?: string;
+        title?: string;
+        publisher?: string;
+        link?: string;
+        providerPublishTime?: number;
+        thumbnail?: {
+          resolutions?: Array<{ url?: string; width?: number }>;
+        };
+      }>;
+    };
+
+    const items: NewsItemPayload[] = (json.news ?? [])
+      .filter((n) => n.title && n.link && /^https?:\/\//i.test(n.link))
+      .slice(0, 6)
+      .map((n, idx) => {
+        const resList = n.thumbnail?.resolutions ?? [];
+        const bestThumb =
+          resList.find((r) => (r.width ?? 0) >= 300)?.url || resList[0]?.url;
+        return {
+          id: n.uuid || `${cacheKey}-${idx}`,
+          title: String(n.title),
+          publisher: String(n.publisher || 'Market Wire'),
+          link: String(n.link),
+          publishedAt:
+            typeof n.providerPublishTime === 'number'
+              ? n.providerPublishTime
+              : Math.floor(Date.now() / 1000),
+          thumbnail:
+            bestThumb && /^https?:\/\//i.test(bestThumb) ? bestThumb : undefined,
+        };
+      });
+
+    newsCache.set(cacheKey, { data: items, expiresAt: Date.now() + NEWS_TTL_MS });
+    res.json({ items });
+  } catch {
+    res.json({ items: [] });
+  }
+});
+
+interface BseDirectoryEntry {
+  scripCode: string;
+  symbol: string;
+  name: string;
+  isin: string;
+  group: string;
+  yahooSymbol: string;
+}
+
+const BSE_MASTER_URL =
+  'https://assets.upstox.com/market-quote/instruments/exchange/BSE.json.gz';
+const BSE_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+const BSE_GROUP_RANK: Record<string, number> = {
+  A: 0,
+  B: 1,
+  X: 2,
+  T: 3,
+  M: 4,
+  XT: 5,
+  MT: 6,
+  Z: 7,
+  P: 8,
+  E: 9,
+  IF: 10,
+  MS: 11,
+  ZP: 12,
+  TS: 13,
+  R: 14,
+};
+
+let bseDirectoryCache: {
+  expiresAt: number;
+  items: BseDirectoryEntry[];
+  groupCounts: Record<string, number>;
+} | null = null;
+let bseDirectoryInflight: Promise<{
+  items: BseDirectoryEntry[];
+  groupCounts: Record<string, number>;
+}> | null = null;
+
+async function loadBseDirectory(): Promise<{
+  items: BseDirectoryEntry[];
+  groupCounts: Record<string, number>;
+}> {
+  if (bseDirectoryCache && bseDirectoryCache.expiresAt > Date.now()) {
+    return {
+      items: bseDirectoryCache.items,
+      groupCounts: bseDirectoryCache.groupCounts,
+    };
+  }
+  if (bseDirectoryInflight) return bseDirectoryInflight;
+
+  bseDirectoryInflight = (async () => {
+    const resp = await fetch(BSE_MASTER_URL, {
+      headers: {
+        'User-Agent': YAHOO_HEADERS['User-Agent'],
+        Accept: 'application/gzip, application/octet-stream, */*',
+      },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!resp.ok) {
+      throw new Error(`BSE master HTTP ${resp.status}`);
+    }
+    const buf = Buffer.from(await resp.arrayBuffer());
+    const jsonText = zlib.gunzipSync(buf).toString('utf8');
+    const raw = JSON.parse(jsonText) as Array<{
+      segment?: string;
+      instrument_type?: string;
+      exchange_token?: string | number;
+      trading_symbol?: string;
+      name?: string;
+      isin?: string;
+    }>;
+
+    const seen = new Set<string>();
+    const groupCounts: Record<string, number> = {};
+    const items: BseDirectoryEntry[] = [];
+
+    for (const row of raw) {
+      if (row.segment !== 'BSE_EQ') continue;
+      const group = String(row.instrument_type || '').toUpperCase().trim();
+      // Exclude fixed-income bonds/debentures (F) and government securities (G)
+      if (!group || group === 'F' || group === 'G') continue;
+      const symbol = String(row.trading_symbol || '').trim();
+      const scripCode = String(row.exchange_token || '').trim();
+      const isin = String(row.isin || '').trim();
+      const dedupeKey = isin || `${symbol}:${scripCode}`;
+      if (!symbol || !scripCode || seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
+
+      const name = String(row.name || symbol).trim();
+      groupCounts[group] = (groupCounts[group] || 0) + 1;
+      items.push({
+        scripCode,
+        symbol,
+        name,
+        isin,
+        group,
+        yahooSymbol: `${symbol}.BO`,
+      });
+    }
+
+    items.sort((a, b) => {
+      const ra = BSE_GROUP_RANK[a.group] ?? 99;
+      const rb = BSE_GROUP_RANK[b.group] ?? 99;
+      if (ra !== rb) return ra - rb;
+      return a.symbol.localeCompare(b.symbol);
+    });
+
+    bseDirectoryCache = {
+      expiresAt: Date.now() + BSE_CACHE_TTL_MS,
+      items,
+      groupCounts,
+    };
+    return { items, groupCounts };
+  })();
+
+  try {
+    return await bseDirectoryInflight;
+  } finally {
+    bseDirectoryInflight = null;
+  }
+}
+
+app.get('/api/bse-directory', async (req, res) => {
+  const q = String(req.query.q || '').trim().toLowerCase().slice(0, 64);
+  const groupParam = String(req.query.group || 'ALL').trim().toUpperCase().slice(0, 8);
+  const offsetRaw = Number(req.query.offset);
+  const limitRaw = Number(req.query.limit);
+  const offset = Number.isFinite(offsetRaw) && offsetRaw >= 0 ? Math.floor(offsetRaw) : 0;
+  const limit =
+    Number.isFinite(limitRaw) && limitRaw > 0
+      ? Math.min(200, Math.floor(limitRaw))
+      : 60;
+
+  try {
+    const { items, groupCounts } = await loadBseDirectory();
+    let filtered = items;
+    if (groupParam && groupParam !== 'ALL') {
+      filtered = filtered.filter((item) => item.group === groupParam);
+    }
+    if (q) {
+      filtered = filtered.filter(
+        (item) =>
+          item.symbol.toLowerCase().includes(q) ||
+          item.name.toLowerCase().includes(q) ||
+          item.scripCode.includes(q) ||
+          item.isin.toLowerCase().includes(q),
+      );
+      // Prioritize exact symbol & prefix matches
+      filtered = [...filtered].sort((a, b) => {
+        const aSym = a.symbol.toLowerCase();
+        const bSym = b.symbol.toLowerCase();
+        const aScore = aSym === q ? 0 : aSym.startsWith(q) ? 1 : a.name.toLowerCase().startsWith(q) ? 2 : 3;
+        const bScore = bSym === q ? 0 : bSym.startsWith(q) ? 1 : b.name.toLowerCase().startsWith(q) ? 2 : 3;
+        if (aScore !== bScore) return aScore - bScore;
+        const ra = BSE_GROUP_RANK[a.group] ?? 99;
+        const rb = BSE_GROUP_RANK[b.group] ?? 99;
+        if (ra !== rb) return ra - rb;
+        return a.symbol.localeCompare(b.symbol);
+      });
+    }
+
+    res.json({
+      total: items.length,
+      filteredTotal: filtered.length,
+      offset,
+      limit,
+      groupCounts,
+      items: filtered.slice(offset, offset + limit),
+      source: 'BSE Master',
+    });
+  } catch (err) {
+    res.status(502).json({
+      total: 0,
+      filteredTotal: 0,
+      offset,
+      limit,
+      groupCounts: {},
+      items: [],
+      error: err instanceof Error ? err.message : 'Unable to load BSE directory',
+    });
+  }
+});
+
+async function startServer() {
+  if (!IS_PROD) {
+    const { createServer } = await import('vite');
+    const vite = await createServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distPath = path.resolve(__dirname, 'dist');
+    if (fs.existsSync(distPath)) {
+      app.use(express.static(distPath));
+      app.get('/{*splat}', (_req, res) => {
+        res.sendFile(path.join(distPath, 'index.html'));
+      });
+    }
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Ace it server listening on http://localhost:${PORT}`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
+});

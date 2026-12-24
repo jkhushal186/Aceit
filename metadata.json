@@ -1,0 +1,6 @@
+{
+  "name": "Ace it",
+  "description": "Ace it — Fast mobile stock broking app with real-time charts, rotating rocket sector panel, and instant trade execution.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
