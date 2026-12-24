@@ -3127,9 +3127,16 @@ export const Drawers: React.FC<DrawersProps> = ({
           sectorDirectoryStocks.filter((item) => !localIds.has(item.id)).map((item) => item.id),
         );
         const sorted = sortInstruments(sectorStocks, sectorSortKey, sectorSortDir);
+        const liveSectorStocks = sectorStocks.filter((item) => item.isLive);
+        const advances = liveSectorStocks.filter((item) => item.changePercent > 0).length;
+        const declines = liveSectorStocks.filter((item) => item.changePercent < 0).length;
+        const unchanged = liveSectorStocks.length - advances - declines;
+        const liveTotal = liveSectorStocks.length;
+        const breadthBase = liveTotal || 1;
+        const advPct = (advances / breadthBase) * 100;
+        const flatPct = (unchanged / breadthBase) * 100;
+        const decPct = (declines / breadthBase) * 100;
         const isUp = selectedSector.changePercent >= 0;
-        const totalBreadth = selectedSector.advances + selectedSector.declines || 1;
-        const advPct = Math.round((selectedSector.advances / totalBreadth) * 100);
 
         return (
           <div className="space-y-3">
@@ -3138,10 +3145,10 @@ export const Drawers: React.FC<DrawersProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
-                    Sector Breadth · {sorted.length} stocks
+                    Sector Breadth · {sorted.length} stocks · {liveTotal} live quotes
                   </div>
                   <div className="text-[13px] font-bold text-[#0D0E12] mt-0.5">
-                    {selectedSector.advances} Advancing · {selectedSector.declines} Declining
+                    {advances} Advancing · {unchanged} Unchanged · {declines} Declining
                   </div>
                 </div>
                 <span
@@ -3153,10 +3160,21 @@ export const Drawers: React.FC<DrawersProps> = ({
                   {selectedSector.changePercent.toFixed(2)}%
                 </span>
               </div>
-              <div className="mt-2.5 h-2 rounded-full bg-[#FEE2E2] overflow-hidden flex">
+              <div
+                className="mt-2.5 h-2 rounded-full bg-[#FEE2E2] overflow-hidden flex"
+                aria-label={`${advances} advancing, ${unchanged} unchanged, ${declines} declining from ${liveTotal} live quotes`}
+              >
                 <div
                   className="h-full bg-gradient-to-r from-[#22C55E] to-[#16A34A] transition-all duration-500"
                   style={{ width: `${advPct}%` }}
+                />
+                <div
+                  className="h-full bg-slate-400/65 transition-all duration-500"
+                  style={{ width: `${flatPct}%` }}
+                />
+                <div
+                  className="h-full bg-gradient-to-r from-[#F87171] to-[#DC2626] transition-all duration-500"
+                  style={{ width: `${decPct}%` }}
                 />
               </div>
             </div>
