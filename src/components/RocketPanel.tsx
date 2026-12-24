@@ -240,18 +240,9 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
     dragStartX.current = null;
     setDragAngleOffset(0);
 
-    // Horizontal swipe direction selects its matching sector family:
-    // drag right -> top-performing sectors; drag left -> underperforming sectors.
+    // Reverse the gesture-to-rotation mapping so the visible triangle motion
+    // matches the intended direction on touch devices.
     if (dx > 36) {
-      if (topCount === 0) return;
-      const nextTopIdx =
-        activeSlide.kind === 'sector' && activeSlide.group === 'top'
-          ? safeActiveIdx === topCount
-            ? 0
-            : safeActiveIdx + 1
-          : 1;
-      rotateToSlot(nextTopIdx, 1);
-    } else if (dx < -36) {
       if (weakCount === 0) return;
       const weakStart = topCount + 1;
       const weakEnd = topCount + weakCount;
@@ -262,6 +253,15 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
             : safeActiveIdx + 1
           : weakStart;
       rotateToSlot(nextWeakIdx, -1);
+    } else if (dx < -36) {
+      if (topCount === 0) return;
+      const nextTopIdx =
+        activeSlide.kind === 'sector' && activeSlide.group === 'top'
+          ? safeActiveIdx === topCount
+            ? 0
+            : safeActiveIdx + 1
+          : 1;
+      rotateToSlot(nextTopIdx, 1);
     }
   };
 
