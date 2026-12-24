@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowDownLeft,
@@ -59,6 +59,8 @@ import {
   buildInstrumentFromSearch,
   fetchBseDirectory,
   fetchLiveQuotes,
+  fetchSectorDirectory,
+  formatCompactVolume,
   fetchStockNews,
   getYahooSymbol,
   searchRemoteInstruments,
@@ -230,6 +232,105 @@ export const Drawers: React.FC<DrawersProps> = ({
   const [assetNewsLoading, setAssetNewsLoading] = useState(false);
   const [macroNews, setMacroNews] = useState<Array<StockNewsItem & { topic: 'India PM & FM' | 'Trump & US' | 'Global & Fed' }>>([]);
   const [macroNewsLoading, setMacroNewsLoading] = useState(false);
+  const [sectorDirectoryStocks, setSectorDirectoryStocks] = useState<Instrument[]>([]);
+  const [sectorDirectoryLoading, setSectorDirectoryLoading] = useState(false);
+  const [sectorDirectoryError, setSectorDirectoryError] = useState<string | null>(null);
+  const localInstrumentsRef = useRef(instruments);
+  localInstrumentsRef.current = instruments;
+
+  useEffect(() => {
+    if (activeDrawer !== 'sector' || activeAsset !== 'Stocks' || !selectedSector) {
+      setSectorDirectoryStocks([]);
+      setSectorDirectoryError(null);
+      setSectorDirectoryLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    let active = true;
+    setSectorDirectoryStocks([]);
+    setSectorDirectoryLoading(true);
+    setSectorDirectoryError(null);
+
+    const loadSectorUniverse = async () => {
+      const directory = await fetchSectorDirectory(selectedSector.id, controller.signal);
+      if (!active || controller.signal.aborted) return;
+      if (directory.error) {
+        setSectorDirectoryError(directory.error);
+        setSectorDirectoryLoading(false);
+        return;
+      }
+
+      const quotes = await fetchLiveQuotes(
+        directory.items.map((item) => item.yahooSymbol),
+        controller.signal,
+      );
+      if (!active || controller.signal.aborted) return;
+
+      const local = localInstrumentsRef.current;
+      const bySymbol = new Map(local.map((item) => [item.symbol.toUpperCase(), item]));
+      const byYahooSymbol = new Map(
+        local.map((item) => [getYahooSymbol(item).toUpperCase(), item]),
+      );
+
+      const expanded: Instrument[] = directory.items.map((entry) => {
+        const existing =
+          bySymbol.get(entry.symbol.toUpperCase()) ??
+          byYahooSymbol.get(entry.yahooSymbol.toUpperCase());
+        const quote = quotes[entry.yahooSymbol];
+        const price = quote?.price ?? existing?.price ?? 0;
+        const open = quote?.open ?? existing?.open ?? price;
+        const high = quote?.high ?? existing?.high ?? price;
+        const low = quote?.low ?? existing?.low ?? price;
+        const prevClose = quote?.prevClose ?? existing?.prevClose ?? price;
+
+        return {
+          ...(existing ?? ({} as Instrument)),
+          id:
+            existing?.id ??
+            `nse-${entry.symbol.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+          symbol: entry.symbol,
+          name: entry.name,
+          shortName: existing?.shortName ?? entry.name,
+          exchange: 'NSE',
+          assetClass: 'Stocks',
+          price,
+          open,
+          high,
+          low,
+          prevClose,
+          change: quote?.change ?? existing?.change ?? 0,
+          changePercent: quote?.changePercent ?? existing?.changePercent ?? 0,
+          sector: existing?.sector ?? entry.industry,
+          volume: quote
+            ? formatCompactVolume(quote.volume, existing?.volume ?? '—')
+            : existing?.volume ?? '—',
+          currency: '₹',
+          badgeKey: existing?.badgeKey ?? entry.symbol.toLowerCase(),
+          lotSize: existing?.lotSize ?? 1,
+          yahooSymbol: entry.yahooSymbol,
+          isLive: Boolean(quote || existing?.isLive),
+          history: existing?.history ?? [],
+        };
+      });
+
+      setSectorDirectoryStocks(expanded);
+      setSectorDirectoryLoading(false);
+    };
+
+    loadSectorUniverse().catch((err) => {
+      if (!active || controller.signal.aborted) return;
+      setSectorDirectoryError(
+        err instanceof Error ? err.message : 'Unable to load sector stock universe',
+      );
+      setSectorDirectoryLoading(false);
+    });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [activeDrawer, activeAsset, selectedSector?.id]);
 
   useEffect(() => {
     if (activeDrawer !== 'allstocks' || activeAsset !== 'Stocks') return;
@@ -437,10 +538,18 @@ export const Drawers: React.FC<DrawersProps> = ({
     showStar = true,
     customStarCheck?: (id: string) => boolean,
     customStarToggle?: (id: string) => void,
+    openRemote = false,
   ) => {
     const isUp = item.change >= 0;
     const isWatched = customStarCheck ? customStarCheck(item.id) : watchlistIds.includes(item.id);
     const mcapLabel = formatMarketCap(item);
+    const canOpen = item.price > 0;
+    const openItem = () => {
+      if (!canOpen) return;
+      onClose();
+      if (openRemote && onOpenRemoteInstrument) onOpenRemoteInstrument(item);
+      else onOpenInstrument(item.id);
+    };
 
     return (
       <div
@@ -449,11 +558,9 @@ export const Drawers: React.FC<DrawersProps> = ({
       >
         <button
           type="button"
-          onClick={() => {
-            onClose();
-            onOpenInstrument(item.id);
-          }}
-          className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
+          onClick={openItem}
+          disabled={!canOpen}
+          className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer disabled:cursor-not-allowed"
         >
           <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={item.change >= 0} />
           <div className="min-w-0">
@@ -476,30 +583,34 @@ export const Drawers: React.FC<DrawersProps> = ({
         <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
-            onClick={() => {
-              onClose();
-              onOpenInstrument(item.id);
-            }}
-            className="text-right cursor-pointer pr-1"
+            onClick={openItem}
+            disabled={!canOpen}
+            className="text-right cursor-pointer pr-1 disabled:cursor-not-allowed"
           >
-            <div className="text-[12.5px] font-bold font-mono tabular-nums text-[#0D0E12]">
-              {item.currency}
-              {item.price.toLocaleString('en-IN', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-            </div>
-            <div
-              className={`text-[10.5px] font-mono tabular-nums font-semibold ${
-                isUp ? 'text-[#15803D]' : 'text-[#DC2626]'
-              }`}
-            >
-              {isUp ? '+' : ''}
-              {item.changePercent.toFixed(2)}%
-            </div>
+            {canOpen ? (
+              <>
+                <div className="text-[12.5px] font-bold font-mono tabular-nums text-[#0D0E12]">
+                  {item.currency}
+                  {item.price.toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </div>
+                <div
+                  className={`text-[10.5px] font-mono tabular-nums font-semibold ${
+                    isUp ? 'text-[#15803D]' : 'text-[#DC2626]'
+                  }`}
+                >
+                  {isUp ? '+' : ''}
+                  {item.changePercent.toFixed(2)}%
+                </div>
+              </>
+            ) : (
+              <span className="text-[9.5px] font-semibold text-[#9CA3AF]">Quote unavailable</span>
+            )}
           </button>
 
-          {showStar && (
+          {showStar && !openRemote && (
             <button
               type="button"
               onClick={() => (customStarToggle ? customStarToggle(item.id) : onToggleWatch(item.id))}
@@ -516,11 +627,9 @@ export const Drawers: React.FC<DrawersProps> = ({
 
           <button
             type="button"
-            onClick={() => {
-              onClose();
-              onOpenInstrument(item.id);
-            }}
-            className="p-1 rounded-lg hover:bg-black/5 text-[#6B7280] cursor-pointer"
+            onClick={openItem}
+            disabled={!canOpen}
+            className="p-1 rounded-lg hover:bg-black/5 text-[#6B7280] cursor-pointer disabled:cursor-not-allowed disabled:opacity-30"
             aria-label={`Open ${item.symbol}`}
           >
             <ChevronRight className="w-4 h-4" />
