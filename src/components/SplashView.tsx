@@ -48,7 +48,7 @@ export const SplashView: React.FC<SplashViewProps> = ({
 }) => {
   const [phoneInput, setPhoneInput] = useState('');
   const [formError, setFormError] = useState('');
-  const [fillingTarget, setFillingTarget] = useState<'email' | 'phone' | null>(null);
+  const [fillingTarget, setFillingTarget] = useState<'phone' | null>(null);
 
   const submitTimerRef = useRef<number | null>(null);
 
@@ -63,7 +63,7 @@ export const SplashView: React.FC<SplashViewProps> = ({
   const triggerLiquidSignIn = (callback: () => void) => {
     if (fillingTarget) return;
     setFormError('');
-    setFillingTarget(target);
+    setFillingTarget('phone');
     submitTimerRef.current = window.setTimeout(() => {
       callback();
     }, 980);
@@ -170,7 +170,7 @@ export const SplashView: React.FC<SplashViewProps> = ({
                 disabled={isBusy}
                 value={phoneInput}
                 onChange={(e) => {
-                  setPhoneInput(e.target.value.replace(/\\D/g, '').slice(0, 10));
+                  setPhoneInput(e.target.value.replace(/\D/g, '').slice(0, 10));
                   if (formError) setFormError('');
                 }}
                 placeholder="Enter 10-digit mobile number"
