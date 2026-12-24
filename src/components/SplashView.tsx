@@ -154,9 +154,6 @@ export const SplashView: React.FC<SplashViewProps> = ({
           </div>
 
           <form onSubmit={handlePhoneSubmit} className="flex flex-col gap-2.5" noValidate>
-            <label className="text-[11px] font-semibold text-[#59616d]" htmlFor="ace-mobile-number">
-              Mobile number
-            </label>
             <div className="flex gap-2">
               <div className="h-[42px] px-3 flex items-center justify-center rounded-[8px] border border-[#d5d9df] bg-[#f8f9fb] text-[#111] font-semibold shrink-0">
                 +91
@@ -173,7 +170,7 @@ export const SplashView: React.FC<SplashViewProps> = ({
                   setPhoneInput(e.target.value.replace(/\D/g, '').slice(0, 10));
                   if (formError) setFormError('');
                 }}
-                placeholder="Enter 10-digit mobile number"
+                placeholder="Enter 10-digit number"
                 className="flex-1 min-w-0 h-[42px] px-3 rounded-[8px] border border-[#d5d9df] bg-white text-[#111] placeholder:text-[#8a919b] outline-none focus:border-[#111] disabled:bg-[#f8f9fb] transition-colors"
               />
             </div>
