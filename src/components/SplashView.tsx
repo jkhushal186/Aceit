@@ -90,7 +90,7 @@ export const SplashView: React.FC<SplashViewProps> = ({
         src="/assets/welcome-bg.jpg"
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover object-[76%_50%] pointer-events-none select-none"
+        className="absolute inset-0 w-full h-full object-cover object-[76%_50%] brightness-[0.72] pointer-events-none select-none"
       />
 
       {/* Centered hero crest, staggered wordmark, and crisp white sign-in card */}
