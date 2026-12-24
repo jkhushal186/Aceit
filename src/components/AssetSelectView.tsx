@@ -148,10 +148,10 @@ const ASSET_ROWS: {
   {
     id: 'Real Estate',
     label: 'Real Estate',
-    sub: 'REITs · Commercial · Homes · Plots',
+    sub: 'REITs · Property · Land',
     renderIcon: () => (
-      <span className="w-9 h-9 rounded-xl bg-[#78350F] text-white flex items-center justify-center shrink-0">
-        <Building2 className="w-4.5 h-4.5 stroke-[2.1]" />
+      <span className="w-10 h-10 rounded-[13px] bg-gradient-to-br from-[#9A5A27] to-[#6B3518] text-[#FFF7ED] border border-[#D6A16E]/45 flex items-center justify-center shrink-0">
+        <Building2 className="w-5 h-5 stroke-[2.1]" />
       </span>
     ),
   },
@@ -349,7 +349,11 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                     whileTap={{ scale: 0.985 }}
                     disabled={Boolean(launching)}
                     onClick={(e) => handleLaunchAsset(row.id, e)}
-                    className="w-full py-4 sm:py-[18px] px-1 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#FAFBF4] active:bg-[#F1F3E6] transition-colors group"
+                    className={`w-full flex items-center justify-between gap-3 text-left cursor-pointer transition-colors group ${
+                      row.id === 'Real Estate'
+                        ? 'my-1 rounded-xl border border-[#E7C9A5]/80 bg-[#FFF7EC] hover:bg-[#FFF0DF] active:bg-[#FCE7CF] px-3 py-3.5'
+                        : 'py-4 sm:py-[18px] px-1 hover:bg-[#FAFBF4] active:bg-[#F1F3E6]'
+                    }`}
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div className="transition-transform duration-200 group-hover:scale-105">
@@ -357,21 +361,28 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-[18px] sm:text-[20px] font-semibold text-[#0D0E12] tracking-[-0.015em] truncate">
+                          <span className={`font-semibold text-[#0D0E12] tracking-[-0.015em] truncate ${
+                            row.id === 'Real Estate' ? 'text-[17px] sm:text-[20px]' : 'text-[18px] sm:text-[20px]'
+                          }`}>
                             {row.label}
                           </span>
+                          {row.id === 'Real Estate' && (
+                            <span className="text-[8.5px] font-extrabold tracking-[0.08em] text-[#8A4B1F] bg-[#F5DFC7] border border-[#E9C49E] rounded-full px-1.5 py-0.5 shrink-0">
+                              REITs
+                            </span>
+                          )}
                           {isSelected && (
                             <span className="text-[10.5px] font-semibold text-[#15803D] shrink-0">
                               Active
                             </span>
                           )}
                         </div>
-                        <div className="text-[11.5px] text-[#6B7280] mt-0.5 truncate">
+                        <div className={`text-[11.5px] mt-0.5 truncate ${row.id === 'Real Estate' ? 'text-[#805B3D]' : 'text-[#6B7280]'}`}>
                           {row.sub}
                         </div>
                       </div>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-[#111216]/75 stroke-[1.8] shrink-0 group-hover:translate-x-1 transition-transform" />
+                    <ChevronRight className={`w-5 h-5 stroke-[1.8] shrink-0 group-hover:translate-x-1 transition-transform ${row.id === 'Real Estate' ? 'text-[#8A4B1F]' : 'text-[#111216]/75'}`} />
                   </motion.button>
                 );
               })}
