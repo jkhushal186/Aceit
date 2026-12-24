@@ -161,6 +161,17 @@ export function getStockLogoUrl(badgeKey: string, symbol: string): string | null
   return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`;
 }
 
+export function getTickerLogoFallbackUrl(symbol: string): string {
+  // LogoAPI resolves a broad ticker catalog; strip crypto quote currency and
+  // common Indian exchange suffixes before looking up the issuer logo.
+  const ticker = symbol
+    .trim()
+    .split('/')[0]
+    .replace(/\.(NS|BO)$/i, '')
+    .toUpperCase();
+  return `https://logoapi.sh/ticker/${encodeURIComponent(ticker)}.svg`;
+}
+
 export function getFallbackBrandColor(symbol: string): string {
   let hash = 0;
   for (let i = 0; i < symbol.length; i++) {
