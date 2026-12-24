@@ -309,31 +309,7 @@ export default function App() {
     syncQuotes();
     const pollInterval = window.setInterval(syncQuotes, 15_000);
 
-    // Light fallback tick ONLY for any symbol that hasn't received a live quote yet
-    const tickFallback = (item: Instrument): Instrument => {
-      if (item.isLive) return item;
-      const drift = (Math.random() - 0.495) * (item.assetClass === 'Crypto' ? 0.003 : 0.0014);
-      const nextPrice = Math.max(1, Number((item.price * (1 + drift)).toFixed(2)));
-      const change = Number((nextPrice - item.prevClose).toFixed(2));
-      const changePercent = Number(((change / item.prevClose) * 100).toFixed(2));
-      return {
-        ...item,
-        price: nextPrice,
-        high: Math.max(item.high, nextPrice),
-        low: Math.min(item.low, nextPrice),
-        change,
-        changePercent,
-        lastTick: drift >= 0 ? 'up' : 'down',
-      };
-    };
-
-    const fallbackInterval = window.setInterval(() => {
-      setIndices((prev) => prev.map((idx) => (idx.isLive ? idx : tickFallback(idx))));
-      setUsIndices((prev) => prev.map((idx) => (idx.isLive ? idx : tickFallback(idx))));
-      setInstruments((prev) => prev.map((stk) => (!stk.isLive && Math.random() < 0.25 ? tickFallback(stk) : stk)));
-    }, 2200);
-
-    return () => {
+        return () => {
       mounted = false;
       controller.abort();
       window.clearInterval(pollInterval);
