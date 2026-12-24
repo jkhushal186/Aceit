@@ -1369,7 +1369,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       ? {
                           background: `linear-gradient(180deg, color-mix(in srgb, ${gridBtnColor} 82%, white) 0%, ${gridBtnColor} 65%, color-mix(in srgb, ${gridBtnColor} 82%, black) 100%)`,
                           borderColor: 'rgba(255,255,255,0.5)',
-                          boxShadow: `0 7px 16px color-mix(in srgb, ${gridBtnColor} 45%, transparent), inset 0 1.5px 1px rgba(255,255,255,0.45)`,
                         }
                       : undefined
                   }
@@ -1377,13 +1376,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     gridBtnColor
                       ? ''
                       : isDark
-                      ? 'bg-gradient-to-b from-[#232D42] via-[#1A2233] to-[#111723] border-white/15 shadow-[0_8px_20px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.18)]'
-                      : 'bg-gradient-to-b from-[#F4F2E4] via-[#DAD6BD] to-[#BEB999] hover:from-[#F8F6EA] hover:to-[#B5B08F] border-white/65 shadow-[0_7px_16px_rgba(13,14,18,0.18),0_2px_4px_rgba(13,14,18,0.08),inset_0_2px_1px_rgba(255,255,255,0.92),inset_0_-2px_4px_rgba(70,65,45,0.16)]'
+                      ? 'bg-[#1A2233] border-white/15'
+                      : 'bg-[#C9C5A9] hover:bg-[#BCB794] border-[#A9A58B]/70'
                   }`}
                   aria-label="Open trading tools fan menu (long press to change color)"
                   title="Tap for tools · Long-press to change color"
                 >
-                  <span className="pointer-events-none absolute top-[2px] left-[6px] right-[6px] h-[42%] rounded-full bg-gradient-to-b from-white/30 to-white/0" />
                   <svg
                     viewBox="0 0 28 28"
                     className="relative z-10 w-[22px] h-[22px] group-hover:scale-105 transition-transform"
