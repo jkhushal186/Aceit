@@ -111,6 +111,56 @@ export async function fetchLiveQuotes(
   return merged;
 }
 
+export interface SectorDirectoryEntry {
+  symbol: string;
+  name: string;
+  industry: string;
+  yahooSymbol: string;
+}
+
+export interface SectorDirectoryResponse {
+  sectorId: string;
+  total: number;
+  items: SectorDirectoryEntry[];
+  source?: string;
+  refreshedEveryHours?: number;
+  error?: string;
+}
+
+export async function fetchSectorDirectory(
+  sectorId: string,
+  signal?: AbortSignal,
+): Promise<SectorDirectoryResponse> {
+  try {
+    const resp = await fetch(`/api/sector-directory?sector=${encodeURIComponent(sectorId)}`, {
+      signal,
+    });
+    const data = (await resp.json()) as SectorDirectoryResponse;
+    if (!resp.ok) {
+      return {
+        sectorId,
+        total: 0,
+        items: [],
+        error: data.error || `HTTP ${resp.status}`,
+      };
+    }
+    return {
+      sectorId,
+      total: Number(data.total) || 0,
+      items: Array.isArray(data.items) ? data.items : [],
+      source: data.source,
+      refreshedEveryHours: data.refreshedEveryHours,
+    };
+  } catch (err) {
+    return {
+      sectorId,
+      total: 0,
+      items: [],
+      error: err instanceof Error ? err.message : 'Unable to load sector constituents',
+    };
+  }
+}
+
 export async function fetchLiveChart(
   yahooSymbol: string,
   timeframe: string,
