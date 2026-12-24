@@ -406,6 +406,34 @@ body,
   justify-content: safe center;
 }
 
+
+@keyframes welcomeCrestSparkBlink {
+  0%, 100% {
+    opacity: 0.95;
+    filter: drop-shadow(0 0 2px rgba(185, 44, 72, 0.28));
+  }
+  24% {
+    opacity: 0.28;
+    filter: none;
+  }
+  52% {
+    opacity: 1;
+    filter: drop-shadow(0 0 5px rgba(185, 44, 72, 0.45));
+  }
+  76% {
+    opacity: 0.48;
+    filter: none;
+  }
+}
+
+.welcome-crest-spark-red {
+  animation: welcomeCrestSparkBlink 1.25s ease-in-out infinite;
+}
+
+.welcome-crest-spark-dark {
+  animation: welcomeCrestSparkBlink 1.25s ease-in-out -0.62s infinite;
+}
+
 .welcome-crest-svg {
   width: min(24cqw, 15cqh);
   animation: welcomePop 0.3s cubic-bezier(0.2, 1.5, 0.4, 1) both;
@@ -846,6 +874,8 @@ body,
   .animate-fluid-wave-slow,
   .animate-liquid-rise,
   .welcome-crest-svg,
+  .welcome-crest-spark-red,
+  .welcome-crest-spark-dark,
   .welcome-wordmark-char,
   .ace-trade-tagline-line,
   .animate-asset-overlay,
