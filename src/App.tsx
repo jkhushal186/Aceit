@@ -666,8 +666,15 @@ export default function App() {
         if (!tag) return sec;
         const members = assetInstruments.filter((s) => s.sector === tag && s.isLive);
         if (members.length === 0) return sec;
+        const advances = members.filter((member) => member.changePercent > 0).length;
+        const declines = members.filter((member) => member.changePercent < 0).length;
         const avg = members.reduce((sum, m) => sum + m.changePercent, 0) / members.length;
-        return { ...sec, changePercent: Number(avg.toFixed(2)) };
+        return {
+          ...sec,
+          changePercent: Number(avg.toFixed(2)),
+          advances,
+          declines,
+        };
       });
     return {
       top: withLiveAvg(base.top),
