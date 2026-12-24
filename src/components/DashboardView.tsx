@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
-  ArrowLeft,
   ArrowUp,
   Bookmark,
   Briefcase,
@@ -737,29 +736,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               : 'bg-[#FAFBF4]/98 border-black/10 text-[#0D0E12]'
           }`}
         >
-          {/* Top Action Bar with Clear Back Button to Landing Page + Open Chart */}
+          {/* Index header with a prominent Trade action */}
           <div
-            className={`flex items-center justify-between gap-2 px-3 py-2.5 border-b shrink-0 ${
+            className={`flex items-center justify-between gap-2.5 px-3 py-2 border-b shrink-0 ${
               isDark ? 'border-white/10' : 'border-black/8'
             }`}
           >
-            <button
-              type="button"
-              onClick={() => setExpandedIndexId(null)}
-              className={`h-8 px-2.5 rounded-xl flex items-center gap-1 text-[11.5px] font-bold cursor-pointer active:scale-95 transition-all shrink-0 ${
-                isDark
-                  ? 'bg-white/10 hover:bg-white/15 text-white'
-                  : 'bg-[#0D0E12]/6 hover:bg-[#0D0E12]/10 text-[#0D0E12]'
-              }`}
-              aria-label="Back to landing page"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Home</span>
-            </button>
-
-            <div className="min-w-0 flex-1 text-center">
-              <div className="flex items-center justify-center gap-1.5">
-                <span className="text-[13px] font-extrabold truncate">{expandedIndex.name}</span>
+            <div className="min-w-0 flex-1 text-left">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[13.5px] font-extrabold truncate">{expandedIndex.name}</span>
                 <span
                   className={`text-[10.5px] font-mono tabular-nums font-bold shrink-0 ${
                     expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'
@@ -778,10 +763,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenInstrument(expandedIndex.id)}
-              className="h-8 px-2.5 rounded-xl bg-[#2962FF] hover:bg-[#1E53E5] text-white text-[10.5px] font-bold flex items-center gap-1 cursor-pointer active:scale-95 transition-all shrink-0"
+              className="h-10 min-w-[112px] px-4 rounded-xl bg-gradient-to-r from-[#0F766E] to-[#059669] hover:from-[#0D665F] hover:to-[#047857] text-white text-[13px] font-extrabold flex items-center justify-center gap-2 cursor-pointer active:scale-[0.97] transition-all shrink-0 shadow-[0_4px_12px_rgba(5,150,105,0.24)]"
+              aria-label={`Trade ${expandedIndex.shortName}`}
             >
-              <LineChart className="w-3.5 h-3.5" />
-              <span>Chart</span>
+              <span>Trade</span>
+              <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
