@@ -13,7 +13,6 @@ import {
   Moon,
   Palette,
   RotateCcw,
-  Search,
   Sun,
   User,
   X,
@@ -358,7 +357,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [expandedIndexId, setExpandedIndexId] = useState<string | null>(null);
   const [idxSortKey, setIdxSortKey] = useState<SortKey>('marketCap');
   const [idxSortDir, setIdxSortDir] = useState<SortDir>('desc');
-  const [idxSearch, setIdxSearch] = useState('');
   const [idxFilter, setIdxFilter] = useState<'all' | 'gainers' | 'losers' | '5x'>('all');
   const [gridBtnColor, setGridBtnColor] = useState<string | null>(() => {
     try {
@@ -434,13 +432,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   useEffect(() => {
     setExpandedIndexId(null);
-    setIdxSearch('');
     setIdxFilter('all');
   }, [activeAsset]);
 
   useEffect(() => {
     if (!expandedIndexId) {
-      setIdxSearch('');
       setIdxFilter('all');
     }
   }, [expandedIndexId]);
@@ -465,34 +461,43 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const expandedBreadth = useMemo(() => {
     let adv = 0;
     let dec = 0;
+    let flat = 0;
+    let live = 0;
     let fiveX = 0;
+
     for (const item of rawExpandedConstituents) {
-      if (item.change >= 0) adv += 1;
-      else dec += 1;
       if (isFiveXEligible(item)) fiveX += 1;
+      // Only count verified, current quotes in market breadth.
+      if (!item.isLive) continue;
+      live += 1;
+      if (item.changePercent > 0) adv += 1;
+      else if (item.changePercent < 0) dec += 1;
+      else flat += 1;
     }
-    const total = adv + dec || 1;
-    return { adv, dec, fiveX, advPct: Math.round((adv / total) * 100) };
+
+    const total = live || 1;
+    return {
+      adv,
+      dec,
+      flat,
+      live,
+      fiveX,
+      advPct: (adv / total) * 100,
+      flatPct: (flat / total) * 100,
+      decPct: (dec / total) * 100,
+    };
   }, [rawExpandedConstituents]);
 
   const expandedConstituents = useMemo(() => {
     if (!expandedIndex) return [];
-    const q = idxSearch.trim().toLowerCase();
     const filtered = rawExpandedConstituents.filter((item) => {
-      if (idxFilter === 'gainers' && item.change < 0) return false;
-      if (idxFilter === 'losers' && item.change >= 0) return false;
+      if (idxFilter === 'gainers' && (!item.isLive || item.changePercent <= 0)) return false;
+      if (idxFilter === 'losers' && (!item.isLive || item.changePercent >= 0)) return false;
       if (idxFilter === '5x' && !isFiveXEligible(item)) return false;
-      if (q) {
-        return (
-          item.symbol.toLowerCase().includes(q) ||
-          item.name.toLowerCase().includes(q) ||
-          (item.sector ?? '').toLowerCase().includes(q)
-        );
-      }
       return true;
     });
     return sortInstruments(filtered, idxSortKey, idxSortDir);
-  }, [expandedIndex, rawExpandedConstituents, idxSearch, idxFilter, idxSortKey, idxSortDir]);
+  }, [expandedIndex, rawExpandedConstituents, idxFilter, idxSortKey, idxSortDir]);
 
   const volumeShockers = useMemo(() => {
     const pool = assetInstruments.filter((item) => item.assetClass !== 'Index');
@@ -780,57 +785,42 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
           </div>
 
-          {/* Market Breadth Bar + Inline Search + Filter Chips */}
+          {/* Live Market Breadth + Filter Chips (no search field) */}
           <div
-            className={`px-3 pt-2.5 pb-2 space-y-2 border-b shrink-0 ${
+            className={`px-3 pt-2 pb-1.5 space-y-1.5 border-b shrink-0 ${
               isDark ? 'border-white/8 bg-white/[0.02]' : 'border-black/6 bg-white/55'
             }`}
           >
             {/* Breadth Summary & Progress Bar */}
             <div>
-              <div className="flex items-center justify-between text-[10px] font-bold mb-1">
-                <span className="text-emerald-600">
+              <div className="flex items-center justify-between text-[10px] font-bold mb-1 gap-2">
+                <span className="text-emerald-600 whitespace-nowrap">
                   {expandedBreadth.adv} Advancing
                 </span>
-                <span className="opacity-55 font-mono tabular-nums">
-                  Breadth {expandedBreadth.advPct}%
+                <span className="opacity-55 font-mono tabular-nums whitespace-nowrap">
+                  {expandedBreadth.live} live quotes
                 </span>
-                <span className="text-rose-600">
+                <span className="text-rose-600 whitespace-nowrap">
                   {expandedBreadth.dec} Declining
                 </span>
               </div>
-              <div className="h-1.5 rounded-full bg-rose-500/25 overflow-hidden flex">
+              <div
+                className={`h-1.5 rounded-full overflow-hidden flex ${isDark ? 'bg-white/10' : 'bg-black/8'}`}
+                aria-label={`${expandedBreadth.adv} advancing, ${expandedBreadth.flat} unchanged, ${expandedBreadth.dec} declining from ${expandedBreadth.live} live quotes`}
+              >
                 <div
                   className="h-full bg-gradient-to-r from-emerald-500 to-emerald-600 transition-all duration-500"
                   style={{ width: `${expandedBreadth.advPct}%` }}
                 />
+                <div
+                  className="h-full bg-slate-400/65 transition-all duration-500"
+                  style={{ width: `${expandedBreadth.flatPct}%` }}
+                />
+                <div
+                  className="h-full bg-gradient-to-r from-rose-500 to-rose-600 transition-all duration-500"
+                  style={{ width: `${expandedBreadth.decPct}%` }}
+                />
               </div>
-            </div>
-
-            {/* Inline Search */}
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 opacity-45 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={idxSearch}
-                onChange={(e) => setIdxSearch(e.target.value)}
-                placeholder={`Search within ${expandedIndex.shortName}...`}
-                className={`w-full h-8 pl-8 pr-7 rounded-xl border text-[12px] font-medium outline-none transition-colors ${
-                  isDark
-                    ? 'bg-white/6 border-white/10 text-white placeholder:text-slate-400 focus:border-emerald-400'
-                    : 'bg-white border-black/10 text-[#0D0E12] placeholder:text-[#9CA3AF] focus:border-[#0F766E]'
-                }`}
-              />
-              {idxSearch && (
-                <button
-                  type="button"
-                  onClick={() => setIdxSearch('')}
-                  className="p-1 absolute right-1.5 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100 cursor-pointer"
-                  aria-label="Clear search"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
             </div>
 
             {/* Filter Chips + Sort Row */}
