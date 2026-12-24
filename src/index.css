@@ -735,7 +735,12 @@ body,
   color: #F8FAFC !important;
 }
 
-/* Asset Class Logo Launch Animation */
+
+/* Keep stock / crypto brand marks crisp on the light logo disc, even inside dark sheets. */
+.ace-dark-sheet .ace-stock-logo-disc {
+  background-color: #FFFFFF !important;
+}
+\n/* Asset Class Logo Launch Animation */
 @keyframes assetLaunchOverlay {
   0% {
     opacity: 0;
