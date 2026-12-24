@@ -336,6 +336,16 @@ export const SplashView: React.FC<SplashViewProps> = ({
             </form>
           )}
 
+          {/* Sequential left-to-right-arriving brand tagline */}
+          <div className="ace-trade-tagline mt-3 mb-1" aria-label="Trade with an Edge. Trade with ACE.">
+            <div className="ace-trade-tagline-line ace-trade-tagline-first">
+              Trade with an Edge
+            </div>
+            <div className="ace-trade-tagline-line ace-trade-tagline-second">
+              Trade with ACE
+            </div>
+          </div>
+
           {/* Small guest login option */}
           <div className="mt-2.5 text-center">
             <button
