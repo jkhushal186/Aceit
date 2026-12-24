@@ -3,9 +3,16 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+val releaseStorePath = System.getenv("ACEIT_KEYSTORE_PATH") ?: "missing-release-key.jks"
+val releaseStorePassword = System.getenv("ACEIT_KEYSTORE_PASSWORD") ?: "missing"
+val releaseKeyAlias = System.getenv("ACEIT_KEY_ALIAS") ?: "aceit"
+val releaseKeyPassword = System.getenv("ACEIT_KEY_PASSWORD") ?: "missing"
+
 android {
     namespace = "com.aceit.app"
     compileSdk = 35
+
     defaultConfig {
         applicationId = "com.aceit.app"
         minSdk = 26
@@ -13,6 +20,23 @@ android {
         versionCode = 1
         versionName = "1.0"
     }
+
+    signingConfigs {
+        create("release") {
+            storeFile = file(releaseStorePath)
+            storePassword = releaseStorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -22,6 +46,7 @@ android {
     }
     buildFeatures { compose = true }
 }
+
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.10.0")
