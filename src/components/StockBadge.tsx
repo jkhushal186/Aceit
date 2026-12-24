@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { Instrument } from '../types/trading';
-import { getFallbackBrandColor, getStockLogoUrl } from '../lib/stockLogos';
+import { getFallbackBrandColor, getStockLogoUrl, getTickerLogoFallbackUrl } from '../lib/stockLogos';
 
 interface IndexBadgeProps {
   instrument: Instrument;
@@ -136,7 +136,9 @@ export const StockCircleBadge: React.FC<StockCircleBadgeProps> = ({
   storyRing = false,
 }) => {
   const [imgError, setImgError] = useState(false);
-  const logoUrl = getStockLogoUrl(badgeKey, symbol);
+  const primaryLogoUrl = getStockLogoUrl(badgeKey, symbol);
+  const tickerLogoUrl = getTickerLogoFallbackUrl(symbol);
+  const logoUrl = primaryLogoUrl ?? tickerLogoUrl;
   const fallbackColor = getFallbackBrandColor(symbol);
 
   const dim = size === 'sm' ? 'w-10 h-10' : 'w-[50px] h-[50px]';
@@ -181,7 +183,15 @@ export const StockCircleBadge: React.FC<StockCircleBadgeProps> = ({
           alt={symbol}
           loading="lazy"
           referrerPolicy="no-referrer"
-          onError={() => setImgError(true)}
+          onError={(event) => {
+            const image = event.currentTarget;
+            // Try a ticker-wide logo source when the saved company-domain icon fails.
+            if (image.src !== tickerLogoUrl) {
+              image.src = tickerLogoUrl;
+            } else {
+              setImgError(true);
+            }
+          }}
           className={`${imgSize} object-contain rounded-[6px]`}
         />
       );
