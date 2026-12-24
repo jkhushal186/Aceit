@@ -863,6 +863,18 @@ async function loadNseSectorDirectory(): Promise<{
 
 app.get('/api/sector-directory', async (req, res) => {
   const sectorId = String(req.query.sector || '').trim().slice(0, 48);
+  if (sectorId === '__industries') {
+    try {
+      const { items } = await loadNseSectorDirectory();
+      const counts: Record<string, number> = {};
+      for (const item of items) counts[item.industry] = (counts[item.industry] || 0) + 1;
+      res.json({ industries: Object.entries(counts).sort((a, b) => a[0].localeCompare(b[0])) });
+    } catch (err) {
+      res.status(502).json({ error: err instanceof Error ? err.message : 'Unable to load NSE industries' });
+    }
+    return;
+  }
+
   const industryRule = NSE_SECTOR_INDUSTRY_RULES[sectorId];
   if (!industryRule) {
     res.status(400).json({ items: [], total: 0, error: 'Unknown sector group' });
