@@ -3,6 +3,7 @@ package com.aceit.app
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.webkit.WebChromeClient
@@ -14,7 +15,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 
 class MainActivity : ComponentActivity() {
-    private var server: AceLocalServer? = null
     private var browser: WebView? = null
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -24,10 +24,6 @@ class MainActivity : ComponentActivity() {
         window.navigationBarColor = Color.rgb(237, 239, 217)
         window.decorView.systemUiVisibility =
             View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-
-        val localServer = AceLocalServer(this)
-        server = localServer
-        localServer.start(5000, false)
 
         val web = WebView(this).apply {
             setBackgroundColor(Color.rgb(237, 239, 217))
@@ -40,6 +36,7 @@ class MainActivity : ComponentActivity() {
             settings.setSupportZoom(false)
             settings.builtInZoomControls = false
             settings.displayZoomControls = false
+            // HTML is revalidated on each launch; versioned assets remain cacheable.
             settings.cacheMode = WebSettings.LOAD_DEFAULT
             settings.allowFileAccess = false
             settings.allowContentAccess = false
@@ -48,7 +45,7 @@ class MainActivity : ComponentActivity() {
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                     val uri = request?.url ?: return false
-                    if (uri.host == "127.0.0.1" || uri.host == "localhost") return false
+                    if (uri.scheme == "https" && uri.host == APP_HOST) return false
                     return try {
                         startActivity(Intent(Intent.ACTION_VIEW, uri))
                         true
@@ -60,7 +57,7 @@ class MainActivity : ComponentActivity() {
         }
         browser = web
         setContentView(web)
-        web.loadUrl("http://127.0.0.1:${AceLocalServer.PORT}/")
+        web.loadUrl(APP_URL)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -76,8 +73,11 @@ class MainActivity : ComponentActivity() {
             destroy()
         }
         browser = null
-        server?.stop()
-        server = null
         super.onDestroy()
+    }
+
+    companion object {
+        private const val APP_HOST = "ace-it-live-ota-jkhushal186-2626.vercel.app"
+        private const val APP_URL = "https://ace-it-live-ota-jkhushal186-2626.vercel.app/"
     }
 }
