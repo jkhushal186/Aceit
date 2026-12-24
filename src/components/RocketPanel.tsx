@@ -1016,7 +1016,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           />
         )}
 
-        <div className="animate-rocket-hover relative h-full flex items-end justify-center pb-10">
+        <div className="animate-rocket-hover relative h-full flex items-end justify-center pb-0">
           {/* Volumetric billowing smoke plume directly below triangle base (pure cool mist, NO fire) */}
           <div
             className={`pointer-events-none absolute left-1/2 bottom-1 -translate-x-1/2 w-44 h-20 z-0 transition-transform duration-300 ${
@@ -1093,7 +1093,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
 
           <div
             className={`rocket-3d-stage relative z-10 h-full aspect-[320/356] ${
-              compact ? 'max-h-[282px] max-w-[254px]' : 'max-h-[382px] max-w-[344px]'
+              compact ? 'max-h-[312px] max-w-[280px]' : 'max-h-[420px] max-w-[378px]'
             }`}
             style={{
               transform: `rotateY(${rotationDeg + dragAngleOffset}deg)`,
