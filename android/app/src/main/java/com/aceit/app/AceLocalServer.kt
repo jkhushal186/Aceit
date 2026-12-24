@@ -11,6 +11,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
 
 /**
@@ -24,6 +26,7 @@ class AceLocalServer(context: Context) : NanoHTTPD("127.0.0.1", PORT) {
     private val chartsCache = ConcurrentHashMap<String, Cache>()
     private val searchCache = ConcurrentHashMap<String, Cache>()
     private val newsCache = ConcurrentHashMap<String, Cache>()
+    private val quotePool = Executors.newFixedThreadPool(8) { r -> Thread(r, "ace-yahoo-quotes").apply { isDaemon = true } }
     @Volatile private var bseCache: Pair<Long, List<JSONObject>>? = null
 
     override fun serve(session: IHTTPSession): Response = try {
@@ -107,10 +110,15 @@ class AceLocalServer(context: Context) : NanoHTTPD("127.0.0.1", PORT) {
     private fun quotes(raw: String): Response {
         val symbols = raw.split(',').map { it.trim() }.filter { it.matches(SYMBOL) }.distinct().take(100)
         val out = JSONObject()
-        symbols.forEach { symbol ->
-            val body = cached(quotesCache, symbol) ?: fetchQuote(symbol)?.also {
-                quotesCache[symbol] = Cache(System.currentTimeMillis() + 10_000L, it)
+        val tasks = symbols.map { symbol ->
+            symbol to quotePool.submit<JSONObject?> {
+                cached(quotesCache, symbol) ?: fetchQuote(symbol)?.also {
+                    quotesCache[symbol] = Cache(System.currentTimeMillis() + 10_000L, it)
+                }
             }
+        }
+        tasks.forEach { (symbol, task) ->
+            val body = try { task.get(9, TimeUnit.SECONDS) } catch (_: Exception) { null }
             if (body != null) out.put(symbol, body)
         }
         return json(JSONObject().put("quotes", out).put("count", out.length()).put("updatedAt", System.currentTimeMillis()))
@@ -262,7 +270,7 @@ class AceLocalServer(context: Context) : NanoHTTPD("127.0.0.1", PORT) {
         } catch (_: Exception) {
             return json(JSONObject().put("total", 0).put("filteredTotal", 0).put("offset", 0)
                 .put("limit", 60).put("groupCounts", JSONObject()).put("items", JSONArray())
-                .put("error", "Unable to load BSE directory"), Response.Status.BAD_GATEWAY)
+                .put("error", "Unable to load BSE directory"), Response.Status.INTERNAL_ERROR)
         }
         val group = groupParam.trim().uppercase(Locale.US).ifBlank { "ALL" }
         val q = query.trim().lowercase(Locale.US).take(64)

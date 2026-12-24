@@ -44,5 +44,6 @@ android {
 }
 
 dependencies {
+    implementation("androidx.activity:activity:1.10.0")
     implementation("org.nanohttpd:nanohttpd:2.3.1")
 }
