@@ -182,6 +182,9 @@ export const StockCircleBadge: React.FC<StockCircleBadgeProps> = ({
           src={logoUrl}
           alt={symbol}
           loading="lazy"
+          decoding="async"
+          width={size === 'sm' ? 24 : 28}
+          height={size === 'sm' ? 24 : 28}
           referrerPolicy="no-referrer"
           onError={(event) => {
             const image = event.currentTarget;
@@ -210,7 +213,7 @@ export const StockCircleBadge: React.FC<StockCircleBadgeProps> = ({
 
   return (
     <div
-      className={`${dim} rounded-full bg-white ${outlineClass} flex flex-col items-center justify-center shrink-0 overflow-hidden relative transition-transform duration-200`}
+      className={`${dim} ace-stock-logo-disc rounded-full bg-white ${outlineClass} flex flex-col items-center justify-center shrink-0 overflow-hidden relative transition-transform duration-200`}
     >
       <div className={weight ? '-mt-2 flex items-center justify-center' : 'flex items-center justify-center'}>
         {renderLogo()}
