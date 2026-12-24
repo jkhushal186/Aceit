@@ -152,11 +152,9 @@ function loadSavedState(): Partial<SavedState> {
 export default function App() {
   const saved = useMemo(() => loadSavedState(), []);
 
-  const [screen, setScreen] = useState<AppScreen>(
-    saved.screen === 'splash' || saved.screen === 'assets' || saved.screen === 'dashboard'
-      ? saved.screen
-      : 'splash',
-  );
+  // Always show the login/front page on a fresh app launch.
+  // Saved market data and profile remain intact; navigation after sign-in works as before.
+  const [screen, setScreen] = useState<AppScreen>('splash');
   const [activeAsset, setActiveAsset] = useState<AssetClass>(
     saved.activeAsset ?? 'Stocks',
   );
