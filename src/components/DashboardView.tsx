@@ -802,7 +802,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
               </div>
 
-              <div className={`mt-2 mb-1.5 rounded-lg border px-2 py-1.5 ${isDark ? 'border-white/10 bg-white/[0.035]' : 'border-slate-200/80 bg-slate-50/80'}`}>
+              <div className="mt-2 mb-1.5 px-0 py-1.5">
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <span className="text-[9px] font-bold text-slate-500">MOMENTUM</span>
                   <span className={`text-[8px] font-extrabold tracking-wide ${expandedIndex.changePercent > 0.5 ? 'text-emerald-600' : expandedIndex.changePercent < -0.5 ? 'text-rose-600' : 'text-amber-600'}`}>
