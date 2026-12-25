@@ -780,7 +780,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             }}
           />
           {/* Index overview and compact half-width chart */}
-          <div className="grid grid-cols-2 gap-2 px-3 py-2 border-b shrink-0">
+          <div className="grid grid-cols-[0.82fr_1.18fr] gap-2.5 px-3 py-2 border-b shrink-0 items-center">
             <div className="min-w-0 flex flex-col justify-between gap-3">
               <div className="min-w-0 text-left">
                 <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
@@ -790,16 +790,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     {expandedIndex.change >= 0 ? '+' : ''}{expandedIndex.change.toFixed(2)} pts ({expandedIndex.changePercent >= 0 ? '+' : ''}{expandedIndex.changePercent.toFixed(2)}%)
                   </span>
                 </div>
-                <div className="text-[10px] font-mono tabular-nums opacity-70 mt-1">
-                  {expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })} pts · {rawExpandedConstituents.length} constituents
+                <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <span className="text-[15px] font-extrabold font-mono tabular-nums tracking-tight">
+                    {expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                  </span>
+                  <span className="text-[9px] font-semibold text-rose-600">{expandedBreadth.dec} declining</span>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
                   onClick={() => onOpenInstrument(expandedIndex.id)}
-                  className="h-9 min-w-[76px] px-3 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer active:scale-[0.97] transition-all"
+                  className="h-9 min-w-0 px-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-[11px] font-extrabold flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer active:scale-[0.97] transition-all"
                   aria-label={`Open ${expandedIndex.shortName} chart and trading`}
                 >
                   <span>Trade</span>
@@ -808,7 +811,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenDrawer('options')}
-                  className={`h-9 px-2.5 rounded-xl border text-[10px] font-bold cursor-pointer active:scale-[0.97] transition-all ${isDark ? 'border-white/15 bg-white/5 text-slate-200' : 'border-[#D9E1EA] bg-white text-[#344054]'}`}
+                  className={`h-9 min-w-0 px-1.5 rounded-xl border text-[10px] font-bold whitespace-nowrap cursor-pointer active:scale-[0.97] transition-all ${isDark ? 'border-white/15 bg-white/5 text-slate-200' : 'border-[#D9E1EA] bg-white text-[#344054]'}`}
                   aria-label="Open option chain"
                 >
                   Option Chain
@@ -816,13 +819,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
             </div>
 
-            <div className={`min-w-0 rounded-2xl border p-2 shadow-sm ${isDark ? 'bg-[#111B2B] border-white/10' : 'bg-gradient-to-br from-[#FBFCFE] to-[#F3F6FA] border-[#E7EBF1]'}`}>
-              <div className="flex flex-col gap-1.5 mb-2">
-                <div className="text-[9px] font-extrabold uppercase tracking-[0.1em] opacity-60 truncate">{expandedIndex.shortName} · PRICE CHART</div>
-                <div className="flex items-center gap-1">
+            <div className="min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="text-[9px] font-bold uppercase tracking-[0.08em] opacity-50 truncate">{expandedIndex.shortName}</span>
+                <div className="flex items-center gap-1 shrink-0">
                   {(['1m', '5m', '15m', '1H', '1D'] as const).map((tf) => (
                     <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)}
-                      className={`flex-1 min-w-0 px-1 py-1 rounded-md text-[8px] font-extrabold border cursor-pointer transition-colors ${indexChartTimeframe === tf ? 'bg-[#111827] text-white border-[#111827] shadow-sm' : isDark ? 'bg-white/[0.04] border-white/10 text-slate-300' : 'bg-white border-[#E1E6ED] text-[#475467]'}`}>
+                      className={`px-1.5 py-1 rounded-md text-[8px] font-extrabold cursor-pointer transition-colors ${indexChartTimeframe === tf ? 'bg-[#111827] text-white' : isDark ? 'text-slate-400 hover:bg-white/5' : 'text-[#667085] hover:bg-black/5'}`}>
                       {tf}
                     </button>
                   ))}
@@ -837,11 +840,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   sessionHigh={expandedIndex.high}
                   sessionLow={expandedIndex.low}
                   isDark={isDark}
-                  height={104}
+                  height={132}
                 />
               ) : (
-                <div className={`h-[104px] rounded-xl border flex items-center justify-center text-center px-2 ${isDark ? 'bg-[#0B1220] border-white/8' : 'bg-white/75 border-[#E8ECF2]'}`}>
-                  <span className="text-[10px] font-semibold opacity-60">{indexChartLoading ? 'Loading…' : 'Live chart unavailable'}</span>
+                <div className="h-[132px] flex items-center justify-center text-center px-2">
+                  <span className="text-[10px] font-semibold opacity-50">{indexChartLoading ? 'Loading…' : 'Live chart unavailable'}</span>
                 </div>
               )}
             </div>
