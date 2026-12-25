@@ -762,7 +762,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Full-Screen Index Constituents Panel (Stocks ONLY — leaves header & index rings intact above) */}
       {isStocksAsset && expandedIndex && (
         <div
-          className={`absolute z-20 left-2.5 right-2.5 top-[150px] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-hidden animate-fade-in backdrop-blur-md ${
+          className={`absolute z-20 left-2.5 right-2.5 top-[146px] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-hidden animate-fade-in backdrop-blur-md ${
             isDark
               ? 'bg-[#0F1522] border-white/12 text-slate-100'
               : 'bg-white border-[#E8EAF0] text-[#101828]'
@@ -784,7 +784,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="min-w-0 flex flex-col justify-between gap-3">
               <div className="min-w-0 text-left">
                 <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                  <span className="text-[11px] font-extrabold tracking-[0.12em] opacity-65">INDEX OVERVIEW</span>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-[0.12em] opacity-75"><span className="h-1.5 w-1.5 rounded-full bg-rose-500 shadow-[0_0_0_3px_rgba(244,63,94,0.12)]" />INDEX OVERVIEW</span>
                   <span className={`text-[10px] font-mono tabular-nums font-bold ${expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
                     {expandedIndex.change >= 0 ? '+' : ''}{expandedIndex.change.toFixed(2)} pts ({expandedIndex.changePercent >= 0 ? '+' : ''}{expandedIndex.changePercent.toFixed(2)}%)
                   </span>
@@ -794,6 +794,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     {expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                   </span>
                 </div>
+              </div>
+
+              <div className="mt-2 mb-1.5">
+                <div className="flex items-center justify-between text-[7px] font-bold tracking-wide text-slate-500 mb-1">
+                  <span>STRONGLY BEARISH</span><span>STRONGLY BULLISH</span>
+                </div>
+                <div className="relative h-1.5 rounded-full bg-gradient-to-r from-rose-600 via-slate-300 to-emerald-500">
+                  <span className="absolute top-1/2 h-2.5 w-2.5 rounded-full border-2 border-white bg-slate-900 shadow -translate-x-1/2 -translate-y-1/2" style={{ left: `${Math.max(0, Math.min(100, 50 + expandedIndex.changePercent * 8))}%` }} />
+                </div>
+                <div className="mt-0.5 text-center text-[7px] font-extrabold uppercase tracking-[0.12em] text-slate-500">Momentum</div>
               </div>
 
               <div className="grid grid-cols-2 gap-1.5">
@@ -819,7 +829,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
             <div className="min-w-0">
               <div className="flex items-center justify-between gap-2 mb-1.5">
-                <span className="text-[9px] font-bold uppercase tracking-[0.08em] opacity-50 truncate">{expandedIndex.shortName}</span>
+                <span className="sr-only">Index price chart</span>
                 <div className="flex items-center gap-1 shrink-0">
                   {(['1m', '5m', '15m', '1H', '1D'] as const).map((tf) => (
                     <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)}
@@ -840,6 +850,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   isDark={isDark}
                   height={132}
                   compactPriceScale
+                  hideSessionHighLow
                 />
               ) : (
                 <div className="h-[132px] flex items-center justify-center text-center px-2">
