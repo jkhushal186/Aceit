@@ -63,7 +63,7 @@ interface TradeSheetProps {
   isDark?: boolean;
 }
 
-const TIMEFRAMES = ['1m', '5m', '15m', '1D', '1W', '1M', '3M', 'All'] as const;
+const TIMEFRAMES = ['1m', '5m', '15m', '1H', '4H', '1D', '1W', '1M', '3M', 'All'] as const;
 
 const INDEX_WEIGHTS: Record<string, number> = {
   RELIANCE: 9.8,
@@ -158,53 +158,13 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
     return () => { cancelled = true; window.clearInterval(refresh); controller.abort(); };
   }, [yahooSymbol, timeframe, isIndex]);
 
-  // Use real live candles from /api/chart when available; fallback to history while loading
+  // Prefer provider candles for the selected timeframe. Never manufacture historical
+  // prices by scaling another timeframe; use the instrument's supplied history only
+  // while the requested provider series is unavailable.
   const displayedCandles = useMemo(() => {
-    if (liveCandles && liveCandles.length >= 2) {
-      return liveCandles;
-    }
-    const base = instrument.history;
-    if (timeframe === '1m') return base.slice(-20);
-    if (timeframe === '5m') return base.slice(-28);
-    if (timeframe === '15m') return base.slice(-34);
-    if (timeframe === '1W') {
-      return base.map((c, i) => ({
-        ...c,
-        open: Number((c.open * (0.985 + i * 0.00035)).toFixed(2)),
-        high: Number((c.high * (0.988 + i * 0.00035)).toFixed(2)),
-        low: Number((c.low * (0.982 + i * 0.00035)).toFixed(2)),
-        close: i === base.length - 1 ? instrument.price : Number((c.close * (0.985 + i * 0.00035)).toFixed(2)),
-      }));
-    }
-    if (timeframe === '1M') {
-      return base.map((c, i) => ({
-        ...c,
-        open: Number((c.open * (0.94 + i * 0.0014)).toFixed(2)),
-        high: Number((c.high * (0.945 + i * 0.0014)).toFixed(2)),
-        low: Number((c.low * (0.935 + i * 0.0014)).toFixed(2)),
-        close: i === base.length - 1 ? instrument.price : Number((c.close * (0.94 + i * 0.0014)).toFixed(2)),
-      }));
-    }
-    if (timeframe === '3M') {
-      return base.map((c, i) => ({
-        ...c,
-        open: Number((c.open * (0.89 + i * 0.0026)).toFixed(2)),
-        high: Number((c.high * (0.896 + i * 0.0026)).toFixed(2)),
-        low: Number((c.low * (0.884 + i * 0.0026)).toFixed(2)),
-        close: i === base.length - 1 ? instrument.price : Number((c.close * (0.89 + i * 0.0026)).toFixed(2)),
-      }));
-    }
-    if (timeframe === 'All') {
-      return base.map((c, i) => ({
-        ...c,
-        open: Number((c.open * (0.76 + i * 0.0056)).toFixed(2)),
-        high: Number((c.high * (0.77 + i * 0.0056)).toFixed(2)),
-        low: Number((c.low * (0.75 + i * 0.0056)).toFixed(2)),
-        close: i === base.length - 1 ? instrument.price : Number((c.close * (0.76 + i * 0.0056)).toFixed(2)),
-      }));
-    }
-    return base;
-  }, [liveCandles, instrument.history, instrument.price, timeframe]);
+    if (liveCandles && liveCandles.length >= 2) return liveCandles;
+    return instrument.history ?? [];
+  }, [liveCandles, instrument.history]);
 
   // Day's Range Marker Position
   const rangeMin = Math.min(instrument.low, instrument.price);
@@ -662,7 +622,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
             })()}
 
             {/* Timeframe Selector Row */}
-            <div className="flex items-center justify-between pt-2 mt-1 border-t border-[#F1F3F5] gap-0.5">
+            <div className="flex items-center justify-between pt-2 mt-1 border-t border-[#F1F3F5] gap-1 overflow-x-auto no-scrollbar">
               {TIMEFRAMES.map((tf) => {
                 const active = timeframe === tf;
                 return (
@@ -670,7 +630,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
                     key={tf}
                     type="button"
                     onClick={() => setTimeframe(tf)}
-                    className={`px-2 py-1 rounded-md text-[10.5px] font-semibold cursor-pointer transition-colors ${
+                    className={`px-2.5 py-1.5 rounded-md text-[10.5px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       active
                         ? isUp
                           ? 'bg-[#16A34A] text-white'
