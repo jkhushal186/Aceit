@@ -738,13 +738,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         >
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute -top-[17px] h-[19px] w-11 rounded-t-[16px] border border-b-0 ${
-              isDark
-                ? 'bg-[#0F1522] border-white/12'
-                : 'bg-white border-[#E8EAF0]'
-            }`}
+            className="pointer-events-none absolute -top-[30px] h-[30px] w-px"
             style={{
-              left: `calc(${10 + Math.max(0, ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(expandedIndexId ?? 'idx-nifty50')) * 20}% - 22px)`,
+              left: `calc(${10 + Math.max(0, ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(expandedIndexId ?? 'idx-nifty50')) * 20}%)`,
+              boxShadow: isDark
+                ? '0 0 13px 5px rgba(0,0,0,0.42)'
+                : '0 0 13px 5px rgba(15,23,42,0.18)',
+              opacity: 0.8,
             }}
           />
           {/* Index header with a prominent Trade action */}
