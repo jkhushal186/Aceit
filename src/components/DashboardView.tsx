@@ -761,14 +761,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <IndexBadge instrument={idx} />
                       </div>
                     </button>
-                    <div className={`w-full flex flex-col items-center leading-tight font-mono tabular-nums ${isExpanded ? (isDark ? 'text-white' : 'text-[#111827]') : (isDark ? 'text-slate-400' : 'text-[#59645A]')}`}>
-                      <span className="text-[8.5px] sm:text-[9px] font-extrabold truncate max-w-full">
-                        {idx.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })} pts
-                      </span>
-                      <span className={`text-[8px] sm:text-[8.5px] font-bold ${isUp ? 'text-emerald-600' : 'text-rose-600'}`}>
-                        {idx.change >= 0 ? '+' : ''}{idx.change.toFixed(2)} ({idx.changePercent >= 0 ? '+' : ''}{idx.changePercent.toFixed(2)}%)
-                      </span>
-                    </div>
                     <span className={`h-[3px] w-8 rounded-full transition-all duration-200 ${isExpanded ? (isUp ? 'bg-emerald-500' : 'bg-rose-500') : 'bg-transparent'}`} />
 
                   </div>
@@ -782,7 +774,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Full-Screen Index Constituents Panel (Stocks ONLY — leaves header & index rings intact above) */}
       {isStocksAsset && expandedIndex && (
         <div
-          className={`relative z-20 h-[48vh] min-h-[340px] max-h-[460px] shrink-0 flex flex-col mx-2.5 mt-0 mb-2.5 rounded-2xl border shadow-2xl overflow-visible animate-fade-in backdrop-blur-md ${
+          className={`relative z-20 h-[min(76vh,520px)] min-h-[390px] shrink-0 flex flex-col mx-2.5 mt-0 mb-2.5 rounded-2xl border shadow-2xl overflow-visible animate-fade-in backdrop-blur-md ${
             isDark
               ? 'bg-[#0F1522] border-white/12 text-slate-100'
               : 'bg-white border-[#E8EAF0] text-[#101828]'
@@ -829,8 +821,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
           </div>
 
-          {/* Live index momentum + full interactive intraday chart */}
-          <div className={`px-3 pt-2.5 pb-2 border-b shrink-0 ${isDark ? 'border-white/10' : 'border-[#EEF0F4]'}`}>
+          <div className="grid grid-cols-1 md:grid-cols-[minmax(280px,0.92fr)_minmax(0,1.08fr)] flex-1 min-h-0 overflow-hidden">
+          {/* Square index chart card — beside the constituents, not above them */}
+          <div className={`px-3 py-3 border-b md:border-b-0 md:border-r shrink-0 min-h-[300px] md:min-h-0 ${isDark ? 'border-white/10' : 'border-[#EEF0F4]'}`}>
+            <div className="flex flex-col h-full gap-2">
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="min-w-0">
                 <div className="text-[9px] font-bold uppercase tracking-[0.14em] opacity-50">Live market momentum</div>
@@ -862,10 +856,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 sessionHigh={expandedIndex.high}
                 sessionLow={expandedIndex.low}
                 isDark={isDark}
-                height={184}
+                height={270}
               />
             ) : (
-              <div className={`h-[184px] rounded-xl border flex flex-col items-center justify-center gap-1 ${isDark ? 'bg-[#0B1220] border-white/8' : 'bg-[#F8FAFC] border-[#E8ECF2]'}`}>
+              <div className={`h-[270px] rounded-xl border flex flex-col items-center justify-center gap-1 ${isDark ? 'bg-[#0B1220] border-white/8' : 'bg-[#F8FAFC] border-[#E8ECF2]'}`}>
                 <span className="text-[11px] font-bold opacity-65">{indexChartLoading ? 'Loading live index candles…' : 'Live chart temporarily unavailable'}</span>
                 <span className="text-[9px] opacity-45">Waiting for verified market candle data</span>
               </div>
@@ -876,8 +870,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span>L {expandedIndex.low.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
               <span>C {expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
             </div>
+            </div>
           </div>
 
+          {/* Constituents and breadth stay in the right-hand column */}
+          <div className="flex flex-col min-h-0 overflow-hidden">
           {/* Live Market Breadth + Filter Chips (no search field) */}
           <div
             className={`px-3 pt-2 pb-1.5 space-y-1.5 border-b shrink-0 ${
@@ -1079,6 +1076,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 );
               })
             )}
+          </div>
           </div>
         </div>
       )}
