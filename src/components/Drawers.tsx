@@ -46,7 +46,7 @@ import type {
   WatchlistType,
 } from '../types/trading';
 import { buildOptionChain, SECTOR_ID_TO_TAG } from '../data/marketData';
-import { formatMarketCap, sortInstruments } from '../lib/marketMeta';
+import { formatMarketCap, getIndexConstituents, sortInstruments } from '../lib/marketMeta';
 import {
   BOND_LISTINGS,
   CRYPTO_FUTURES,
@@ -93,6 +93,7 @@ interface DrawersProps {
   fundsBalance: number;
   onUpdateFunds: (delta: number) => void;
   activeAsset: AssetClass;
+  selectedIndexId?: string | null;
   onSwitchAsset: (asset: AssetClass) => void;
   onSignOut: () => void;
   onStartOnboarding: () => void;
@@ -157,6 +158,7 @@ export const Drawers: React.FC<DrawersProps> = ({
   fundsBalance,
   onUpdateFunds,
   activeAsset,
+  selectedIndexId = null,
   onSwitchAsset,
   onSignOut,
   onStartOnboarding,
@@ -544,6 +546,10 @@ export const Drawers: React.FC<DrawersProps> = ({
     const isWatched = customStarCheck ? customStarCheck(item.id) : watchlistIds.includes(item.id);
     const mcapLabel = formatMarketCap(item);
     const canOpen = item.price > 0;
+    const chartValues = item.history.slice(-18).map((candle) => candle.close).filter((value) => Number.isFinite(value));
+    const chartMin = chartValues.length ? Math.min(...chartValues) : 0;
+    const chartMax = chartValues.length ? Math.max(...chartValues) : 0;
+    const chartPoints = chartValues.map((value, index) => `${chartValues.length > 1 ? (index / (chartValues.length - 1)) * 56 : 28},${chartMax === chartMin ? 10 : 20 - ((value - chartMin) / (chartMax - chartMin)) * 18}`).join(' ');
     const openItem = () => {
       if (!canOpen) return;
       onClose();
@@ -585,6 +591,11 @@ export const Drawers: React.FC<DrawersProps> = ({
         </button>
 
         <div className="flex items-center gap-1 shrink-0">
+          {chartValues.length > 1 && (
+            <svg viewBox="0 0 56 22" className="w-[42px] h-[18px] shrink-0" aria-label={`${item.symbol} recent price trend`}>
+              <polyline points={chartPoints} fill="none" stroke={isUp ? '#16A34A' : '#DC2626'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
           <button
             type="button"
             onClick={openItem}
@@ -2600,15 +2611,16 @@ export const Drawers: React.FC<DrawersProps> = ({
           ? allSectors.find((s) => s.id === screenerSectorId) ?? null
           : null;
 
+        const selectedIndex = selectedIndexId ? indices.find((index) => index.id === selectedIndexId) ?? null : null;
+        const indexPool = selectedIndex ? getIndexConstituents(selectedIndex, instruments) : instruments;
         const basePool =
           screenerTab === 'gainers'
-            ? instruments.filter((i) => i.changePercent >= 0)
+            ? indexPool.filter((i) => i.changePercent >= 0)
             : screenerTab === 'losers'
-            ? instruments.filter((i) => i.changePercent < 0)
-            : instruments;
+            ? indexPool.filter((i) => i.changePercent < 0)
+            : indexPool;
 
-        const effectivePool =
-          basePool.length > 0 ? basePool : instruments;
+        const effectivePool = basePool;
 
         const sortedList = sortInstruments(effectivePool, screenerSortKey, screenerSortDir);
 
@@ -2620,11 +2632,20 @@ export const Drawers: React.FC<DrawersProps> = ({
 
         return (
           <div className="space-y-3">
+            {selectedIndex && (
+              <div className="flex items-center justify-between gap-2 rounded-xl bg-[#E7F4EF] border border-[#B7DDCF] px-3 py-2">
+                <div className="min-w-0">
+                  <div className="text-[10px] font-semibold text-[#477567]">INDEX CONSTITUENTS</div>
+                  <div className="text-[13px] font-extrabold text-[#123D32]">{selectedIndex.shortName}</div>
+                </div>
+                <button type="button" onClick={() => { setScreenerTab('all'); setScreenerSectorId(null); }} className="text-[10px] font-bold text-[#0F766E]">View all stocks</button>
+              </div>
+            )}
             {/* Tabs: All / Gainers / Losers / Sectors */}
             <div className="flex items-center gap-1 bg-black/5 p-1 rounded-xl">
               {(
                 [
-                  ['all', `All (${instruments.length})`],
+                  ['all', `All (${indexPool.length})`],
                   ['gainers', 'Gainers'],
                   ['losers', 'Losers'],
                   ['sectors', 'Sectors'],
@@ -2658,9 +2679,9 @@ export const Drawers: React.FC<DrawersProps> = ({
             {screenerTab === 'sectors' ? (
               drilledSector ? (() => {
                 const tag = SECTOR_ID_TO_TAG[drilledSector.id];
-                const members = instruments.filter((i) => (tag ? i.sector === tag : false));
+                const members = indexPool.filter((i) => (tag ? i.sector === tag : false));
                 const sortedMembers = sortInstruments(
-                  members.length > 0 ? members : instruments,
+                  members,
                   screenerSortKey,
                   screenerSortDir,
                 );
@@ -2782,6 +2803,7 @@ export const Drawers: React.FC<DrawersProps> = ({
                 )}
                 <div className="space-y-2">
                   {sortedList.map((item) => renderInstrumentRow(item, true))}
+                  {sortedList.length === 0 && <p className="text-[12px] text-[#6B7280] text-center py-8">No constituents available for this index in the current market data.</p>}
                 </div>
               </>
             )}
