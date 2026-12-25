@@ -789,111 +789,66 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
             </div>
           </div>
 
-          {/* LAYOUT 1: Index Movers (Contributors) — shown for ALL Indices */}
-          {isIndex && indexMovers && (
-            <div className="space-y-2">
-              <div className="text-[11px] font-bold tracking-[0.03em] text-[#374151] uppercase">
-                Index Movers (Contributors)
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {/* Positive Contributors */}
-                <div className="rounded-xl bg-[#F0FAF4] border border-[#BBF7D0] p-2.5 flex flex-col">
-                  <div className="flex items-start gap-1.5 mb-2">
-                    <span className="w-5 h-5 rounded-md bg-[#DCFCE7] text-[#15803D] flex items-center justify-center shrink-0 mt-0.5">
-                      <ArrowUp className="w-3 h-3 stroke-[2.6]" />
-                    </span>
-                    <div className="min-w-0 leading-tight">
-                      <div className="text-[9.5px] font-extrabold text-[#15803D] uppercase tracking-tight">
-                        Pushing Index Higher
-                      </div>
-                      <div className="text-[8.5px] text-[#4B5563]">
-                        Top Positive Contributors
-                      </div>
-                    </div>
+          {/* INDEX OVERVIEW — clean breadth + constituent list for every index */}
+          {isIndex && (
+            <div className="space-y-3">
+              <div className="rounded-2xl border border-[#E7EAF0] bg-white p-3">
+                <div className="flex items-center justify-between mb-2.5">
+                  <div>
+                    <div className="text-[12px] font-bold text-[#111827]">Market breadth</div>
+                    <div className="text-[10px] text-[#7B8492]">Constituents performance</div>
                   </div>
-                  <div className="space-y-1.5 flex-1">
-                    {indexMovers.positives.map((row) => (
-                      <button
-                        key={row.instrument.id}
-                        type="button"
-                        onClick={() => onSelectInstrument?.(row.instrument)}
-                        className="w-full flex items-center justify-between gap-1 text-left cursor-pointer hover:bg-[#DCFCE7]/50 rounded px-0.5 -mx-0.5 py-[1px] transition-colors"
-                      >
-                        <span className="text-[9.5px] font-semibold text-[#1F2937] truncate">
-                          {row.instrument.symbol}
-                        </span>
-                        <span className="text-[9px] font-mono tabular-nums font-semibold text-[#15803D] shrink-0">
-                          +{Math.abs(row.impact).toFixed(1)} ({row.pct >= 0 ? '+' : ''}
-                          {row.pct.toFixed(1)}%)
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                  <div className="flex items-center justify-between pt-2 mt-2 border-t border-[#BBF7D0] text-[9.5px]">
-                    <span className="font-semibold text-[#4B5563]">Total Push</span>
-                    <span className="font-mono tabular-nums font-extrabold text-[#15803D]">
-                      +{indexMovers.totalPush.toFixed(1)} pts
-                    </span>
-                  </div>
+                  <span className="text-[10px] font-semibold text-[#8A93A1]">
+                    {sortedIndexConstituents.length} stocks
+                  </span>
                 </div>
-
-                {/* Negative Contributors */}
-                <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-2.5 flex flex-col">
-                  <div className="flex items-start gap-1.5 mb-2">
-                    <span className="w-5 h-5 rounded-md bg-[#FEE2E2] text-[#DC2626] flex items-center justify-center shrink-0 mt-0.5">
-                      <ArrowDown className="w-3 h-3 stroke-[2.6]" />
-                    </span>
-                    <div className="min-w-0 leading-tight">
-                      <div className="text-[9.5px] font-extrabold text-[#DC2626] uppercase tracking-tight">
-                        Pulling Index Lower
+                {(() => {
+                  const advances = sortedIndexConstituents.filter((item) => item.changePercent > 0).length;
+                  const declines = sortedIndexConstituents.filter((item) => item.changePercent < 0).length;
+                  const unchanged = sortedIndexConstituents.length - advances - declines;
+                  const total = Math.max(sortedIndexConstituents.length, 1);
+                  return (
+                    <>
+                      <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#EEF0F3]">
+                        <div className="h-full bg-[#16A36A]" style={{ width: `${(advances / total) * 100}%` }} />
+                        <div className="h-full bg-[#A3AAB5]" style={{ width: `${(unchanged / total) * 100}%` }} />
+                        <div className="h-full bg-[#E05252]" style={{ width: `${(declines / total) * 100}%` }} />
                       </div>
-                      <div className="text-[8.5px] text-[#4B5563]">
-                        Top Negative Contributors
+                      <div className="grid grid-cols-3 gap-2 mt-3">
+                        <div>
+                          <div className="flex items-center gap-1 text-[10px] text-[#687383]"><span className="w-1.5 h-1.5 rounded-full bg-[#16A36A]" /> Advances</div>
+                          <div className="text-[17px] font-bold tabular-nums text-[#168653]">{advances}</div>
+                        </div>
+                        <div className="text-center">
+                          <div className="flex items-center justify-center gap-1 text-[10px] text-[#687383]"><span className="w-1.5 h-1.5 rounded-full bg-[#A3AAB5]" /> Unchanged</div>
+                          <div className="text-[17px] font-bold tabular-nums text-[#687383]">{unchanged}</div>
+                        </div>
+                        <div className="text-right">
+                          <div className="flex items-center justify-end gap-1 text-[10px] text-[#687383]"><span className="w-1.5 h-1.5 rounded-full bg-[#E05252]" /> Declines</div>
+                          <div className="text-[17px] font-bold tabular-nums text-[#D44848]">{declines}</div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                  <div className="space-y-1.5 flex-1">
-                    {indexMovers.negatives.map((row) => (
-                      <button
-                        key={row.instrument.id}
-                        type="button"
-                        onClick={() => onSelectInstrument?.(row.instrument)}
-                        className="w-full flex items-center justify-between gap-1 text-left cursor-pointer hover:bg-[#FEE2E2]/60 rounded px-0.5 -mx-0.5 py-[1px] transition-colors"
-                      >
-                        <span className="text-[9.5px] font-semibold text-[#1F2937] truncate">
-                          {row.instrument.symbol}
-                        </span>
-                        <span className="text-[9px] font-mono tabular-nums font-semibold text-[#DC2626] shrink-0">
-                          {row.impact.toFixed(1)} ({row.pct.toFixed(1)}%)
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                  <div className="flex items-center justify-between pt-2 mt-2 border-t border-[#FECACA] text-[9.5px]">
-                    <span className="font-semibold text-[#4B5563]">Total Pull</span>
-                    <span className="font-mono tabular-nums font-extrabold text-[#DC2626]">
-                      {indexMovers.totalPull.toFixed(1)} pts
-                    </span>
-                  </div>
-                </div>
+                    </>
+                  );
+                })()}
               </div>
 
-              {/* All Index Constituents with Sorting */}
               {sortedIndexConstituents.length > 0 && (
-                <div className="rounded-2xl bg-white border border-[#E5E7EB] overflow-hidden mt-2">
-                  <div className="flex items-center justify-between px-3 py-2 border-b border-[#F1F3F5]">
-                    <span className="text-[11px] font-extrabold text-[#111827] uppercase tracking-tight">
-                      All Constituents ({sortedIndexConstituents.length})
-                    </span>
-                    <span className="text-[9.5px] font-semibold text-[#6B7280]">Tap header to sort</span>
+                <div className="rounded-2xl border border-[#E7EAF0] bg-white overflow-hidden">
+                  <div className="flex items-center justify-between px-3 pt-3 pb-2">
+                    <div>
+                      <div className="text-[13px] font-bold text-[#111827]">Constituents</div>
+                      <div className="text-[10px] text-[#87909D]">Stocks included in {instrument.symbol}</div>
+                    </div>
+                    <span className="text-[10px] font-semibold text-[#687383]">{sortedIndexConstituents.length} stocks</span>
                   </div>
-                  <div className="flex items-center gap-1 px-2.5 py-1.5 overflow-x-auto no-scrollbar border-b border-[#F1F3F5] bg-[#F9FAFB]">
+                  <div className="flex items-center gap-1.5 px-3 pb-2.5 overflow-x-auto no-scrollbar">
                     {(
                       [
                         { key: 'marketCap', label: 'Mkt Cap' },
-                        { key: 'changePercent', label: '% Chg' },
+                        { key: 'changePercent', label: '% Change' },
                         { key: 'price', label: 'Price' },
-                        { key: 'volume', label: 'Vol' },
+                        { key: 'volume', label: 'Volume' },
                         { key: 'name', label: 'Name' },
                       ] as { key: SortKey; label: string }[]
                     ).map((s) => {
@@ -903,56 +858,56 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
                           key={s.key}
                           type="button"
                           onClick={() => {
-                            if (idxConstSortKey === s.key) {
-                              setIdxConstSortDir((d) => (d === 'desc' ? 'asc' : 'desc'));
-                            } else {
+                            if (active) setIdxConstSortDir((d) => (d === 'desc' ? 'asc' : 'desc'));
+                            else {
                               setIdxConstSortKey(s.key);
                               setIdxConstSortDir(s.key === 'name' ? 'asc' : 'desc');
                             }
                           }}
-                          className={`px-2 py-1 rounded-md text-[9.5px] font-bold flex items-center gap-0.5 shrink-0 cursor-pointer ${
-                            active ? 'bg-[#0F766E] text-white' : 'text-[#4B5563] hover:bg-black/5'
+                          className={`px-2.5 py-1.5 rounded-full border text-[10px] font-semibold whitespace-nowrap cursor-pointer ${
+                            active ? 'bg-[#172B4D] border-[#172B4D] text-white' : 'bg-white border-[#E7EAF0] text-[#687383]'
                           }`}
                         >
-                          <span>{s.label}</span>
-                          {active &&
-                            (idxConstSortDir === 'desc' ? (
-                              <ArrowDown className="w-2.5 h-2.5" />
-                            ) : (
-                              <ArrowUp className="w-2.5 h-2.5" />
-                            ))}
+                          {s.label}
+                          {active ? (idxConstSortDir === 'desc' ? ' ↓' : ' ↑') : ''}
                         </button>
                       );
                     })}
                   </div>
-                  <div className="max-h-[260px] overflow-y-auto divide-y divide-[#F1F3F5]">
+                  <div className="divide-y divide-[#F0F2F5]">
                     {sortedIndexConstituents.map((item) => {
-                      const up = item.change >= 0;
+                      const up = item.changePercent > 0;
+                      const unchanged = item.changePercent === 0;
                       return (
                         <button
                           key={item.id}
                           type="button"
                           onClick={() => onSelectInstrument?.(item)}
-                          className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left hover:bg-[#F9FAFB] cursor-pointer"
+                          className="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-[#F8FAFC] cursor-pointer"
                         >
-                          <div className="flex items-center gap-2 min-w-0">
+                          <div className="flex items-center gap-2.5 min-w-0">
                             <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" />
                             <div className="min-w-0">
-                              <div className="text-[11.5px] font-extrabold text-[#111827] truncate">
-                                {item.symbol}
-                              </div>
-                              <div className="text-[9.5px] text-[#6B7280] truncate">
-                                {item.name} · {formatMarketCap(item)}
-                              </div>
+                              <div className="text-[12px] font-bold text-[#182230] truncate">{item.symbol}</div>
+                              <div className="text-[10px] text-[#8992A0] truncate">{item.name}</div>
                             </div>
                           </div>
-                          <div className="text-right shrink-0 font-mono tabular-nums">
-                            <div className="text-[11.5px] font-bold text-[#111827]">
-                              {item.currency}{fmtPrice(item.price, item.price >= 1000 ? 1 : 2)}
+                          <div className="flex items-center gap-2 shrink-0">
+                            <div className="text-right">
+                              <div className="text-[11.5px] font-semibold text-[#182230] font-mono tabular-nums">
+                                {item.currency}{fmtPrice(item.price, item.price >= 1000 ? 1 : 2)}
+                              </div>
+                              <div className={`text-[10px] font-semibold font-mono tabular-nums ${unchanged ? 'text-[#87909D]' : up ? 'text-[#168653]' : 'text-[#D44848]'}`}>
+                                {up ? '+' : ''}{item.changePercent.toFixed(2)}%
+                              </div>
                             </div>
-                            <div className={`text-[9.5px] font-bold ${up ? 'text-[#15803D]' : 'text-[#DC2626]'}`}>
-                              {up ? '+' : ''}{item.changePercent.toFixed(2)}%
-                            </div>
+                            {unchanged ? (
+                              <Minus className="w-4 h-4 text-[#A3AAB5]" />
+                            ) : up ? (
+                              <ArrowUp className="w-4 h-4 text-[#16A36A]" />
+                            ) : (
+                              <ArrowDown className="w-4 h-4 text-[#E05252]" />
+                            )}
                           </div>
                         </button>
                       );
