@@ -558,7 +558,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div
-      className={`relative w-full h-full flex flex-col justify-between overflow-hidden animate-screen-enter transition-colors duration-300 ${
+      className={`relative w-full h-full min-h-0 flex flex-col ${expandedIndex ? "justify-start" : "justify-between"} overflow-hidden animate-screen-enter transition-colors duration-300 ${
         isDark ? 'bg-[#0B0E14] text-slate-100' : expandedIndex ? 'bg-white text-[#0D0E12]' : 'bg-[#EDEFD9] text-[#0D0E12]'
       }`}
     >
@@ -762,7 +762,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Full-Screen Index Constituents Panel (Stocks ONLY — leaves header & index rings intact above) */}
       {isStocksAsset && expandedIndex && (
         <div
-          className={`relative z-20 flex-1 min-h-0 flex flex-col mx-2.5 mt-0 mb-2.5 rounded-2xl border shadow-2xl overflow-hidden animate-fade-in backdrop-blur-md ${
+          className={`relative z-20 flex-[1_1_0%] min-h-[420px] flex flex-col mx-2.5 mt-0 mb-2.5 rounded-2xl border shadow-2xl overflow-hidden animate-fade-in backdrop-blur-md ${
             isDark
               ? 'bg-[#0F1522] border-white/12 text-slate-100'
               : 'bg-white border-[#E8EAF0] text-[#101828]'
