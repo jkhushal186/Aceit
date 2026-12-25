@@ -38,6 +38,7 @@ interface LiveChartProps {
   onChangeTarget?: (price: number) => void;
   onOpenFullScreen?: () => void;
   height?: number;
+  compactPriceScale?: boolean;
 }
 
 function toChartTimestamps(candles: CandlePoint[]): UTCTimestamp[] {
@@ -92,6 +93,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
   positionOverlay,
   onOpenFullScreen,
   height = 260,
+  compactPriceScale = false,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -120,10 +122,15 @@ export const LiveChart: React.FC<LiveChartProps> = ({
       layout: {
         background: { type: ColorType.Solid, color: isDark ? '#0B1220' : '#FFFFFF' },
         textColor: isDark ? '#94A3B8' : '#64748B',
-        fontSize: 8,
+        fontSize: compactPriceScale ? 7 : 8,
         fontFamily: 'JetBrains Mono, ui-monospace, monospace',
         attributionLogo: false,
       },
+      localization: compactPriceScale ? {
+        priceFormatter: (price: number) => Math.abs(price) >= 1000
+          ? `${(price / 1000).toFixed(1).replace(/\\.0$/, '')}k`
+          : price.toFixed(0),
+      } : undefined,
       grid: {
         vertLines: {
           color: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(15,23,42,0.05)',
@@ -151,7 +158,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
       },
       rightPriceScale: {
         borderVisible: false,
-        minimumWidth: 38,
+        minimumWidth: compactPriceScale ? 28 : 38,
         scaleMargins: { top: 0.12, bottom: 0.22 },
         entireTextOnly: true,
       },
