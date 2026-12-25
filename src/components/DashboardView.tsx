@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
+  ArrowUpRight,
   Bookmark,
   Briefcase,
   ChevronDown,
@@ -355,7 +356,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [expandedIndexId, setExpandedIndexId] = useState<string | null>(null);
   const [idxSortKey, setIdxSortKey] = useState<SortKey>('marketCap');
   const [idxSortDir, setIdxSortDir] = useState<SortDir>('desc');
-  const [idxFilter, setIdxFilter] = useState<'all' | 'gainers' | 'losers' | '5x'>('all');
+  const [idxFilter, setIdxFilter] = useState<'all' | 'gainers' | 'losers' | '5x' | 'volume' | 'active'>('all');
   const [gridBtnColor, setGridBtnColor] = useState<string | null>(() => {
     try {
       return localStorage.getItem(GRID_BTN_STORAGE_KEY);
@@ -492,6 +493,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       if (idxFilter === 'gainers' && (!item.isLive || item.changePercent <= 0)) return false;
       if (idxFilter === 'losers' && (!item.isLive || item.changePercent >= 0)) return false;
       if (idxFilter === '5x' && !isFiveXEligible(item)) return false;
+      if (idxFilter === 'volume' && parseVolumeValue(item.volume) < 1) return false;
+      if (idxFilter === 'active' && !item.isLive) return false;
       return true;
     });
     return sortInstruments(filtered, idxSortKey, idxSortDir);
@@ -518,11 +521,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   return (
     <div
       className={`relative w-full h-full flex flex-col justify-between overflow-hidden animate-screen-enter transition-colors duration-300 ${
-        isDark ? 'bg-[#0B0E14] text-slate-100' : 'bg-[#EDEFD9] text-[#0D0E12]'
+        isDark ? 'bg-[#0B0E14] text-slate-100' : expandedIndex ? 'bg-white text-[#0D0E12]' : 'bg-[#EDEFD9] text-[#0D0E12]'
       }`}
     >
       {/* Subtle Smooth Background Artwork */}
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+      <div className={`pointer-events-none absolute inset-0 z-0 overflow-hidden ${expandedIndex ? 'hidden' : ''}`} aria-hidden="true">
         {isDark ? (
           <>
             <img
@@ -676,7 +679,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Horizontal Indices / Asset Leaders Story Ring Carousel */}
         <div className="w-full overflow-x-auto no-scrollbar pt-1 pb-1">
           <div className="flex items-center gap-2.5 px-3 w-max sm:mx-auto">
-            {indices.map((idx) => {
+            {[...indices].sort((a, b) => ['idx-nifty50','idx-banknifty','idx-midcap','idx-finnifty','idx-sensex'].indexOf(a.id) - ['idx-nifty50','idx-banknifty','idx-midcap','idx-finnifty','idx-sensex'].indexOf(b.id)).map((idx) => {
               const isUp = idx.change >= 0;
               const isExpanded = isStocksAsset && expandedIndexId === idx.id;
               return (
@@ -690,7 +693,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       onOpenInstrument(idx.id);
                     }
                   }}
-                  className={`relative w-[96px] h-[96px] rounded-full p-[4px] shrink-0 cursor-pointer active:scale-95 transition-all duration-300 ${
+                  className={`relative w-[102px] h-[102px] rounded-full p-[4px] shrink-0 cursor-pointer active:scale-95 transition-all duration-300 ${
                     isExpanded
                       ? isUp
                         ? 'bg-gradient-to-br from-[#34D399] via-[#10B981] to-[#047857] ring-2 ring-emerald-400/70 shadow-[0_6px_18px_rgba(16,185,129,0.42)] scale-[1.03]'
@@ -731,8 +734,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div
           className={`relative z-20 flex-1 min-h-0 flex flex-col mx-2.5 mt-2 mb-2.5 rounded-2xl border shadow-2xl overflow-hidden animate-fade-in backdrop-blur-md ${
             isDark
-              ? 'bg-[#0F1522]/98 border-white/12 text-slate-100'
-              : 'bg-[#FAFBF4]/98 border-black/10 text-[#0D0E12]'
+              ? 'bg-[#0F1522] border-white/12 text-slate-100'
+              : 'bg-white border-[#E8EAF0] text-[#101828]'
           }`}
         >
           {/* Index header with a prominent Trade action */}
@@ -743,7 +746,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           >
             <div className="min-w-0 flex-1 text-left">
               <div className="flex items-center gap-1.5">
-                <span className="text-[13.5px] font-extrabold truncate">{expandedIndex.name}</span>
+                <span className="text-[15px] font-extrabold truncate">{expandedIndex.shortName}</span>
                 <span
                   className={`text-[10.5px] font-mono tabular-nums font-bold shrink-0 ${
                     expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'
@@ -761,12 +764,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
             <button
               type="button"
-              onClick={() => onOpenInstrument(expandedIndex.id)}
-              className="h-10 min-w-[112px] px-4 rounded-xl bg-gradient-to-r from-[#0F766E] to-[#059669] hover:from-[#0D665F] hover:to-[#047857] text-white text-[13px] font-extrabold flex items-center justify-center gap-2 cursor-pointer active:scale-[0.97] transition-all shrink-0 shadow-[0_4px_12px_rgba(5,150,105,0.24)]"
+              onClick={() => onOpenDrawer('options')}
+              className="h-10 min-w-[124px] px-4 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-[13px] font-extrabold flex items-center justify-center gap-2 cursor-pointer active:scale-[0.97] transition-all shrink-0"
               aria-label={`Trade ${expandedIndex.shortName}`}
             >
-              <span>Trade</span>
-              <ChevronRight className="w-4 h-4" />
+              <span>Trade F&amp;O</span>
+              <ArrowUpRight className="w-4 h-4" />
             </button>
           </div>
 
@@ -817,6 +820,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     { id: 'gainers', label: `Gainers (${expandedBreadth.adv})` },
                     { id: 'losers', label: `Losers (${expandedBreadth.dec})` },
                     { id: '5x', label: `5x (${expandedBreadth.fiveX})` },
+                    { id: 'volume', label: 'Volume Shockers' },
+                    { id: 'active', label: 'Most Active' },
                   ] as const
                 ).map((chip) => {
                   const active = idxFilter === chip.id;
@@ -825,12 +830,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       key={chip.id}
                       type="button"
                       onClick={() => setIdxFilter(chip.id)}
-                      className={`px-2 py-1 rounded-lg text-[10px] font-bold shrink-0 cursor-pointer transition-colors ${
+                      className={`px-2.5 py-1.5 rounded-full border text-[10.5px] font-bold shrink-0 cursor-pointer transition-colors ${
                         active
-                          ? 'bg-[#0D0E12] text-white'
+                          ? 'bg-[#111827] border-[#111827] text-white'
                           : isDark
-                          ? 'bg-white/6 text-slate-300 hover:bg-white/10'
-                          : 'bg-black/[0.04] text-[#4B5563] hover:bg-black/[0.08]'
+                          ? 'bg-white/6 border-white/10 text-slate-300 hover:bg-white/10'
+                          : 'bg-white border-[#E6E8EE] text-[#475467] hover:bg-[#F8FAFC]'
                       }`}
                     >
                       {chip.label}
@@ -851,7 +856,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* Sleek Sort Bar */}
           <div
             className={`flex items-center gap-1 px-3 py-1.5 overflow-x-auto no-scrollbar border-b shrink-0 text-[10px] ${
-              isDark ? 'border-white/8 bg-white/[0.015]' : 'border-black/5 bg-black/[0.02]'
+              isDark ? 'border-white/8 bg-white/[0.015]' : 'border-[#EEF0F4] bg-white'
             }`}
           >
             {(
@@ -871,7 +876,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   onClick={() => handleIdxSortClick(s.key)}
                   className={`px-2.5 py-1 rounded-lg font-bold flex items-center gap-0.5 shrink-0 cursor-pointer transition-colors ${
                     active
-                      ? 'bg-[#0F766E] text-white shadow-xs'
+                      ? 'bg-[#16A34A] text-white'
                       : isDark
                       ? 'text-slate-300 hover:bg-white/8'
                       : 'text-[#4B5563] hover:bg-black/5'
