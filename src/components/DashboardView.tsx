@@ -810,7 +810,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <div className="relative h-2 rounded-full overflow-hidden bg-gradient-to-r from-rose-500 via-slate-300 to-emerald-500">
                   <span className="absolute top-1/2 h-3 w-3 rounded-full border-2 border-white bg-slate-900 shadow-md -translate-x-1/2 -translate-y-1/2" style={{ left: `${Math.max(4, Math.min(96, 50 + expandedIndex.changePercent * 12))}%` }} />
                 </div>
-                <div className="mt-1 flex justify-between text-[7px] font-semibold text-slate-400"><span>Strong Bearish</span><span>Strong Bullish</span></div>
+
               </div>
 
               <div className="grid grid-cols-2 gap-1.5">
