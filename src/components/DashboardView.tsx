@@ -773,6 +773,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
           </div>
 
+          {/* Index momentum and intraday chart */}
+          <div className={`px-3.5 py-3 border-b shrink-0 ${isDark ? 'border-white/10' : 'border-[#EEF0F4]'}`}>
+            <div className="grid grid-cols-[0.9fr_1.1fr] gap-3 items-center">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.12em] opacity-50 mb-1">Market momentum</div>
+                <div className={`text-[19px] font-extrabold ${expandedIndex.changePercent >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{expandedIndex.changePercent >= 0 ? 'Positive' : 'Negative'}</div>
+                <div className="text-[11px] opacity-55 mt-1">{expandedBreadth.adv} advancing · {expandedBreadth.dec} declining</div>
+                <div className="text-[10px] opacity-45 mt-1">{expandedBreadth.live} live quotes</div>
+              </div>
+              <div>
+                <div className="flex justify-between text-[10px] font-semibold opacity-50 mb-1"><span>Index chart</span><span>1D</span></div>
+                <svg viewBox="0 0 300 92" className="w-full h-[76px]" role="img" aria-label="Index intraday chart">
+                  <path d="M2 76 C18 70 22 55 39 60 S61 45 78 52 S99 35 116 42 S140 22 156 34 S178 18 195 27 S216 12 232 21 S254 8 270 15 S287 4 298 7" fill="none" stroke={expandedIndex.change >= 0 ? '#16A34A' : '#E11D48'} strokeWidth="3.2" strokeLinecap="round"/>
+                  <path d="M2 76 C18 70 22 55 39 60 S61 45 78 52 S99 35 116 42 S140 22 156 34 S178 18 195 27 S216 12 232 21 S254 8 270 15 S287 4 298 7 L298 90 L2 90 Z" fill={expandedIndex.change >= 0 ? 'rgba(22,163,74,.10)' : 'rgba(225,29,72,.10)'}/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
           {/* Live Market Breadth + Filter Chips (no search field) */}
           <div
             className={`px-3 pt-2 pb-1.5 space-y-1.5 border-b shrink-0 ${
