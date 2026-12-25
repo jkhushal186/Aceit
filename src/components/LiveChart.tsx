@@ -37,6 +37,7 @@ interface LiveChartProps {
   onChangeStopLoss?: (price: number) => void;
   onChangeTarget?: (price: number) => void;
   onOpenFullScreen?: () => void;
+  height?: number;
 }
 
 function toChartTimestamps(candles: CandlePoint[]): UTCTimestamp[] {
@@ -90,6 +91,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
   onHoverCandle,
   positionOverlay,
   onOpenFullScreen,
+  height = 260,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -114,7 +116,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
 
     const chart = createChart(el, {
       width: el.clientWidth || 320,
-      height: 260,
+      height,
       layout: {
         background: { type: ColorType.Solid, color: isDark ? '#0B1220' : '#FFFFFF' },
         textColor: isDark ? '#94A3B8' : '#64748B',
@@ -400,7 +402,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
         </div>
       )}
 
-      <div ref={containerRef} className="w-full h-[260px]" />
+      <div ref={containerRef} className="w-full" style={{ height }} />
     </div>
   );
 };
