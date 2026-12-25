@@ -779,83 +779,75 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               opacity: 0.8,
             }}
           />
-          {/* Index header with a prominent Trade action */}
-          <div
-            className={`flex items-center justify-between gap-2.5 px-3 py-2 border-b shrink-0 ${
-              isDark ? 'border-white/10' : 'border-black/8'
-            }`}
-          >
-            <div className="min-w-0 flex-1 text-left">
-              <div className="flex items-center gap-1.5">
-                <span className={`inline-flex h-2 w-2 rounded-full shrink-0 ${expandedIndex.change >= 0 ? 'bg-emerald-500' : 'bg-rose-500'} shadow-[0_0_0_3px_rgba(16,185,129,0.12)]`} />
-                <span className="text-[11px] font-extrabold tracking-[0.12em] opacity-65">INDEX OVERVIEW</span>
-                <span className={`text-[10.5px] font-mono tabular-nums font-bold shrink-0 ${expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-                  {expandedIndex.change >= 0 ? '+' : ''}{expandedIndex.change.toFixed(2)} pts ({expandedIndex.changePercent >= 0 ? '+' : ''}{expandedIndex.changePercent.toFixed(2)}%)
-                </span>
+          {/* Index overview and compact half-width chart */}
+          <div className="grid grid-cols-2 gap-2 px-3 py-2 border-b shrink-0">
+            <div className="min-w-0 flex flex-col justify-between gap-3">
+              <div className="min-w-0 text-left">
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                  <span className={`inline-flex h-2 w-2 rounded-full shrink-0 ${expandedIndex.change >= 0 ? 'bg-emerald-500' : 'bg-rose-500'} shadow-[0_0_0_3px_rgba(16,185,129,0.12)]`} />
+                  <span className="text-[11px] font-extrabold tracking-[0.12em] opacity-65">INDEX OVERVIEW</span>
+                  <span className={`text-[10px] font-mono tabular-nums font-bold ${expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                    {expandedIndex.change >= 0 ? '+' : ''}{expandedIndex.change.toFixed(2)} pts ({expandedIndex.changePercent >= 0 ? '+' : ''}{expandedIndex.changePercent.toFixed(2)}%)
+                  </span>
+                </div>
+                <div className="text-[10px] font-mono tabular-nums opacity-70 mt-1">
+                  {expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })} pts · {rawExpandedConstituents.length} constituents
+                </div>
               </div>
-              <div className="text-[10px] font-mono tabular-nums opacity-70">
-                {expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })} pts · {rawExpandedConstituents.length} constituents
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onOpenInstrument(expandedIndex.id)}
+                  className="h-9 min-w-[76px] px-3 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer active:scale-[0.97] transition-all"
+                  aria-label={`Open ${expandedIndex.shortName} chart and trading`}
+                >
+                  <span>Trade</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenDrawer('options')}
+                  className={`h-9 px-2.5 rounded-xl border text-[10px] font-bold cursor-pointer active:scale-[0.97] transition-all ${isDark ? 'border-white/15 bg-white/5 text-slate-200' : 'border-[#D9E1EA] bg-white text-[#344054]'}`}
+                  aria-label="Open option chain"
+                >
+                  Option Chain
+                </button>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => onOpenInstrument(expandedIndex.id)}
-                className="h-10 min-w-[112px] px-3 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-[12px] font-extrabold flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.97] transition-all"
-                aria-label={`Open ${expandedIndex.shortName} chart and trading`}
-              >
-                <span>Trade</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onOpenDrawer('options')}
-                className={`h-10 px-2.5 rounded-xl border text-[10px] font-bold cursor-pointer active:scale-[0.97] transition-all ${isDark ? 'border-white/15 bg-white/5 text-slate-200' : 'border-[#D9E1EA] bg-white text-[#344054]'}`}
-                aria-label="Open option chain"
-              >
-                Option Chain
-              </button>
+            <div className={`min-w-0 rounded-2xl border p-2 shadow-sm ${isDark ? 'bg-[#111B2B] border-white/10' : 'bg-gradient-to-br from-[#FBFCFE] to-[#F3F6FA] border-[#E7EBF1]'}`}>
+              <div className="flex flex-col gap-1.5 mb-2">
+                <div className="text-[9px] font-extrabold uppercase tracking-[0.1em] opacity-60 truncate">{expandedIndex.shortName} · PRICE CHART</div>
+                <div className="flex items-center gap-1">
+                  {(['1m', '5m', '15m', '1H', '1D'] as const).map((tf) => (
+                    <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)}
+                      className={`flex-1 min-w-0 px-1 py-1 rounded-md text-[8px] font-extrabold border cursor-pointer transition-colors ${indexChartTimeframe === tf ? 'bg-[#111827] text-white border-[#111827] shadow-sm' : isDark ? 'bg-white/[0.04] border-white/10 text-slate-300' : 'bg-white border-[#E1E6ED] text-[#475467]'}`}>
+                      {tf}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {liveIndexCandles.length >= 2 ? (
+                <LiveChart
+                  candles={liveIndexCandles}
+                  mode="candle"
+                  isPositive={expandedIndex.change >= 0}
+                  currency={expandedIndex.currency}
+                  sessionHigh={expandedIndex.high}
+                  sessionLow={expandedIndex.low}
+                  isDark={isDark}
+                  height={104}
+                />
+              ) : (
+                <div className={`h-[104px] rounded-xl border flex items-center justify-center text-center px-2 ${isDark ? 'bg-[#0B1220] border-white/8' : 'bg-white/75 border-[#E8ECF2]'}`}>
+                  <span className="text-[10px] font-semibold opacity-60">{indexChartLoading ? 'Loading…' : 'Live chart unavailable'}</span>
+                </div>
+              )}
             </div>
           </div>
 
           <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
-            {/* Full-width, spacious index chart */}
-            <div className={`shrink-0 px-3 pt-2 pb-2 border-b ${isDark ? 'border-white/10' : 'border-[#EEF0F4]'}`}>
-              <div className={`rounded-2xl border p-2 shadow-sm ${isDark ? 'bg-[#111B2B] border-white/10' : 'bg-gradient-to-br from-[#FBFCFE] to-[#F3F6FA] border-[#E7EBF1]'}`}>
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <div className="min-w-0">
-                    <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] opacity-55">{expandedIndex.shortName} · PRICE CHART</div>
-                    <div className="text-[11px] font-semibold opacity-65 mt-0.5">Live market movement</div>
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0">
-                    {(['1m', '5m', '15m', '1H', '1D'] as const).map((tf) => (
-                      <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)}
-                        className={`min-w-[31px] px-2 py-1.5 rounded-lg text-[9px] font-extrabold border cursor-pointer transition-colors ${indexChartTimeframe === tf ? 'bg-[#111827] text-white border-[#111827] shadow-sm' : isDark ? 'bg-white/[0.04] border-white/10 text-slate-300' : 'bg-white border-[#E1E6ED] text-[#475467]'}`}>
-                        {tf}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                {liveIndexCandles.length >= 2 ? (
-                  <LiveChart
-                    candles={liveIndexCandles}
-                    mode="candle"
-                    isPositive={expandedIndex.change >= 0}
-                    currency={expandedIndex.currency}
-                    sessionHigh={expandedIndex.high}
-                    sessionLow={expandedIndex.low}
-                    isDark={isDark}
-                    height={120}
-                  />
-                ) : (
-                  <div className={`h-[120px] rounded-xl border flex items-center justify-center text-center px-3 ${isDark ? 'bg-[#0B1220] border-white/8' : 'bg-white/75 border-[#E8ECF2]'}`}>
-                    <span className="text-[11px] font-semibold opacity-60">{indexChartLoading ? 'Loading live candles…' : 'Live chart unavailable'}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-
             {/* Full-width products / constituents list fills the remaining screen */}
             <div className="flex flex-col flex-1 min-h-0 min-w-0 overflow-hidden">
           {/* Live Market Breadth + Filter Chips (no search field) */}
