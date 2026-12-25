@@ -120,7 +120,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
       layout: {
         background: { type: ColorType.Solid, color: isDark ? '#0B1220' : '#FFFFFF' },
         textColor: isDark ? '#94A3B8' : '#64748B',
-        fontSize: 10,
+        fontSize: 8,
         fontFamily: 'JetBrains Mono, ui-monospace, monospace',
         attributionLogo: false,
       },
@@ -150,7 +150,8 @@ export const LiveChart: React.FC<LiveChartProps> = ({
         },
       },
       rightPriceScale: {
-        borderColor: isDark ? 'rgba(148,163,184,0.16)' : 'rgba(15,23,42,0.08)',
+        borderVisible: false,
+        minimumWidth: 38,
         scaleMargins: { top: 0.12, bottom: 0.22 },
         entireTextOnly: true,
       },
