@@ -676,55 +676,51 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </header>
 
-        {/* Horizontal Indices / Asset Leaders Story Ring Carousel */}
-        <div className="w-full pt-1 pb-1">
-          <div className="grid grid-cols-5 items-center justify-items-center gap-1 px-2 w-full max-w-[560px] mx-auto">
-            {[...indices].sort((a, b) => ['idx-nifty50','idx-sensex','idx-banknifty','idx-finnifty','idx-midcap'].indexOf(a.id) - ['idx-nifty50','idx-sensex','idx-banknifty','idx-finnifty','idx-midcap'].indexOf(b.id)).map((idx) => {
-              const isUp = idx.change >= 0;
-              const isExpanded = isStocksAsset && expandedIndexId === idx.id;
-              return (
-                <button
-                  key={idx.id}
-                  type="button"
-                  onClick={() => {
-                    if (isStocksAsset) {
-                      setExpandedIndexId((prev) => (prev === idx.id ? null : idx.id));
-                    } else {
-                      onOpenInstrument(idx.id);
-                    }
-                  }}
-                  className={`relative w-full max-w-[96px] aspect-square rounded-full p-[3px] cursor-pointer active:scale-95 transition-all duration-300 ${
-                    isExpanded
-                      ? isUp
-                        ? 'bg-gradient-to-br from-[#34D399] via-[#10B981] to-[#047857] ring-2 ring-emerald-400/70 shadow-[0_6px_18px_rgba(16,185,129,0.42)] scale-[1.03]'
-                        : 'bg-gradient-to-br from-[#FB7185] via-[#E11D48] to-[#9F1239] ring-2 ring-rose-400/70 shadow-[0_6px_18px_rgba(225,29,72,0.42)] scale-[1.03]'
-                      : isUp
-                      ? 'bg-gradient-to-br from-[#22C55E] via-[#16A34A] to-[#15803D] shadow-[0_3px_10px_rgba(22,163,74,0.28)]'
-                      : 'bg-gradient-to-br from-[#F43F5E] via-[#DC2626] to-[#B91C1C] shadow-[0_3px_10px_rgba(220,38,38,0.28)]'
-                  }`}
-                  aria-label={
-                    isStocksAsset
-                      ? `View ${idx.shortName} constituents and chart`
-                      : `Open ${idx.shortName} chart`
-                  }
-                >
-                  <div className="w-full h-full rounded-full overflow-hidden bg-white shadow-inner">
-                    <IndexBadge instrument={idx} />
-                  </div>
-                  {isStocksAsset && (
-                    <span
-                      className={`absolute -bottom-1 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full flex items-center justify-center border shadow-xs transition-transform duration-200 ${
-                        isExpanded
-                          ? 'rotate-180 bg-[#0F172A] text-white border-white/20'
-                          : 'bg-white text-[#0F172A] border-black/10'
+        {/* Connected index selector — circle taps switch the panel below */}
+        <div className="w-full pt-2 pb-1">
+          <div className="relative w-full max-w-[560px] mx-auto px-2">
+            <div
+              aria-hidden="true"
+              className={`absolute left-[10%] right-[10%] top-[35px] h-[2px] rounded-full ${isDark ? 'bg-white/20' : 'bg-[#AEB6A7]/70'}`}
+            />
+            <div className="relative z-10 grid grid-cols-5 items-start justify-items-center gap-1">
+              {[...indices].sort((a, b) => ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(a.id) - ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(b.id)).map((idx) => {
+                const isUp = idx.change >= 0;
+                const isExpanded = isStocksAsset && expandedIndexId === idx.id;
+                return (
+                  <div key={idx.id} className="min-w-0 w-full flex flex-col items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (isStocksAsset) {
+                          setExpandedIndexId(idx.id);
+                        } else {
+                          onOpenInstrument(idx.id);
+                        }
+                      }}
+                      className={`relative w-full max-w-[76px] aspect-square rounded-full p-[3px] cursor-pointer active:scale-95 transition-all duration-200 ${isExpanded
+                        ? isUp
+                          ? 'bg-gradient-to-br from-[#34D399] via-[#10B981] to-[#047857] ring-2 ring-emerald-400/70 shadow-[0_5px_16px_rgba(16,185,129,0.35)]'
+                          : 'bg-gradient-to-br from-[#FB7185] via-[#E11D48] to-[#9F1239] ring-2 ring-rose-400/70 shadow-[0_5px_16px_rgba(225,29,72,0.35)]'
+                        : isUp
+                        ? 'bg-gradient-to-br from-[#22C55E] via-[#16A34A] to-[#15803D] shadow-[0_3px_10px_rgba(22,163,74,0.24)]'
+                        : 'bg-gradient-to-br from-[#F43F5E] via-[#DC2626] to-[#B91C1C] shadow-[0_3px_10px_rgba(220,38,38,0.22)]'
                       }`}
+                      aria-label={isStocksAsset ? `Show ${idx.shortName} layout` : `Open ${idx.shortName} chart`}
+                      aria-pressed={isExpanded}
                     >
-                      <ChevronDown className="w-3 h-3" />
+                      <div className="w-full h-full rounded-full overflow-hidden bg-white shadow-inner">
+                        <IndexBadge instrument={idx} />
+                      </div>
+                    </button>
+                    <span className={`max-w-full truncate text-[9px] sm:text-[10px] font-bold tracking-tight ${isExpanded ? (isDark ? 'text-white' : 'text-[#111827]') : (isDark ? 'text-slate-400' : 'text-[#59645A]')}`}>
+                      {idx.shortName}
                     </span>
-                  )}
-                </button>
-              );
-            })}
+                    <span className={`h-[3px] w-7 rounded-full transition-all duration-200 ${isExpanded ? (isUp ? 'bg-emerald-500' : 'bg-rose-500') : 'bg-transparent'}`} />
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
