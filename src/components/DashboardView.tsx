@@ -362,6 +362,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [idxSortDir, setIdxSortDir] = useState<SortDir>('desc');
   const [idxFilter, setIdxFilter] = useState<'all' | 'gainers' | 'losers' | '5x' | 'volume' | 'active'>('all');
   const [indexChartTimeframe, setIndexChartTimeframe] = useState<'1m' | '5m' | '15m' | '1H' | '1D'>('1m');
+  const [indexChartMode, setIndexChartMode] = useState<'candle' | 'line'>('candle');
   const [liveIndexCandles, setLiveIndexCandles] = useState<CandlePoint[]>([]);
   const [indexChartLoading, setIndexChartLoading] = useState(false);
   const [gridBtnColor, setGridBtnColor] = useState<string | null>(() => {
@@ -768,6 +769,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               : 'bg-white border-[#E8EAF0] text-[#101828]'
           }`}
         >
+          <button type="button" onClick={() => setExpandedIndexId(null)} className={`absolute right-3 top-2 z-30 rounded-md px-2 py-1 text-[10px] font-semibold tracking-wide transition-colors ${isDark ? 'text-slate-400 hover:text-white hover:bg-white/10' : 'text-slate-500 hover:text-slate-900 hover:bg-black/5'}`} aria-label="Close index overview">Close</button>
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-[30px] h-[30px] w-px"
@@ -796,14 +798,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
               </div>
 
-              <div className="mt-2 mb-1.5">
-                <div className="flex items-center justify-between text-[7px] font-bold tracking-wide text-slate-500 mb-1">
-                  <span>STRONGLY BEARISH</span><span>STRONGLY BULLISH</span>
+              <div className={`mt-2 mb-1.5 rounded-lg border px-2 py-1.5 ${isDark ? 'border-white/10 bg-white/[0.035]' : 'border-slate-200/80 bg-slate-50/80'}`}>
+                <div className="flex items-center justify-end gap-2 mb-1.5">
+                  <span className="text-[9px] font-bold text-slate-500">MOMENTUM</span>
+                  <span className={`text-[8px] font-extrabold tracking-wide ${expandedIndex.changePercent > 0.5 ? 'text-emerald-600' : expandedIndex.changePercent < -0.5 ? 'text-rose-600' : 'text-amber-600'}`}>
+                    {expandedIndex.changePercent > 0.5 ? 'BULLISH' : expandedIndex.changePercent < -0.5 ? 'BEARISH' : 'NEUTRAL'}
+                  </span>
                 </div>
-                <div className="relative h-1.5 rounded-full bg-gradient-to-r from-rose-600 via-slate-300 to-emerald-500">
-                  <span className="absolute top-1/2 h-2.5 w-2.5 rounded-full border-2 border-white bg-slate-900 shadow -translate-x-1/2 -translate-y-1/2" style={{ left: `${Math.max(0, Math.min(100, 50 + expandedIndex.changePercent * 8))}%` }} />
+                <div className="relative h-2 rounded-full overflow-hidden bg-gradient-to-r from-rose-500 via-slate-300 to-emerald-500">
+                  <span className="absolute top-1/2 h-3 w-3 rounded-full border-2 border-white bg-slate-900 shadow-md -translate-x-1/2 -translate-y-1/2" style={{ left: `${Math.max(4, Math.min(96, 50 + expandedIndex.changePercent * 12))}%` }} />
                 </div>
-                <div className="mt-0.5 text-center text-[7px] font-extrabold uppercase tracking-[0.12em] text-slate-500">Momentum</div>
+                <div className="mt-1 flex justify-between text-[7px] font-semibold text-slate-400"><span>Strong Bearish</span><span>Strong Bullish</span></div>
               </div>
 
               <div className="grid grid-cols-2 gap-1.5">
@@ -829,7 +834,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
             <div className="min-w-0">
               <div className="flex items-center justify-between gap-2 mb-1.5">
-                <span className="sr-only">Index price chart</span>
                 <div className="flex items-center gap-1 shrink-0">
                   {(['1m', '5m', '15m', '1H', '1D'] as const).map((tf) => (
                     <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)}
@@ -838,11 +842,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </button>
                   ))}
                 </div>
+                <div className={`ml-1 flex items-center rounded-md p-0.5 border ${isDark ? 'border-white/10 bg-white/5' : 'border-slate-200 bg-slate-50'}`}>
+                  <button type="button" onClick={() => setIndexChartMode('candle')} className={`px-1.5 py-1 rounded text-[8px] font-bold ${indexChartMode === 'candle' ? 'bg-[#111827] text-white' : isDark ? 'text-slate-400' : 'text-slate-500'}`}>Candle</button>
+                  <button type="button" onClick={() => setIndexChartMode('line')} className={`px-1.5 py-1 rounded text-[8px] font-bold ${indexChartMode === 'line' ? 'bg-[#111827] text-white' : isDark ? 'text-slate-400' : 'text-slate-500'}`}>Line</button>
+                </div>
               </div>
               {liveIndexCandles.length >= 2 ? (
                 <LiveChart
                   candles={liveIndexCandles}
-                  mode="candle"
+                  mode={indexChartMode}
                   isPositive={expandedIndex.change >= 0}
                   currency={expandedIndex.currency}
                   sessionHigh={expandedIndex.high}
