@@ -693,7 +693,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       type="button"
                       onClick={() => {
                         if (isStocksAsset) {
-                          setExpandedIndexId(idx.id);
+                          // Tap once to open; tap the same active circle again to close.
+                          setExpandedIndexId((current) => current === idx.id ? null : idx.id);
                         } else {
                           onOpenInstrument(idx.id);
                         }
@@ -716,7 +717,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <span className={`max-w-full truncate text-[9px] sm:text-[10px] font-bold tracking-tight ${isExpanded ? (isDark ? 'text-white' : 'text-[#111827]') : (isDark ? 'text-slate-400' : 'text-[#59645A]')}`}>
                       {idx.shortName}
                     </span>
-                    <span className={`h-[3px] w-7 rounded-full transition-all duration-200 ${isExpanded ? (isUp ? 'bg-emerald-500' : 'bg-rose-500') : 'bg-transparent'}`} />
+                    <span className={`h-[3px] w-8 rounded-full transition-all duration-200 ${isExpanded ? (isUp ? 'bg-emerald-500' : 'bg-rose-500') : 'bg-transparent'}`} />
+                    {isExpanded && (
+                      <span
+                        aria-hidden="true"
+                        className={`relative block h-5 w-px -mb-1 rounded-full ${isUp ? 'bg-emerald-500/80' : 'bg-rose-500/80'}`}
+                      >
+                        <span className={`absolute -bottom-[2px] left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full ring-2 ${isUp ? 'bg-emerald-500 ring-emerald-500/20' : 'bg-rose-500 ring-rose-500/20'}`} />
+                      </span>
+                    )}
                   </div>
                 );
               })}
@@ -728,7 +737,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Full-Screen Index Constituents Panel (Stocks ONLY — leaves header & index rings intact above) */}
       {isStocksAsset && expandedIndex ? (
         <div
-          className={`relative z-20 flex-1 min-h-0 flex flex-col mx-2.5 mt-2 mb-2.5 rounded-2xl border shadow-2xl overflow-hidden animate-fade-in backdrop-blur-md ${
+          className={`relative z-20 flex-1 min-h-0 flex flex-col mx-2.5 mt-0 mb-2.5 rounded-2xl border shadow-2xl overflow-hidden animate-fade-in backdrop-blur-md ${
             isDark
               ? 'bg-[#0F1522] border-white/12 text-slate-100'
               : 'bg-white border-[#E8EAF0] text-[#101828]'
@@ -742,6 +751,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           >
             <div className="min-w-0 flex-1 text-left">
               <div className="flex items-center gap-1.5">
+                <span className={`inline-flex h-2 w-2 rounded-full shrink-0 ${expandedIndex.change >= 0 ? 'bg-emerald-500' : 'bg-rose-500'} shadow-[0_0_0_3px_rgba(16,185,129,0.12)]`} />
                 <span className="text-[15px] font-extrabold truncate">{expandedIndex.shortName}</span>
                 <span
                   className={`text-[10.5px] font-mono tabular-nums font-bold shrink-0 ${
