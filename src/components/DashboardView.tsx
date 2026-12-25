@@ -726,10 +726,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Connected index selector — circle taps switch the panel below */}
         <div className="w-full pt-2 pb-1">
           <div className="relative w-full max-w-[390px] mx-auto px-2">
-            <div
-              aria-hidden="true"
-              className={`absolute left-5 right-5 top-[45px] h-[2px] rounded-full ${isDark ? 'bg-white/20' : 'bg-[#AEB6A7]/70'}`}
-            />
             <div className="relative z-10 flex items-start gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory no-scrollbar px-1 pb-1 touch-pan-x">
               {[...indices].sort((a, b) => ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(a.id) - ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(b.id)).map((idx) => {
                 const isUp = idx.change >= 0;
@@ -822,60 +818,56 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] flex-1 min-h-0 overflow-hidden">
-          {/* Square index chart card — beside the constituents, not above them */}
-          <div className={`px-2 py-2 border-r shrink-0 min-h-0 min-w-0 ${isDark ? 'border-white/10' : 'border-[#EEF0F4]'}`}>
-            <div className="flex flex-col h-full gap-2">
-            <div className="flex items-center justify-between gap-2 mb-2">
+          <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+            {/* Compact chart + stock momentum row below Index Overview / Trade F&O */}
+            <div className={`grid grid-cols-[minmax(0,1.35fr)_minmax(118px,0.65fr)] gap-2 px-2 py-2 border-b shrink-0 ${isDark ? 'border-white/10' : 'border-[#EEF0F4]'}`}>
               <div className="min-w-0">
-                <div className="text-[9px] font-bold uppercase tracking-[0.14em] opacity-50">Live market momentum</div>
-                <div className="flex items-baseline gap-2">
-                  <span className={`text-[17px] font-extrabold ${(indexIntradayMomentum ?? expandedIndex.changePercent) >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-                    {(indexIntradayMomentum ?? expandedIndex.changePercent) >= 0 ? 'Bullish' : 'Bearish'}
-                  </span>
-                  <span className={`text-[10px] font-mono font-bold ${(indexIntradayMomentum ?? expandedIndex.changePercent) >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-                    {indexIntradayMomentum === null ? 'Momentum loading' : `Last 5 candles ${indexIntradayMomentum >= 0 ? '+' : ''}${indexIntradayMomentum.toFixed(2)}%`}
-                  </span>
-                  <span className="text-[9px] opacity-55">{expandedBreadth.adv} advancing · {expandedBreadth.dec} declining</span>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span className="text-[9px] font-bold uppercase tracking-[0.12em] opacity-55">Index chart</span>
+                  <div className="flex items-center gap-1 shrink-0">
+                    {(['1m', '5m', '15m', '1H', '1D'] as const).map((tf) => (
+                      <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)}
+                        className={`px-1.5 py-0.5 rounded text-[8px] font-bold border cursor-pointer ${indexChartTimeframe === tf ? 'bg-[#111827] text-white border-[#111827]' : isDark ? 'border-white/10 text-slate-300' : 'border-[#E5E7EB] text-[#475467]'}`}>
+                        {tf}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {liveIndexCandles.length >= 2 ? (
+                  <LiveChart
+                    candles={liveIndexCandles}
+                    mode="candle"
+                    isPositive={expandedIndex.change >= 0}
+                    currency={expandedIndex.currency}
+                    sessionHigh={expandedIndex.high}
+                    sessionLow={expandedIndex.low}
+                    isDark={isDark}
+                    height={116}
+                  />
+                ) : (
+                  <div className={`h-[116px] rounded-lg border flex items-center justify-center text-center px-2 ${isDark ? 'bg-[#0B1220] border-white/8' : 'bg-[#F8FAFC] border-[#E8ECF2]'}`}>
+                    <span className="text-[9px] font-semibold opacity-60">{indexChartLoading ? 'Loading live candles…' : 'Live chart unavailable'}</span>
+                  </div>
+                )}
+              </div>
+              <div className={`min-w-0 rounded-xl border p-2 flex flex-col justify-center gap-2 ${isDark ? 'bg-white/[0.03] border-white/10' : 'bg-[#F8FAFC] border-[#E8ECF2]'}`}>
+                <div className="text-[9px] font-extrabold uppercase tracking-[0.1em] opacity-55">Stock momentum</div>
+                <div className={`text-[19px] leading-tight font-black ${(indexIntradayMomentum ?? expandedIndex.changePercent) >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  {(indexIntradayMomentum ?? expandedIndex.changePercent) >= 0 ? 'Bullish' : 'Bearish'}
+                </div>
+                <div className={`text-[9px] font-mono font-bold ${(indexIntradayMomentum ?? expandedIndex.changePercent) >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  {indexIntradayMomentum === null ? 'Momentum loading' : `${indexIntradayMomentum >= 0 ? '+' : ''}${indexIntradayMomentum.toFixed(2)}% · 5 candles`}
+                </div>
+                <div className="text-[9px] leading-relaxed opacity-65">
+                  <span className="text-emerald-600 font-bold">{expandedBreadth.adv} Bullish</span>
+                  <span className="px-1 opacity-40">/</span>
+                  <span className="text-rose-600 font-bold">{expandedBreadth.dec} Bearish</span>
                 </div>
               </div>
-              <div className="flex items-center gap-1 shrink-0">
-                {(['1m', '5m', '15m', '1H', '1D'] as const).map((tf) => (
-                  <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)}
-                    className={`px-2 py-1 rounded-md text-[9px] font-bold border cursor-pointer ${indexChartTimeframe === tf ? 'bg-[#111827] text-white border-[#111827]' : isDark ? 'border-white/10 text-slate-300' : 'border-[#E5E7EB] text-[#475467]'}`}>
-                    {tf}
-                  </button>
-                ))}
-              </div>
             </div>
-            {liveIndexCandles.length >= 2 ? (
-              <LiveChart
-                candles={liveIndexCandles}
-                mode="candle"
-                isPositive={expandedIndex.change >= 0}
-                currency={expandedIndex.currency}
-                sessionHigh={expandedIndex.high}
-                sessionLow={expandedIndex.low}
-                isDark={isDark}
-                height={220}
-              />
-            ) : (
-              <div className={`h-[220px] rounded-xl border flex flex-col items-center justify-center gap-1 ${isDark ? 'bg-[#0B1220] border-white/8' : 'bg-[#F8FAFC] border-[#E8ECF2]'}`}>
-                <span className="text-[11px] font-bold opacity-65">{indexChartLoading ? 'Loading live index candles…' : 'Live chart temporarily unavailable'}</span>
-                <span className="text-[9px] opacity-45">Waiting for verified market candle data</span>
-              </div>
-            )}
-            <div className="flex items-center justify-between mt-1.5 text-[9px] font-mono tabular-nums opacity-55">
-              <span>O {expandedIndex.open.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
-              <span>H {expandedIndex.high.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
-              <span>L {expandedIndex.low.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
-              <span>C {expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
-            </div>
-            </div>
-          </div>
 
-          {/* Constituents and breadth stay in the right-hand column */}
-          <div className="flex flex-col min-h-0 min-w-0 overflow-hidden">
+            {/* Full-width products / constituents list below the compact overview row */}
+            <div className="flex flex-col flex-1 min-h-0 min-w-0 overflow-hidden">
           {/* Live Market Breadth + Filter Chips (no search field) */}
           <div
             className={`px-3 pt-2 pb-1.5 space-y-1.5 border-b shrink-0 ${
