@@ -762,7 +762,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Full-Screen Index Constituents Panel (Stocks ONLY — leaves header & index rings intact above) */}
       {isStocksAsset && expandedIndex && (
         <div
-          className={`relative z-20 flex-1 min-h-0 flex flex-col mx-2.5 mt-0 mb-2.5 rounded-2xl border shadow-2xl overflow-hidden animate-fade-in backdrop-blur-md ${
+          className={`absolute z-20 left-2.5 right-2.5 top-[150px] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-hidden animate-fade-in backdrop-blur-md ${
             isDark
               ? 'bg-[#0F1522] border-white/12 text-slate-100'
               : 'bg-white border-[#E8EAF0] text-[#101828]'
@@ -975,7 +975,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
           {/* Full-Height Scrollable Constituent List with Ultra-Thin 4px Scrollbar */}
           <div
-            className={`flex-1 min-h-[180px] overflow-y-auto divide-y pr-0.5 ${
+            className={`flex-1 min-h-0 overflow-y-auto divide-y pr-0.5 ${
               isDark
                 ? 'thin-scrollbar-dark divide-white/6'
                 : 'thin-scrollbar divide-black/[0.05]'
