@@ -116,7 +116,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
   isDark = false,
 }) => {
   const [timeframe, setTimeframe] = useState<(typeof TIMEFRAMES)[number]>('1D');
-  const [chartMode, setChartMode] = useState<'line' | 'candle'>('line');
+  const [chartMode, setChartMode] = useState<'line' | 'candle'>(instrument.assetClass === 'Index' ? 'candle' : 'line');
   const [hoverCandle, setHoverCandle] = useState<CandlePoint | null>(null);
   const [orderType, setOrderType] = useState<OrderType>('MARKET');
   const [product, setProduct] = useState<ProductType>('CNC');
@@ -145,15 +145,18 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
   const yahooSymbol = getYahooSymbol(instrument);
 
   useEffect(() => {
+    if (isIndex) setChartMode('candle');
     const controller = new AbortController();
-    setLiveCandles(null);
-    fetchLiveChart(yahooSymbol, timeframe, controller.signal).then((candles) => {
-      if (!controller.signal.aborted && candles.length >= 2) {
-        setLiveCandles(candles);
-      }
-    });
-    return () => controller.abort();
-  }, [yahooSymbol, timeframe]);
+    let cancelled = false;
+    const loadChart = () => {
+      fetchLiveChart(yahooSymbol, timeframe, controller.signal).then((candles) => {
+        if (!cancelled && !controller.signal.aborted && candles.length >= 2) setLiveCandles(candles);
+      }).catch(() => {});
+    };
+    loadChart();
+    const refresh = window.setInterval(loadChart, 30000);
+    return () => { cancelled = true; window.clearInterval(refresh); controller.abort(); };
+  }, [yahooSymbol, timeframe, isIndex]);
 
   // Use real live candles from /api/chart when available; fallback to history while loading
   const displayedCandles = useMemo(() => {
@@ -406,9 +409,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h2 className="text-[15px] font-bold text-[#0D0E12] tracking-tight truncate">
-                  {instrument.symbol}
-                </h2>
+                {!isIndex && <h2 className="text-[15px] font-bold text-[#0D0E12] tracking-tight truncate">{instrument.symbol}</h2>}
                 <span
                   className={`inline-flex items-center gap-1 px-1.5 py-[1px] rounded-full text-[9.5px] font-bold ${
                     isUp
