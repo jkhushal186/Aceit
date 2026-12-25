@@ -397,7 +397,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
         </div>
       )}
 
-      <div ref={containerRef} className="w-full h-[232px]" />
+      <div ref={containerRef} className="w-full h-[190px]" />
     </div>
   );
 };
