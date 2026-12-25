@@ -206,7 +206,6 @@ export default function App() {
   );
   const [activeDrawer, setActiveDrawer] = useState<DrawerType>(null);
   const [selectedSector, setSelectedSector] = useState<SectorInfo | null>(null);
-  const [selectedScreenerIndexId, setSelectedScreenerIndexId] = useState<string | null>(null);
   const [boostFire, setBoostFire] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -890,7 +889,6 @@ export default function App() {
             watchlistCount={assetWatchlistCount}
             totalGain={portfolioGainStats.totalGain}
             totalGainPercent={portfolioGainStats.totalGainPercent}
-            onSelectIndexForScreener={setSelectedScreenerIndexId}
             onOpenSector={(sector) => {
               setSelectedSector(sector);
               setActiveDrawer('sector');
@@ -985,7 +983,6 @@ export default function App() {
           );
         }}
         activeAsset={activeAsset}
-        selectedIndexId={selectedScreenerIndexId}
         onSwitchAsset={(asset) => {
           setActiveAsset(asset);
           setSelectedSector(null);
