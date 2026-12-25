@@ -116,7 +116,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
   isDark = false,
 }) => {
   const [timeframe, setTimeframe] = useState<(typeof TIMEFRAMES)[number]>('1D');
-  const [chartMode, setChartMode] = useState<'line' | 'candle'>('line');
+  const [chartMode, setChartMode] = useState<'line' | 'candle'>(() => instrument.assetClass === 'Index' ? 'candle' : 'line');
   const [hoverCandle, setHoverCandle] = useState<CandlePoint | null>(null);
   const [orderType, setOrderType] = useState<OrderType>('MARKET');
   const [product, setProduct] = useState<ProductType>('CNC');
@@ -133,6 +133,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
   const stockEvents = useMemo(() => getEventsForInstrument(instrument), [instrument]);
 
   const isIndex = instrument.assetClass === 'Index';
+  useEffect(() => { if (isIndex) setChartMode('candle'); }, [isIndex, instrument.id]);
   const sortedIndexConstituents = useMemo(() => {
     if (!isIndex) return [];
     const pool = getIndexConstituents(instrument, allInstruments);
@@ -146,13 +147,16 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
 
   useEffect(() => {
     const controller = new AbortController();
+    let active = true;
     setLiveCandles(null);
-    fetchLiveChart(yahooSymbol, timeframe, controller.signal).then((candles) => {
-      if (!controller.signal.aborted && candles.length >= 2) {
-        setLiveCandles(candles);
-      }
-    });
-    return () => controller.abort();
+    const refresh = () => {
+      fetchLiveChart(yahooSymbol, timeframe, controller.signal).then((candles) => {
+        if (active && !controller.signal.aborted && candles.length >= 2) setLiveCandles(candles);
+      }).catch(() => { /* keep the last good chart data during brief network failures */ });
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 30000);
+    return () => { active = false; window.clearInterval(timer); controller.abort(); };
   }, [yahooSymbol, timeframe]);
 
   // Use real live candles from /api/chart when available; fallback to history while loading
@@ -406,9 +410,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h2 className="text-[15px] font-bold text-[#0D0E12] tracking-tight truncate">
-                  {instrument.symbol}
-                </h2>
+                {!isIndex && <h2 className="text-[15px] font-bold text-[#0D0E12] tracking-tight truncate">{instrument.symbol}</h2>}
                 <span
                   className={`inline-flex items-center gap-1 px-1.5 py-[1px] rounded-full text-[9.5px] font-bold ${
                     isUp
@@ -424,9 +426,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
                   {instrument.exchange}
                 </span>
               </div>
-              <p className="text-[11px] text-[#6B7280] truncate">
-                {instrument.name} · Live
-              </p>
+              <p className="text-[11px] text-[#6B7280] truncate">{isIndex ? `${instrument.exchange} · Live index` : `${instrument.name} · Live`}</p>
             </div>
           </div>
 
