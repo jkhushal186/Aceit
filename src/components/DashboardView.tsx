@@ -718,14 +718,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       {idx.shortName}
                     </span>
                     <span className={`h-[3px] w-8 rounded-full transition-all duration-200 ${isExpanded ? (isUp ? 'bg-emerald-500' : 'bg-rose-500') : 'bg-transparent'}`} />
-                    {isExpanded && (
-                      <span
-                        aria-hidden="true"
-                        className={`relative block h-5 w-px -mb-1 rounded-full ${isUp ? 'bg-emerald-500/80' : 'bg-rose-500/80'}`}
-                      >
-                        <span className={`absolute -bottom-[2px] left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full ring-2 ${isUp ? 'bg-emerald-500 ring-emerald-500/20' : 'bg-rose-500 ring-rose-500/20'}`} />
-                      </span>
-                    )}
+
                   </div>
                 );
               })}
@@ -737,12 +730,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Full-Screen Index Constituents Panel (Stocks ONLY — leaves header & index rings intact above) */}
       {isStocksAsset && expandedIndex ? (
         <div
+          style={{
+            backgroundImage: `radial-gradient(ellipse 24% 52px at ${10 + Math.max(0, ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(expandedIndexId ?? 'idx-nifty50')) * 20}% 0%, ${expandedIndex.change >= 0 ? 'rgba(16,185,129,0.22)' : 'rgba(225,29,72,0.22)'}, transparent 100%)`,
+            boxShadow: isDark
+              ? '0 -12px 34px rgba(255,255,255,0.035), 0 18px 42px rgba(0,0,0,0.38)'
+              : `0 -12px 34px ${expandedIndex.change >= 0 ? 'rgba(16,185,129,0.16)' : 'rgba(225,29,72,0.16)'}, 0 18px 42px rgba(15,23,42,0.10)`,
+          }}
           className={`relative z-20 flex-1 min-h-0 flex flex-col mx-2.5 mt-0 mb-2.5 rounded-2xl border shadow-2xl overflow-hidden animate-fade-in backdrop-blur-md ${
             isDark
               ? 'bg-[#0F1522] border-white/12 text-slate-100'
               : 'bg-white border-[#E8EAF0] text-[#101828]'
           }`}
         >
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute -top-3 left-0 right-0 h-8 blur-xl ${expandedIndex.change >= 0 ? 'bg-emerald-400/20' : 'bg-rose-400/20'}`}
+            style={{ maskImage: `radial-gradient(ellipse 22% 100% at ${10 + Math.max(0, ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(expandedIndexId ?? 'idx-nifty50')) * 20}% 0%, black 0%, transparent 100%)` }}
+          />
           {/* Index header with a prominent Trade action */}
           <div
             className={`flex items-center justify-between gap-2.5 px-3 py-2 border-b shrink-0 ${
