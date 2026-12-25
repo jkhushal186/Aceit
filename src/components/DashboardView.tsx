@@ -834,17 +834,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
             </div>
 
-            <div className="min-w-0 pt-4">
-              <div className="flex items-center justify-end gap-2 mb-1.5">
-                <div className="flex items-center gap-1 shrink-0">
+            <div className="min-w-0 pt-1.5">
+              <div className="w-full flex items-center justify-end gap-1 mb-1.5 overflow-hidden">
+                <div className="flex items-center justify-end gap-0.5 min-w-0 shrink">
                   {(['1m', '5m', '15m', '1H', '1D'] as const).map((tf) => (
                     <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)}
-                      className={`px-1.5 py-1 rounded-md text-[8px] font-extrabold cursor-pointer transition-colors ${indexChartTimeframe === tf ? 'bg-[#111827] text-white' : isDark ? 'text-slate-400 hover:bg-white/5' : 'text-[#667085] hover:bg-black/5'}`}>
+                      className={`w-[23px] h-6 shrink-0 rounded-md text-[7.5px] font-extrabold cursor-pointer transition-colors ${indexChartTimeframe === tf ? 'bg-[#111827] text-white' : isDark ? 'text-slate-400 hover:bg-white/5' : 'text-[#667085] hover:bg-black/5'}`}>
                       {tf}
                     </button>
                   ))}
                 </div>
-                <div className={`ml-1 flex items-center gap-0.5 rounded-md p-0.5 border ${isDark ? 'border-white/10 bg-white/5' : 'border-slate-200 bg-slate-50'}`}>
+                <div className={`shrink-0 flex items-center gap-0.5 rounded-md p-0.5 border ${isDark ? 'border-white/10 bg-white/5' : 'border-slate-200 bg-slate-50'}`}>
                   <button
                     type="button"
                     onClick={() => setIndexChartMode('line')}
@@ -959,13 +959,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   );
                 })}
               </div>
-              <button
-                type="button"
-                onClick={() => onOpenDrawer('allstocks')}
-                className="text-[10px] font-bold text-[#0F766E] hover:underline shrink-0 cursor-pointer"
-              >
-                All BSE
-              </button>
             </div>
           </div>
 
