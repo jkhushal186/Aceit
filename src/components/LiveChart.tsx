@@ -39,6 +39,7 @@ interface LiveChartProps {
   onOpenFullScreen?: () => void;
   height?: number;
   compactPriceScale?: boolean;
+  hideSessionHighLow?: boolean;
 }
 
 function toChartTimestamps(candles: CandlePoint[]): UTCTimestamp[] {
@@ -94,6 +95,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
   onOpenFullScreen,
   height = 260,
   compactPriceScale = false,
+  hideSessionHighLow = false,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -102,6 +104,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
   const priceLinesRef = useRef<IPriceLine[]>([]);
   const timeToCandleRef = useRef<Map<number, CandlePoint>>(new Map());
   const onHoverRef = useRef(onHoverCandle);
+  const hasInitialFitRef = useRef(false);
 
   useEffect(() => {
     onHoverRef.current = onHoverCandle;
@@ -167,7 +170,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
         timeVisible: true,
         secondsVisible: false,
         rightOffset: 5,
-        fixLeftEdge: true,
+        fixLeftEdge: false,
         fixRightEdge: false,
       },
       handleScroll: {
@@ -220,6 +223,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
           });
 
     chartRef.current = chart;
+    hasInitialFitRef.current = false;
     mainSeriesRef.current = mainSeries;
     volSeriesRef.current = volSeries;
     priceLinesRef.current = [];
@@ -246,6 +250,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
       priceLinesRef.current = [];
       chart.remove();
       chartRef.current = null;
+      hasInitialFitRef.current = false;
       mainSeriesRef.current = null;
       volSeriesRef.current = null;
     };
@@ -304,7 +309,10 @@ export const LiveChart: React.FC<LiveChartProps> = ({
     );
 
     timeToCandleRef.current = map;
-    chart.timeScale().fitContent();
+    if (!hasInitialFitRef.current) {
+      chart.timeScale().fitContent();
+      hasInitialFitRef.current = true;
+    }
   }, [candles, mode, isDark]);
 
   // Sync live Entry / Stop Loss / Target price lines
@@ -391,7 +399,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
       )}
 
       {/* Compact H / L callouts */}
-      {sessionHigh !== undefined && sessionLow !== undefined && (
+      {!hideSessionHighLow && sessionHigh !== undefined && sessionLow !== undefined && (
         <div
           className={`pointer-events-none absolute right-[72px] top-2 z-10 flex items-center gap-2 rounded-md px-1.5 py-0.5 text-[9.5px] font-mono tabular-nums border backdrop-blur-xs ${
             isDark
