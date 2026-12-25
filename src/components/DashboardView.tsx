@@ -64,6 +64,7 @@ interface DashboardViewProps {
   onOpenInstrument: (instrumentId: string) => void;
   onOpenStory?: (instrumentId: string) => void;
   onOpenDrawer: (drawer: DrawerType) => void;
+  onSelectIndexForScreener: (indexId: string) => void;
   onGoToAssets: () => void;
   boostFire: boolean;
   fundsBalance: number;
@@ -322,6 +323,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onToggleFan,
   onOpenInstrument,
   onOpenDrawer,
+  onSelectIndexForScreener,
   onGoToAssets,
   boostFire,
   positionsCount,
@@ -693,8 +695,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       type="button"
                       onClick={() => {
                         if (isStocksAsset) {
-                          // Tap once to open; tap the same active circle again to close.
-                          setExpandedIndexId((current) => current === idx.id ? null : idx.id);
+                          // Keep the dashboard clean; send the selected index into Screener.
+                          onSelectIndexForScreener(idx.id);
+                          onOpenDrawer('screener');
                         } else {
                           onOpenInstrument(idx.id);
                         }
@@ -728,7 +731,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* Full-Screen Index Constituents Panel (Stocks ONLY — leaves header & index rings intact above) */}
-      {isStocksAsset && expandedIndex ? (
+      {false && isStocksAsset && expandedIndex ? (
         <div
           className={`relative z-20 flex-1 min-h-0 flex flex-col mx-2.5 mt-0 mb-2.5 rounded-2xl border shadow-2xl overflow-visible animate-fade-in backdrop-blur-md ${
             isDark
