@@ -373,6 +373,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const isStocksAsset = activeAsset === 'Stocks';
+  const indexRingOrder = ['idx-nifty50', 'idx-sensex', 'idx-banknifty', 'idx-finnifty', 'idx-midcap'];
+  const orderedRingIndices = isStocksAsset
+    ? [...indices].sort((a, b) => indexRingOrder.indexOf(a.id) - indexRingOrder.indexOf(b.id))
+    : indices;
   const avatarUrl = getProfileAvatarUrl(userProfile);
   const initials = getProfileInitials(userProfile);
   const currencyGlyph = activeAsset === 'Crypto' || activeAsset === 'US Stocks' ? '$' : '₹';
@@ -671,9 +675,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </header>
 
         {/* Horizontal Indices / Asset Leaders Story Ring Carousel */}
-        <div className="w-full overflow-x-auto no-scrollbar pt-1 pb-1">
-          <div className="flex items-center gap-2.5 px-3 w-max sm:mx-auto">
-            {indices.map((idx) => {
+        <div className="w-full pt-1 pb-1">
+          <div className="grid grid-cols-5 items-center justify-items-center gap-1.5 px-3 w-full max-w-[560px] mx-auto">
+            {orderedRingIndices.map((idx) => {
               const isUp = idx.change >= 0;
               const isExpanded = isStocksAsset && expandedIndexId === idx.id;
               return (
@@ -687,7 +691,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       onOpenInstrument(idx.id);
                     }
                   }}
-                  className={`relative w-[96px] h-[96px] rounded-full p-[4px] shrink-0 cursor-pointer active:scale-95 transition-all duration-300 ${
+                  className={`relative w-full max-w-[96px] aspect-square rounded-full p-[3px] cursor-pointer active:scale-95 transition-all duration-300 ${
                     isExpanded
                       ? isUp
                         ? 'bg-gradient-to-br from-[#34D399] via-[#10B981] to-[#047857] ring-2 ring-emerald-400/70 shadow-[0_6px_18px_rgba(16,185,129,0.42)] scale-[1.03]'
