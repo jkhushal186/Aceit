@@ -720,7 +720,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Connected index selector — circle taps switch the panel below */}
         <div className="w-full pt-2 pb-1">
           <div className="relative w-full max-w-[390px] mx-auto px-2">
-            <div className="relative z-10 flex items-start gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory no-scrollbar px-1 pb-1 touch-pan-x">
+            <div className="relative z-10 flex items-start gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory no-scrollbar px-1 pt-2 pb-2 touch-pan-x">
               {[...indices].sort((a, b) => ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(a.id) - ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(b.id)).map((idx) => {
                 const isUp = idx.change >= 0;
                 const isExpanded = isStocksAsset && expandedIndexId === idx.id;
@@ -765,13 +765,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Full-Screen Index Constituents Panel (Stocks ONLY — leaves header & index rings intact above) */}
       {isStocksAsset && expandedIndex && (
         <div
-          className={`absolute z-20 left-2.5 right-2.5 top-[146px] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-hidden animate-fade-in backdrop-blur-md ${
+          className={`absolute z-20 left-2.5 right-2.5 top-[164px] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-hidden animate-fade-in backdrop-blur-md ${
             isDark
               ? 'bg-[#0F1522] border-white/12 text-slate-100'
               : 'bg-white border-[#E8EAF0] text-[#101828]'
           }`}
         >
-          <button type="button" onClick={() => setExpandedIndexId(null)} className={`absolute right-3 top-2 z-30 rounded-md px-2 py-1 text-[10px] font-semibold tracking-wide transition-colors ${isDark ? 'text-slate-400 hover:text-white hover:bg-white/10' : 'text-slate-500 hover:text-slate-900 hover:bg-black/5'}`} aria-label="Close index overview">Close</button>
+          <div className={`relative z-30 h-8 shrink-0 flex items-center justify-end px-3 border-b ${isDark ? 'border-white/8' : 'border-slate-100'}`}>
+            <button type="button" onClick={() => setExpandedIndexId(null)} className={`rounded-md px-2 py-1 text-[10px] font-semibold tracking-wide transition-colors ${isDark ? 'text-slate-400 hover:text-white hover:bg-white/10' : 'text-slate-500 hover:text-slate-900 hover:bg-black/5'}`} aria-label="Close index overview">Close</button>
+          </div>
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-[30px] h-[30px] w-px"
