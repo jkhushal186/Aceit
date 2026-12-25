@@ -114,11 +114,11 @@ export const LiveChart: React.FC<LiveChartProps> = ({
 
     const chart = createChart(el, {
       width: el.clientWidth || 320,
-      height: 232,
+      height: 190,
       layout: {
         background: { type: ColorType.Solid, color: isDark ? '#0B1220' : '#FFFFFF' },
         textColor: isDark ? '#94A3B8' : '#64748B',
-        fontSize: 10,
+        fontSize: 9,
         fontFamily: 'JetBrains Mono, ui-monospace, monospace',
         attributionLogo: false,
       },
@@ -149,7 +149,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
       },
       rightPriceScale: {
         borderColor: isDark ? 'rgba(148,163,184,0.16)' : 'rgba(15,23,42,0.08)',
-        scaleMargins: { top: 0.14, bottom: 0.22 },
+        scaleMargins: { top: 0.10, bottom: 0.24 },
       },
       timeScale: {
         borderColor: isDark ? 'rgba(148,163,184,0.16)' : 'rgba(15,23,42,0.08)',
@@ -178,7 +178,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
       priceScaleId: '',
     });
     volSeries.priceScale().applyOptions({
-      scaleMargins: { top: 0.82, bottom: 0 },
+      scaleMargins: { top: 0.80, bottom: 0 },
     });
 
     const mainSeries =
@@ -397,7 +397,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
         </div>
       )}
 
-      <div ref={containerRef} className="w-full h-[232px]" />
+      <div ref={containerRef} className="w-full h-[190px]" />
     </div>
   );
 };
