@@ -799,7 +799,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
 
               <div className={`mt-2 mb-1.5 rounded-lg border px-2 py-1.5 ${isDark ? 'border-white/10 bg-white/[0.035]' : 'border-slate-200/80 bg-slate-50/80'}`}>
-                <div className="flex items-center justify-end gap-2 mb-1.5">
+                <div className="flex items-center justify-between gap-2 mb-1.5">
                   <span className="text-[9px] font-bold text-slate-500">MOMENTUM</span>
                   <span className={`text-[8px] font-extrabold tracking-wide ${expandedIndex.changePercent > 0.5 ? 'text-emerald-600' : expandedIndex.changePercent < -0.5 ? 'text-rose-600' : 'text-amber-600'}`}>
                     {expandedIndex.changePercent > 0.5 ? 'BULLISH' : expandedIndex.changePercent < -0.5 ? 'BEARISH' : 'NEUTRAL'}
@@ -832,8 +832,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
             </div>
 
-            <div className="min-w-0">
-              <div className="flex items-center justify-between gap-2 mb-1.5">
+            <div className="min-w-0 pt-4">
+              <div className="flex items-center justify-end gap-2 mb-1.5">
                 <div className="flex items-center gap-1 shrink-0">
                   {(['1m', '5m', '15m', '1H', '1D'] as const).map((tf) => (
                     <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)}
