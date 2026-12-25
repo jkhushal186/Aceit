@@ -461,11 +461,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const rawExpandedConstituents = useMemo(() => {
     if (!expandedIndex) return [];
-    const universe = assetInstruments.length > 0
-      ? assetInstruments
+    const suppliedStocks = assetInstruments.filter((item) => item.assetClass === 'Stocks');
+    const universe = suppliedStocks.length > 0
+      ? suppliedStocks
       : INITIAL_INSTRUMENTS.filter((item) => item.assetClass === 'Stocks');
     const members = getIndexConstituents(expandedIndex, universe);
-    return members.length > 0 ? members : universe.filter((item) => item.assetClass === 'Stocks');
+    return members.length > 0 ? members : universe;
   }, [expandedIndex, assetInstruments]);
 
   useEffect(() => {
@@ -724,17 +725,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         {/* Connected index selector — circle taps switch the panel below */}
         <div className="w-full pt-2 pb-1">
-          <div className="relative w-full max-w-[560px] mx-auto px-2">
+          <div className="relative w-full max-w-[390px] mx-auto px-2">
             <div
               aria-hidden="true"
-              className={`absolute left-[10%] right-[10%] top-[35px] h-[2px] rounded-full ${isDark ? 'bg-white/20' : 'bg-[#AEB6A7]/70'}`}
+              className={`absolute left-5 right-5 top-[45px] h-[2px] rounded-full ${isDark ? 'bg-white/20' : 'bg-[#AEB6A7]/70'}`}
             />
-            <div className="relative z-10 grid grid-cols-5 items-start justify-items-center gap-1">
+            <div className="relative z-10 flex items-start gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory no-scrollbar px-1 pb-1 touch-pan-x">
               {[...indices].sort((a, b) => ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(a.id) - ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(b.id)).map((idx) => {
                 const isUp = idx.change >= 0;
                 const isExpanded = isStocksAsset && expandedIndexId === idx.id;
                 return (
-                  <div key={idx.id} className="min-w-0 w-full flex flex-col items-center gap-1">
+                  <div key={idx.id} className="w-[82px] shrink-0 snap-center flex flex-col items-center gap-1">
                     <button
                       type="button"
                       onClick={() => {
@@ -774,7 +775,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Full-Screen Index Constituents Panel (Stocks ONLY — leaves header & index rings intact above) */}
       {isStocksAsset && expandedIndex && (
         <div
-          className={`relative z-20 h-[min(76vh,520px)] min-h-[390px] shrink-0 flex flex-col mx-2.5 mt-0 mb-2.5 rounded-2xl border shadow-2xl overflow-visible animate-fade-in backdrop-blur-md ${
+          className={`relative z-20 h-[min(62vh,500px)] min-h-[350px] shrink-0 flex flex-col mx-2.5 mt-0 mb-2.5 rounded-2xl border shadow-2xl overflow-visible animate-fade-in backdrop-blur-md ${
             isDark
               ? 'bg-[#0F1522] border-white/12 text-slate-100'
               : 'bg-white border-[#E8EAF0] text-[#101828]'
@@ -821,9 +822,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-[minmax(280px,0.92fr)_minmax(0,1.08fr)] flex-1 min-h-0 overflow-hidden">
+          <div className="grid grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] flex-1 min-h-0 overflow-hidden">
           {/* Square index chart card — beside the constituents, not above them */}
-          <div className={`px-3 py-3 border-b md:border-b-0 md:border-r shrink-0 min-h-[300px] md:min-h-0 ${isDark ? 'border-white/10' : 'border-[#EEF0F4]'}`}>
+          <div className={`px-2 py-2 border-r shrink-0 min-h-0 min-w-0 ${isDark ? 'border-white/10' : 'border-[#EEF0F4]'}`}>
             <div className="flex flex-col h-full gap-2">
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="min-w-0">
@@ -856,10 +857,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 sessionHigh={expandedIndex.high}
                 sessionLow={expandedIndex.low}
                 isDark={isDark}
-                height={270}
+                height={220}
               />
             ) : (
-              <div className={`h-[270px] rounded-xl border flex flex-col items-center justify-center gap-1 ${isDark ? 'bg-[#0B1220] border-white/8' : 'bg-[#F8FAFC] border-[#E8ECF2]'}`}>
+              <div className={`h-[220px] rounded-xl border flex flex-col items-center justify-center gap-1 ${isDark ? 'bg-[#0B1220] border-white/8' : 'bg-[#F8FAFC] border-[#E8ECF2]'}`}>
                 <span className="text-[11px] font-bold opacity-65">{indexChartLoading ? 'Loading live index candles…' : 'Live chart temporarily unavailable'}</span>
                 <span className="text-[9px] opacity-45">Waiting for verified market candle data</span>
               </div>
@@ -874,7 +875,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {/* Constituents and breadth stay in the right-hand column */}
-          <div className="flex flex-col min-h-0 overflow-hidden">
+          <div className="flex flex-col min-h-0 min-w-0 overflow-hidden">
           {/* Live Market Breadth + Filter Chips (no search field) */}
           <div
             className={`px-3 pt-2 pb-1.5 space-y-1.5 border-b shrink-0 ${
@@ -996,6 +997,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             })}
           </div>
 
+          {/* Constituents list — always populated from the selected index universe */}
+          <div className={`px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] border-b shrink-0 ${isDark ? 'border-white/8 text-slate-300' : 'border-[#EEF0F4] text-[#475467]'}`}>
+            Stocks in {expandedIndex.shortName} · {expandedConstituents.length}
+          </div>
           {/* Full-Height Scrollable Constituent List with Ultra-Thin 4px Scrollbar */}
           <div
             className={`flex-1 min-h-0 overflow-y-auto divide-y pr-0.5 ${
