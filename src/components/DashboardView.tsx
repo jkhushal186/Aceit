@@ -64,7 +64,6 @@ interface DashboardViewProps {
   onOpenInstrument: (instrumentId: string) => void;
   onOpenStory?: (instrumentId: string) => void;
   onOpenDrawer: (drawer: DrawerType) => void;
-  onSelectIndexForScreener: (indexId: string) => void;
   onGoToAssets: () => void;
   boostFire: boolean;
   fundsBalance: number;
@@ -323,7 +322,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onToggleFan,
   onOpenInstrument,
   onOpenDrawer,
-  onSelectIndexForScreener,
   onGoToAssets,
   boostFire,
   positionsCount,
@@ -695,9 +693,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       type="button"
                       onClick={() => {
                         if (isStocksAsset) {
-                          // Keep the dashboard clean; send the selected index into Screener.
-                          onSelectIndexForScreener(idx.id);
-                          onOpenDrawer('screener');
+                          // Toggle the connected constituents panel directly below the index circles.
+                          setExpandedIndexId((current) => current === idx.id ? null : idx.id);
+                          setIdxFilter('all');
                         } else {
                           onOpenInstrument(idx.id);
                         }
@@ -731,9 +729,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* Full-Screen Index Constituents Panel (Stocks ONLY — leaves header & index rings intact above) */}
-      {false && isStocksAsset && expandedIndex ? (
+      {isStocksAsset && expandedIndex ? (
         <div
-          className={`relative z-20 flex-1 min-h-0 flex flex-col mx-2.5 mt-0 mb-2.5 rounded-2xl border shadow-2xl overflow-visible animate-fade-in backdrop-blur-md ${
+          className={`relative z-20 h-[42vh] min-h-[240px] max-h-[390px] shrink-0 flex flex-col mx-2.5 mt-0 mb-2.5 rounded-2xl border shadow-2xl overflow-visible animate-fade-in backdrop-blur-md ${
             isDark
               ? 'bg-[#0F1522] border-white/12 text-slate-100'
               : 'bg-white border-[#E8EAF0] text-[#101828]'
@@ -797,10 +795,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
               <div>
                 <div className="flex justify-between text-[10px] font-semibold opacity-50 mb-1"><span>Index chart</span><span>1D</span></div>
-                <svg viewBox="0 0 300 92" className="w-full h-[76px]" role="img" aria-label="Index intraday chart">
-                  <path d="M2 76 C18 70 22 55 39 60 S61 45 78 52 S99 35 116 42 S140 22 156 34 S178 18 195 27 S216 12 232 21 S254 8 270 15 S287 4 298 7" fill="none" stroke={expandedIndex.change >= 0 ? '#16A34A' : '#E11D48'} strokeWidth="3.2" strokeLinecap="round"/>
-                  <path d="M2 76 C18 70 22 55 39 60 S61 45 78 52 S99 35 116 42 S140 22 156 34 S178 18 195 27 S216 12 232 21 S254 8 270 15 S287 4 298 7 L298 90 L2 90 Z" fill={expandedIndex.change >= 0 ? 'rgba(22,163,74,.10)' : 'rgba(225,29,72,.10)'}/>
-                </svg>
+                {(() => {
+                  const values = (expandedIndex.history ?? []).slice(-36).map((candle) => candle.close).filter((value) => Number.isFinite(value));
+                  if (values.length < 2) {
+                    return <div className="h-[76px] flex items-center justify-center text-[10px] opacity-45">Intraday chart unavailable</div>;
+                  }
+                  const min = Math.min(...values);
+                  const max = Math.max(...values);
+                  const points = values.map((value, index) => `${(index / (values.length - 1)) * 296 + 2},${86 - (max === min ? 0.5 : (value - min) / (max - min)) * 78}`).join(' ');
+                  return <svg viewBox="0 0 300 92" className="w-full h-[76px]" role="img" aria-label="Index price history chart">
+                    <polyline points={points} fill="none" stroke={expandedIndex.change >= 0 ? '#16A34A' : '#E11D48'} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>;
+                })()}
               </div>
             </div>
           </div>
@@ -942,6 +948,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               expandedConstituents.map((item) => {
                 const up = item.change >= 0;
                 const mcap = formatMarketCap(item);
+                const sparkValues = (item.history ?? []).slice(-16).map((candle) => candle.close).filter((value) => Number.isFinite(value));
+                const sparkMin = sparkValues.length ? Math.min(...sparkValues) : 0;
+                const sparkMax = sparkValues.length ? Math.max(...sparkValues) : 0;
+                const sparkPoints = sparkValues.map((value, index) => `${(index / Math.max(1, sparkValues.length - 1)) * 48},${18 - (sparkMax === sparkMin ? 0.5 : (value - sparkMin) / (sparkMax - sparkMin)) * 16}`).join(' ');
                 return (
                   <button
                     key={item.id}
@@ -978,6 +988,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
+                      {sparkValues.length > 1 && <svg viewBox="0 0 48 20" className="w-10 h-4 shrink-0" aria-label={`${item.symbol} recent price trend`}><polyline points={sparkPoints} fill="none" stroke={up ? '#16A34A' : '#E11D48'} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>}
                       <div className="text-right font-mono tabular-nums">
                         <div className="text-[12px] font-bold">
                           {item.currency}
@@ -1003,8 +1014,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             )}
           </div>
         </div>
-      ) : (
-        <>
+      )}
+      <>
           {/* Middle Zone: Events Pill (left) + Neutral White Watchlist Pill (right) + Rotating Rocket */}
           <div className="relative z-10 flex-1 flex flex-col justify-end min-h-[192px] pt-1 pb-0">
         {/* Enhanced Glossy Events Edge Pill (left) with miniature live calendar date */}
@@ -1616,8 +1627,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         <div className="h-[env(safe-area-inset-bottom,2px)]" />
       </div>
-        </>
-      )}
+      </>
     </div>
   );
 };
