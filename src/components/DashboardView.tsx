@@ -798,15 +798,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onOpenDrawer('options')}
-              className="h-10 min-w-[124px] px-4 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-[13px] font-extrabold flex items-center justify-center gap-2 cursor-pointer active:scale-[0.97] transition-all shrink-0"
-              aria-label={`Trade ${expandedIndex.shortName}`}
-            >
-              <span>Trade F&amp;O</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => onOpenInstrument(expandedIndex.id)}
+                className="h-10 min-w-[112px] px-3 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-[12px] font-extrabold flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.97] transition-all"
+                aria-label={`Open ${expandedIndex.shortName} chart and trading`}
+              >
+                <span>Trade</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenDrawer('options')}
+                className={`h-10 px-2.5 rounded-xl border text-[10px] font-bold cursor-pointer active:scale-[0.97] transition-all ${isDark ? 'border-white/15 bg-white/5 text-slate-200' : 'border-[#D9E1EA] bg-white text-[#344054]'}`}
+                aria-label="Open option chain"
+              >
+                Option Chain
+              </button>
+            </div>
           </div>
 
           <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
