@@ -729,7 +729,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* Full-Screen Index Constituents Panel (Stocks ONLY — leaves header & index rings intact above) */}
-      {isStocksAsset && expandedIndex ? (
+      {isStocksAsset && expandedIndex && (
         <div
           className={`relative z-20 h-[42vh] min-h-[240px] max-h-[390px] shrink-0 flex flex-col mx-2.5 mt-0 mb-2.5 rounded-2xl border shadow-2xl overflow-visible animate-fade-in backdrop-blur-md ${
             isDark
