@@ -494,6 +494,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     };
   }, [expandedIndex?.id, indexChartTimeframe]);
 
+  const indexIntradayMomentum = useMemo(() => {
+    if (liveIndexCandles.length < 2) return null;
+    const recent = liveIndexCandles.slice(-6);
+    const first = recent[0].close;
+    const last = recent[recent.length - 1].close;
+    if (!Number.isFinite(first) || first === 0 || !Number.isFinite(last)) return null;
+    return ((last - first) / first) * 100;
+  }, [liveIndexCandles]);
+
   const expandedBreadth = useMemo(() => {
     let adv = 0;
     let dec = 0;
@@ -826,10 +835,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="min-w-0">
                 <div className="text-[9px] font-bold uppercase tracking-[0.14em] opacity-50">Live market momentum</div>
                 <div className="flex items-baseline gap-2">
-                  <span className={`text-[17px] font-extrabold ${expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-                    {expandedIndex.change >= 0 ? 'Bullish' : 'Bearish'}
+                  <span className={`text-[17px] font-extrabold ${(indexIntradayMomentum ?? expandedIndex.changePercent) >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                    {(indexIntradayMomentum ?? expandedIndex.changePercent) >= 0 ? 'Bullish' : 'Bearish'}
                   </span>
-                  <span className="text-[10px] opacity-55">{expandedBreadth.adv} advancing · {expandedBreadth.dec} declining</span>
+                  <span className={`text-[10px] font-mono font-bold ${(indexIntradayMomentum ?? expandedIndex.changePercent) >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                    {indexIntradayMomentum === null ? 'Momentum loading' : `Last 5 candles ${indexIntradayMomentum >= 0 ? '+' : ''}${indexIntradayMomentum.toFixed(2)}%`}
+                  </span>
+                  <span className="text-[9px] opacity-55">{expandedBreadth.adv} advancing · {expandedBreadth.dec} declining</span>
                 </div>
               </div>
               <div className="flex items-center gap-1 shrink-0">
