@@ -4,6 +4,8 @@ import {
   ArrowUp,
   ArrowUpRight,
   Bookmark,
+  CandlestickChart,
+  ChartLine,
   Briefcase,
   ChevronDown,
   ChevronRight,
@@ -362,7 +364,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [idxSortDir, setIdxSortDir] = useState<SortDir>('desc');
   const [idxFilter, setIdxFilter] = useState<'all' | 'gainers' | 'losers' | '5x' | 'volume' | 'active'>('all');
   const [indexChartTimeframe, setIndexChartTimeframe] = useState<'1m' | '5m' | '15m' | '1H' | '1D'>('1m');
-  const [indexChartMode, setIndexChartMode] = useState<'candle' | 'line'>('candle');
+  const [indexChartMode, setIndexChartMode] = useState<'candle' | 'line'>('line');
   const [liveIndexCandles, setLiveIndexCandles] = useState<CandlePoint[]>([]);
   const [indexChartLoading, setIndexChartLoading] = useState(false);
   const [gridBtnColor, setGridBtnColor] = useState<string | null>(() => {
@@ -842,9 +844,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </button>
                   ))}
                 </div>
-                <div className={`ml-1 flex items-center rounded-md p-0.5 border ${isDark ? 'border-white/10 bg-white/5' : 'border-slate-200 bg-slate-50'}`}>
-                  <button type="button" onClick={() => setIndexChartMode('candle')} className={`px-1.5 py-1 rounded text-[8px] font-bold ${indexChartMode === 'candle' ? 'bg-[#111827] text-white' : isDark ? 'text-slate-400' : 'text-slate-500'}`}>Candle</button>
-                  <button type="button" onClick={() => setIndexChartMode('line')} className={`px-1.5 py-1 rounded text-[8px] font-bold ${indexChartMode === 'line' ? 'bg-[#111827] text-white' : isDark ? 'text-slate-400' : 'text-slate-500'}`}>Line</button>
+                <div className={`ml-1 flex items-center gap-0.5 rounded-md p-0.5 border ${isDark ? 'border-white/10 bg-white/5' : 'border-slate-200 bg-slate-50'}`}>
+                  <button
+                    type="button"
+                    onClick={() => setIndexChartMode('line')}
+                    aria-label="Line chart"
+                    title="Line chart"
+                    className={`w-6 h-6 flex items-center justify-center rounded ${indexChartMode === 'line' ? 'bg-[#111827] text-white shadow-sm' : isDark ? 'text-slate-400 hover:bg-white/10' : 'text-slate-500 hover:bg-black/5'}`}
+                  >
+                    <ChartLine className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIndexChartMode('candle')}
+                    aria-label="Candlestick chart"
+                    title="Candlestick chart"
+                    className={`w-6 h-6 flex items-center justify-center rounded ${indexChartMode === 'candle' ? 'bg-[#111827] text-white shadow-sm' : isDark ? 'text-slate-400 hover:bg-white/10' : 'text-slate-500 hover:bg-black/5'}`}
+                  >
+                    <CandlestickChart className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
               {liveIndexCandles.length >= 2 ? (
