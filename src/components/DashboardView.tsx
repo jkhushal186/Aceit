@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type {
   AssetClass,
+  CandlePoint,
   DrawerType,
   Instrument,
   SectorInfo,
@@ -26,6 +27,9 @@ import type {
   UserProfile,
 } from '../types/trading';
 import { getProfileAvatarUrl, getProfileInitials } from '../lib/avatar';
+import { fetchLiveChart, getYahooSymbol } from '../lib/liveMarket';
+import { INITIAL_INSTRUMENTS } from '../data/marketData';
+import { LiveChart } from './LiveChart';
 import { isFiveXEligible } from '../lib/margin';
 import {
   formatMarketCap,
@@ -357,6 +361,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [idxSortKey, setIdxSortKey] = useState<SortKey>('marketCap');
   const [idxSortDir, setIdxSortDir] = useState<SortDir>('desc');
   const [idxFilter, setIdxFilter] = useState<'all' | 'gainers' | 'losers' | '5x' | 'volume' | 'active'>('all');
+  const [indexChartTimeframe, setIndexChartTimeframe] = useState<'1m' | '5m' | '15m' | '1H' | '1D'>('1m');
+  const [liveIndexCandles, setLiveIndexCandles] = useState<CandlePoint[]>([]);
+  const [indexChartLoading, setIndexChartLoading] = useState(false);
   const [gridBtnColor, setGridBtnColor] = useState<string | null>(() => {
     try {
       return localStorage.getItem(GRID_BTN_STORAGE_KEY);
@@ -454,8 +461,38 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const rawExpandedConstituents = useMemo(() => {
     if (!expandedIndex) return [];
-    return getIndexConstituents(expandedIndex, assetInstruments);
+    const universe = assetInstruments.length > 0
+      ? assetInstruments
+      : INITIAL_INSTRUMENTS.filter((item) => item.assetClass === 'Stocks');
+    const members = getIndexConstituents(expandedIndex, universe);
+    return members.length > 0 ? members : universe.filter((item) => item.assetClass === 'Stocks');
   }, [expandedIndex, assetInstruments]);
+
+  useEffect(() => {
+    if (!expandedIndex) {
+      setLiveIndexCandles([]);
+      setIndexChartLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    let cancelled = false;
+    const load = async () => {
+      setIndexChartLoading(true);
+      try {
+        const candles = await fetchLiveChart(getYahooSymbol(expandedIndex), indexChartTimeframe, controller.signal);
+        if (!cancelled && !controller.signal.aborted) setLiveIndexCandles(candles.length >= 2 ? candles : []);
+      } finally {
+        if (!cancelled && !controller.signal.aborted) setIndexChartLoading(false);
+      }
+    };
+    void load();
+    const refresh = window.setInterval(() => { void load(); }, 30000);
+    return () => {
+      cancelled = true;
+      controller.abort();
+      window.clearInterval(refresh);
+    };
+  }, [expandedIndex?.id, indexChartTimeframe]);
 
   const expandedBreadth = useMemo(() => {
     let adv = 0;
@@ -708,16 +745,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         ? 'bg-gradient-to-br from-[#22C55E] via-[#16A34A] to-[#15803D] shadow-[0_3px_10px_rgba(22,163,74,0.24)]'
                         : 'bg-gradient-to-br from-[#F43F5E] via-[#DC2626] to-[#B91C1C] shadow-[0_3px_10px_rgba(220,38,38,0.22)]'
                       }`}
-                      aria-label={isStocksAsset ? `Show ${idx.shortName} layout` : `Open ${idx.shortName} chart`}
+                      aria-label={isStocksAsset ? `Show ${idx.shortName} constituents` : `Open ${idx.shortName} chart`}
                       aria-pressed={isExpanded}
                     >
                       <div className="w-full h-full rounded-full overflow-hidden bg-white shadow-inner">
                         <IndexBadge instrument={idx} />
                       </div>
                     </button>
-                    <span className={`max-w-full truncate text-[9px] sm:text-[10px] font-bold tracking-tight ${isExpanded ? (isDark ? 'text-white' : 'text-[#111827]') : (isDark ? 'text-slate-400' : 'text-[#59645A]')}`}>
-                      {idx.shortName}
-                    </span>
+                    <div className={`w-full flex flex-col items-center leading-tight font-mono tabular-nums ${isExpanded ? (isDark ? 'text-white' : 'text-[#111827]') : (isDark ? 'text-slate-400' : 'text-[#59645A]')}`}>
+                      <span className="text-[8.5px] sm:text-[9px] font-extrabold truncate max-w-full">
+                        {idx.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })} pts
+                      </span>
+                      <span className={`text-[8px] sm:text-[8.5px] font-bold ${isUp ? 'text-emerald-600' : 'text-rose-600'}`}>
+                        {idx.change >= 0 ? '+' : ''}{idx.change.toFixed(2)} ({idx.changePercent >= 0 ? '+' : ''}{idx.changePercent.toFixed(2)}%)
+                      </span>
+                    </div>
                     <span className={`h-[3px] w-8 rounded-full transition-all duration-200 ${isExpanded ? (isUp ? 'bg-emerald-500' : 'bg-rose-500') : 'bg-transparent'}`} />
 
                   </div>
@@ -731,7 +773,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Full-Screen Index Constituents Panel (Stocks ONLY — leaves header & index rings intact above) */}
       {isStocksAsset && expandedIndex && (
         <div
-          className={`relative z-20 h-[42vh] min-h-[240px] max-h-[390px] shrink-0 flex flex-col mx-2.5 mt-0 mb-2.5 rounded-2xl border shadow-2xl overflow-visible animate-fade-in backdrop-blur-md ${
+          className={`relative z-20 h-[48vh] min-h-[340px] max-h-[460px] shrink-0 flex flex-col mx-2.5 mt-0 mb-2.5 rounded-2xl border shadow-2xl overflow-visible animate-fade-in backdrop-blur-md ${
             isDark
               ? 'bg-[#0F1522] border-white/12 text-slate-100'
               : 'bg-white border-[#E8EAF0] text-[#101828]'
@@ -757,19 +799,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="min-w-0 flex-1 text-left">
               <div className="flex items-center gap-1.5">
                 <span className={`inline-flex h-2 w-2 rounded-full shrink-0 ${expandedIndex.change >= 0 ? 'bg-emerald-500' : 'bg-rose-500'} shadow-[0_0_0_3px_rgba(16,185,129,0.12)]`} />
-                <span className="text-[15px] font-extrabold truncate">{expandedIndex.shortName}</span>
-                <span
-                  className={`text-[10.5px] font-mono tabular-nums font-bold shrink-0 ${
-                    expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'
-                  }`}
-                >
-                  {expandedIndex.change >= 0 ? '+' : ''}
-                  {expandedIndex.changePercent.toFixed(2)}%
+                <span className="text-[11px] font-extrabold tracking-[0.12em] opacity-65">INDEX OVERVIEW</span>
+                <span className={`text-[10.5px] font-mono tabular-nums font-bold shrink-0 ${expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  {expandedIndex.change >= 0 ? '+' : ''}{expandedIndex.change.toFixed(2)} pts ({expandedIndex.changePercent >= 0 ? '+' : ''}{expandedIndex.changePercent.toFixed(2)}%)
                 </span>
               </div>
               <div className="text-[10px] font-mono tabular-nums opacity-70">
-                {expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })} pts ·{' '}
-                {rawExpandedConstituents.length} stocks
+                {expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })} pts · {rawExpandedConstituents.length} constituents
               </div>
             </div>
 
@@ -784,30 +820,49 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
           </div>
 
-          {/* Index momentum and intraday chart */}
-          <div className={`px-3.5 py-3 border-b shrink-0 ${isDark ? 'border-white/10' : 'border-[#EEF0F4]'}`}>
-            <div className="grid grid-cols-[0.9fr_1.1fr] gap-3 items-center">
-              <div>
-                <div className="text-[10px] font-bold uppercase tracking-[0.12em] opacity-50 mb-1">Market momentum</div>
-                <div className={`text-[19px] font-extrabold ${expandedIndex.changePercent >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{expandedIndex.changePercent >= 0 ? 'Positive' : 'Negative'}</div>
-                <div className="text-[11px] opacity-55 mt-1">{expandedBreadth.adv} advancing · {expandedBreadth.dec} declining</div>
-                <div className="text-[10px] opacity-45 mt-1">{expandedBreadth.live} live quotes</div>
+          {/* Live index momentum + full interactive intraday chart */}
+          <div className={`px-3 pt-2.5 pb-2 border-b shrink-0 ${isDark ? 'border-white/10' : 'border-[#EEF0F4]'}`}>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <div className="min-w-0">
+                <div className="text-[9px] font-bold uppercase tracking-[0.14em] opacity-50">Live market momentum</div>
+                <div className="flex items-baseline gap-2">
+                  <span className={`text-[17px] font-extrabold ${expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                    {expandedIndex.change >= 0 ? 'Bullish' : 'Bearish'}
+                  </span>
+                  <span className="text-[10px] opacity-55">{expandedBreadth.adv} advancing · {expandedBreadth.dec} declining</span>
+                </div>
               </div>
-              <div>
-                <div className="flex justify-between text-[10px] font-semibold opacity-50 mb-1"><span>Index chart</span><span>1D</span></div>
-                {(() => {
-                  const values = (expandedIndex.history ?? []).slice(-36).map((candle) => candle.close).filter((value) => Number.isFinite(value));
-                  if (values.length < 2) {
-                    return <div className="h-[76px] flex items-center justify-center text-[10px] opacity-45">Intraday chart unavailable</div>;
-                  }
-                  const min = Math.min(...values);
-                  const max = Math.max(...values);
-                  const points = values.map((value, index) => `${(index / (values.length - 1)) * 296 + 2},${86 - (max === min ? 0.5 : (value - min) / (max - min)) * 78}`).join(' ');
-                  return <svg viewBox="0 0 300 92" className="w-full h-[76px]" role="img" aria-label="Index price history chart">
-                    <polyline points={points} fill="none" stroke={expandedIndex.change >= 0 ? '#16A34A' : '#E11D48'} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>;
-                })()}
+              <div className="flex items-center gap-1 shrink-0">
+                {(['1m', '5m', '15m', '1H', '1D'] as const).map((tf) => (
+                  <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)}
+                    className={`px-2 py-1 rounded-md text-[9px] font-bold border cursor-pointer ${indexChartTimeframe === tf ? 'bg-[#111827] text-white border-[#111827]' : isDark ? 'border-white/10 text-slate-300' : 'border-[#E5E7EB] text-[#475467]'}`}>
+                    {tf}
+                  </button>
+                ))}
               </div>
+            </div>
+            {liveIndexCandles.length >= 2 ? (
+              <LiveChart
+                candles={liveIndexCandles}
+                mode="candle"
+                isPositive={expandedIndex.change >= 0}
+                currency={expandedIndex.currency}
+                sessionHigh={expandedIndex.high}
+                sessionLow={expandedIndex.low}
+                isDark={isDark}
+                height={184}
+              />
+            ) : (
+              <div className={`h-[184px] rounded-xl border flex flex-col items-center justify-center gap-1 ${isDark ? 'bg-[#0B1220] border-white/8' : 'bg-[#F8FAFC] border-[#E8ECF2]'}`}>
+                <span className="text-[11px] font-bold opacity-65">{indexChartLoading ? 'Loading live index candles…' : 'Live chart temporarily unavailable'}</span>
+                <span className="text-[9px] opacity-45">Waiting for verified market candle data</span>
+              </div>
+            )}
+            <div className="flex items-center justify-between mt-1.5 text-[9px] font-mono tabular-nums opacity-55">
+              <span>O {expandedIndex.open.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+              <span>H {expandedIndex.high.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+              <span>L {expandedIndex.low.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+              <span>C {expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
             </div>
           </div>
 
