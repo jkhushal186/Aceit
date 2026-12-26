@@ -778,9 +778,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-x-2.5 gap-y-0.5 whitespace-nowrap overflow-hidden">
                   <span className="text-[9px] font-extrabold tracking-[0.1em] opacity-60 shrink-0">INDEX OVERVIEW</span>
-                  <span className="text-[13px] font-extrabold font-mono tabular-nums shrink-0">{expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                  <span className="inline-flex flex-col items-start leading-none shrink-0">
+                    <span className="text-[10.5px] font-extrabold font-mono tabular-nums">{expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                    <span className={`mt-0.5 text-[8px] font-mono tabular-nums font-bold ${expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{expandedIndex.change >= 0 ? '+' : ''}{expandedIndex.change.toFixed(2)} pts today</span>
+                  </span>
                   <span className="text-[9px] font-semibold opacity-55 shrink-0">{expandedIndex.shortName}</span>
-                  <span className={`text-[9px] font-mono tabular-nums font-bold shrink-0 ${expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{expandedIndex.change >= 0 ? '+' : ''}{expandedIndex.change.toFixed(2)} pts</span>
                   <span className={`text-[9px] font-mono tabular-nums font-bold shrink-0 ${expandedIndex.changePercent >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>({expandedIndex.changePercent >= 0 ? '+' : ''}{expandedIndex.changePercent.toFixed(2)}%)</span>
                 </div>
               </div>
