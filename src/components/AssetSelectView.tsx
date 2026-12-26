@@ -319,11 +319,28 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                   animate={{ height: [`${Math.max(8, fill - 2)}%`, `${Math.min(92, fill + 2)}%`, `${fill}%`] }}
                   transition={{ duration: 4.2 + (index % 5) * 0.35, repeat: Infinity, ease: 'easeInOut' }}
                 >
+                  {/* Two offset moving wave crests make the fill read as liquid, not a flat bar. */}
                   <motion.div
-                    className="absolute -top-[7px] left-[-12%] h-[14px] w-[124%] rounded-[50%]"
-                    style={{ background: positive ? 'rgba(209,250,229,.68)' : 'rgba(255,228,230,.70)' }}
-                    animate={{ x: ['-3%', '3%', '-3%'], scaleY: [1, 0.72, 1] }}
-                    transition={{ duration: 3.4 + (index % 4) * 0.4, repeat: Infinity, ease: 'easeInOut' }}
+                    className="absolute -top-[10px] left-[-18%] h-[20px] w-[136%] rounded-[46%]"
+                    style={{ background: positive ? 'rgba(209,250,229,.72)' : 'rgba(255,228,230,.74)' }}
+                    animate={{
+                      x: ['-7%', '5%', '-7%'],
+                      scaleX: [1, 1.08, 1],
+                      scaleY: [0.72, 1.12, 0.72],
+                      rotate: [-1.5, 1.5, -1.5],
+                      borderRadius: ['46% 54% 48% 52%', '54% 46% 56% 44%', '46% 54% 48% 52%'],
+                    }}
+                    transition={{ duration: 3.1 + (index % 4) * 0.38, repeat: Infinity, ease: 'easeInOut' }}
+                  />
+                  <motion.div
+                    className="absolute -top-[6px] left-[-22%] h-[15px] w-[144%] rounded-[50%] opacity-55"
+                    style={{ background: positive ? 'rgba(0,200,83,.52)' : 'rgba(230,0,46,.48)' }}
+                    animate={{
+                      x: ['5%', '-6%', '5%'],
+                      scaleX: [1.06, 0.94, 1.06],
+                      scaleY: [1, 0.68, 1],
+                    }}
+                    transition={{ duration: 4.2 + (index % 3) * 0.45, repeat: Infinity, ease: 'easeInOut' }}
                   />
                   <div className="absolute inset-x-0 top-0 h-7 bg-gradient-to-b from-white/20 to-transparent" />
                 </motion.div>
