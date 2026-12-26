@@ -775,18 +775,31 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         >
           <div className={`sticky top-0 z-30 px-3 pt-2 pb-2 border-b shrink-0 ${isDark ? 'bg-[#0F1522] border-white/10' : 'bg-white border-[#E8EAF0]'}`}>
             <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap"><span className="text-[10px] font-extrabold tracking-[0.12em] opacity-65">INDEX OVERVIEW</span><span className={`text-[10px] font-mono tabular-nums font-bold ${expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{expandedIndex.change >= 0 ? '+' : ''}{expandedIndex.change.toFixed(2)} pts ({expandedIndex.changePercent >= 0 ? '+' : ''}{expandedIndex.changePercent.toFixed(2)}%)</span></div>
-                <div className="mt-0.5 flex items-baseline gap-2"><span className="text-[16px] font-extrabold font-mono tabular-nums tracking-tight">{expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span><span className="text-[10px] font-semibold opacity-55">{expandedIndex.shortName}</span></div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-x-2.5 gap-y-0.5 whitespace-nowrap overflow-hidden">
+                  <span className="text-[9px] font-extrabold tracking-[0.1em] opacity-60 shrink-0">INDEX OVERVIEW</span>
+                  <span className="text-[13px] font-extrabold font-mono tabular-nums shrink-0">{expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                  <span className="text-[9px] font-semibold opacity-55 shrink-0">{expandedIndex.shortName}</span>
+                  <span className={`text-[9px] font-mono tabular-nums font-bold shrink-0 ${expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{expandedIndex.change >= 0 ? '+' : ''}{expandedIndex.change.toFixed(2)} pts</span>
+                  <span className={`text-[9px] font-mono tabular-nums font-bold shrink-0 ${expandedIndex.changePercent >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>({expandedIndex.changePercent >= 0 ? '+' : ''}{expandedIndex.changePercent.toFixed(2)}%)</span>
+                </div>
               </div>
-              <div className="flex items-center gap-3 shrink-0">
-                <button type="button" onClick={() => onOpenInstrument(expandedIndex.id)} className="h-11 min-w-[126px] px-6 rounded-xl bg-gradient-to-br from-[#0B8D61] via-[#079669] to-[#034D3B] text-white text-[13px] font-black tracking-wide shadow-[0_9px_24px_rgba(5,150,105,0.36),inset_0_1px_0_rgba(255,255,255,0.48)] ring-2 ring-emerald-300/45 hover:brightness-110 hover:shadow-[0_11px_28px_rgba(5,150,105,0.44)] active:scale-[0.97]">Trade Now</button>
-                <button type="button" onClick={() => setOptionChainOpen(v => !v)} className={`text-[10px] font-bold ${optionChainOpen ? 'text-emerald-600' : isDark ? 'text-slate-300' : 'text-slate-600'}`}>{optionChainOpen ? 'Hide chain' : 'Option Chain'}</button>
-                <button type="button" onClick={() => { setExpandedIndexId(null); setOptionChainOpen(false); }} className={`text-[10px] font-bold ${isDark ? 'text-slate-300' : 'text-slate-500'}`} aria-label="Close index overview">Close</button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button type="button" onClick={() => onOpenInstrument(expandedIndex.id)} className="h-8 px-3 rounded-lg bg-gradient-to-br from-[#0B8D61] to-[#047857] text-white text-[10px] font-extrabold shadow-[0_3px_9px_rgba(5,150,105,0.22)] active:scale-[0.97]">Trade</button>
+                <button type="button" onClick={() => setOptionChainOpen(v => !v)} className={`text-[9px] font-bold whitespace-nowrap ${optionChainOpen ? 'text-emerald-600' : isDark ? 'text-slate-300' : 'text-slate-600'}`}>{optionChainOpen ? 'Hide chain' : 'Option Chain'}</button>
+                <button type="button" onClick={() => { setExpandedIndexId(null); setOptionChainOpen(false); }} className={`text-[9px] font-bold ${isDark ? 'text-slate-300' : 'text-slate-500'}`} aria-label="Close index overview">Close</button>
               </div>
             </div>
           </div>
-          <div className="min-w-0 shrink-0 px-3 pt-2 pb-1">
+          <div className={`mx-3 mt-1 mb-1 flex items-center gap-2 text-[9px] font-bold ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+            <span className="uppercase tracking-[0.12em] opacity-60 shrink-0">Momentum</span>
+            <span className={expandedBreadth.advPct >= expandedBreadth.decPct ? 'text-emerald-600' : 'text-rose-600'}>{expandedBreadth.advPct >= expandedBreadth.decPct ? 'Bullish' : 'Bearish'}</span>
+            <div className={`h-[3px] flex-1 rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-black/8'}`}>
+              <div className={`h-full rounded-full ${expandedBreadth.advPct >= expandedBreadth.decPct ? 'bg-gradient-to-r from-emerald-400 to-emerald-600' : 'bg-gradient-to-r from-rose-400 to-rose-600'}`} style={{ width: `${Math.max(5, Math.min(100, expandedBreadth.advPct))}%` }} />
+            </div>
+            <span className="font-mono tabular-nums opacity-65 shrink-0">{expandedBreadth.adv}/{expandedBreadth.live}</span>
+          </div>
+          <div className="min-w-0 shrink-0 px-3 pt-1 pb-1">
             <div className="w-full mb-1.5 flex items-center justify-between gap-2">
               <div className="min-w-0 flex items-center gap-2.5 whitespace-nowrap">
                 {(['1m', '5m', '15m', '1H', '1D'] as const).map(tf => <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)} className={`shrink-0 py-1 text-[10px] font-bold border-b-2 ${indexChartTimeframe === tf ? 'text-[#111827] border-[#111827] dark:text-white dark:border-white' : isDark ? 'text-slate-400 border-transparent' : 'text-[#667085] border-transparent'}`}>{tf}</button>)}
