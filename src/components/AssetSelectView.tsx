@@ -282,7 +282,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
       launchTimerRef.current = window.setTimeout(() => {
         onSelectAsset(asset);
       }, LAUNCH_DELAY_MS);
-    }, 420);
+    }, 600);
   };
 
   const launchTheme = launching ? LAUNCH_THEMES[launching.asset] : null;
@@ -471,12 +471,20 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                     whileTap={{ scale: 0.985 }}
                     disabled={Boolean(launching)}
                     onClick={(e) => handleLaunchAsset(row.id, e)}
-                    className="w-full flex items-center justify-between gap-3 text-left cursor-pointer transition-colors group py-2 px-3 rounded-xl hover:bg-[#FAFBF4] active:bg-[#F1F3E6]"
+                    className="relative isolate overflow-hidden w-full flex items-center justify-between gap-3 text-left cursor-pointer transition-colors group py-2 px-3 rounded-xl hover:bg-[#FAFBF4] active:bg-[#F1F3E6]"
                   >
+                    <motion.span
+                      aria-hidden="true"
+                      className="absolute inset-y-0 left-0 z-0 rounded-xl"
+                      style={{ width: '100%', background: 'linear-gradient(90deg, rgba(16,185,129,0.22) 0%, rgba(45,212,191,0.16) 58%, rgba(255,255,255,0.02) 100%)', transformOrigin: 'left' }}
+                      initial={{ scaleX: 0, opacity: 0 }}
+                      animate={{ scaleX: swipingAsset === row.id ? 1 : 0, opacity: swipingAsset === row.id ? 1 : 0 }}
+                      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                    />
                     <motion.div
-                      className="flex items-center gap-3 min-w-0"
-                      animate={{ x: swipingAsset === row.id ? 190 : 0 }}
-                      transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                      className="relative z-10 flex items-center gap-3 min-w-0"
+                      animate={{ x: swipingAsset === row.id ? 220 : 0 }}
+                      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <div className="transition-transform duration-200 group-hover:scale-105">
                         {row.renderIcon()}
@@ -500,6 +508,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                       </div>
                     </motion.div>
                     <motion.div
+                      className="relative z-10"
                       animate={{ opacity: swipingAsset === row.id ? 0 : 1 }}
                       transition={{ duration: 0.18 }}
                     >
