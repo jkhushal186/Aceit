@@ -542,12 +542,7 @@ export const Drawers: React.FC<DrawersProps> = ({
   ) => {
     const isUp = item.change >= 0;
     const isWatched = customStarCheck ? customStarCheck(item.id) : watchlistIds.includes(item.id);
-    const mcapLabel = formatMarketCap(item);
     const canOpen = item.price > 0;
-    const chartValues = item.history.slice(-18).map((candle) => candle.close).filter((value) => Number.isFinite(value));
-    const chartMin = chartValues.length ? Math.min(...chartValues) : 0;
-    const chartMax = chartValues.length ? Math.max(...chartValues) : 0;
-    const chartPoints = chartValues.map((value, index) => `${chartValues.length > 1 ? (index / (chartValues.length - 1)) * 56 : 28},${chartMax === chartMin ? 10 : 20 - ((value - chartMin) / (chartMax - chartMin)) * 18}`).join(' ');
     const openItem = () => {
       if (!canOpen) return;
       onClose();
@@ -2559,7 +2554,7 @@ export const Drawers: React.FC<DrawersProps> = ({
         return (
           <div className="space-y-3">
             <div className="flex items-center gap-1 bg-black/5 p-1 rounded-xl">
-              {([['all', `All stocks (${indexPool.length})`], ['gainers', 'Gainers'], ['losers', 'Losers'], ['sectors', 'Sectors']] as const).map(([id, label]) => (
+              {([['all', `All stocks (${(indexPool.length + (activeAsset === 'Stocks' ? bseTotal : 0)).toLocaleString('en-IN')})`], ['gainers', 'Gainers'], ['losers', 'Losers'], ['sectors', 'Sectors']] as const).map(([id, label]) => (
                 <button key={id} type="button" onClick={() => { setScreenerTab(id); setScreenerSectorId(null); if (id === 'gainers') { setScreenerSortKey('changePercent'); setScreenerSortDir('desc'); } else if (id === 'losers') { setScreenerSortKey('changePercent'); setScreenerSortDir('asc'); } }} className={`flex-1 py-1.5 rounded-lg text-[10.5px] font-bold cursor-pointer whitespace-nowrap px-1 ${screenerTab === id ? 'bg-white text-[#0D0E12] shadow-sm' : 'text-[#6B7280]'}`}>{label}</button>
               ))}
             </div>
@@ -2580,7 +2575,7 @@ export const Drawers: React.FC<DrawersProps> = ({
             ) : (
               <div className="space-y-2">
                 {renderSortBar(screenerSortKey, screenerSortDir, setScreenerSortKey, setScreenerSortDir)}
-                {sortedList.map((item) => renderInstrumentRow(item, true))}
+                {sortedList.map((item) => renderInstrumentRow(item, false))}
                 {sortedList.length === 0 && <p className="text-[12px] text-[#6B7280] text-center py-8">No {activeAsset} instruments available in the current market data.</p>}
                 {activeAsset === 'Stocks' && (
                   <div className="space-y-2.5 pt-2">
