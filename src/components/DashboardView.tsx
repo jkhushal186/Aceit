@@ -988,8 +988,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>
                           )}
                         </div>
-                        <div className="text-[8px] sm:text-[9px] leading-none opacity-65 whitespace-nowrap tracking-[-0.035em]">
-                          {item.name}{item.sector ? ` · ${item.sector}` : ''}
+                        <div
+                          className="leading-none opacity-65 whitespace-nowrap tracking-[-0.045em]"
+                          style={{ fontSize: `${Math.max(6, Math.min(9, 145 / Math.max(item.name.length, 18) / 0.55))}px` }}
+                          title={item.name}
+                        >
+                          {item.name}{item.sector && item.name.length < 24 ? ` · ${item.sector}` : ''}
                         </div>
                       </div>
                     </div>
