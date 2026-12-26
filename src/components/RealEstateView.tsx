@@ -157,39 +157,38 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
     <div className="w-full h-full bg-[#FAF9F5] text-[#1C1917] flex flex-col overflow-hidden">
       {/* Simple, Clean Sticky Top Header */}
       <header className="shrink-0 bg-[#FAF9F5]/95 backdrop-blur-md border-b border-[#E7E5E0] px-4 sm:px-6 pt-[max(env(safe-area-inset-top,14px),14px)] pb-3">
-        <div className="max-w-[1440px] mx-auto flex flex-col gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="min-w-0">
-              <h1 className="text-[19px] sm:text-[21px] font-bold tracking-[-0.02em] leading-tight flex items-center gap-1.5 truncate">
+        <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="text-[19px] sm:text-[21px] font-bold tracking-[-0.02em] leading-tight flex items-center gap-1.5">
                 <Building2 className="w-5 h-5 text-[#78350F] shrink-0" />
                 <span>Real Estate</span>
               </h1>
-              <p className="text-[11.5px] text-[#78716C] truncate">
-                {REAL_ESTATE_LISTINGS.length} curated properties · India
-              </p>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="h-8 px-2.5 rounded-lg bg-white border border-[#E5E7EB] text-[#475467] inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold cursor-pointer hover:bg-[#F8F8F6] active:scale-[0.98] transition-all"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" /> Exit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowSavedOnly((s) => !s)}
+                  className={`h-8 px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 border cursor-pointer transition-colors ${
+                    showSavedOnly
+                      ? 'bg-[#176B4D] text-white border-[#176B4D]'
+                      : 'bg-white text-[#475467] border-[#E5E7EB] hover:bg-[#F8F8F6]'
+                  }`}
+                >
+                  <Bookmark className={`w-3.5 h-3.5 ${showSavedOnly ? 'fill-white' : ''}`} />
+                  <span className="tabular-nums">Watchlist ({savedIds.length})</span>
+                </button>
+              </div>
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 w-full">
-          <button
-            type="button"
-            onClick={onBack}
-            className="h-11 px-4 rounded-2xl bg-white border border-[#E5E7EB] text-[#344054] shadow-[0_5px_16px_rgba(15,23,42,0.06),inset_0_1px_0_white] inline-flex items-center justify-center gap-2 text-[12.5px] font-bold cursor-pointer active:scale-[0.98] transition-all"
-          >
-            <ArrowLeft className="w-4 h-4" /> Assets
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowSavedOnly((s) => !s)}
-            className={`h-11 px-4 rounded-2xl text-[12.5px] font-bold inline-flex items-center justify-center gap-2 border cursor-pointer transition-all shadow-[0_7px_18px_rgba(41,37,30,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] ${
-              showSavedOnly
-                ? 'bg-gradient-to-br from-[#6B4C2A] via-[#8B6840] to-[#4D3824] text-white border-[#A78B65]'
-                : 'bg-[linear-gradient(145deg,#FFFFFF,#E9E5D9_55%,#FFFFFF)] text-[#29251E] border-white hover:brightness-105'
-            }`}
-          >
-            <Bookmark className={`w-4 h-4 ${showSavedOnly ? 'fill-white' : ''}`} />
-            <span className="tabular-nums">Watchlist ({savedIds.length})</span>
-          </button>
+            <p className="text-[11.5px] text-[#78716C] truncate mt-0.5">
+              {REAL_ESTATE_LISTINGS.length} curated properties · India
+            </p>
           </div>
         </div>
       </header>
