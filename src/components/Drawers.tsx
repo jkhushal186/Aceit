@@ -539,6 +539,7 @@ export const Drawers: React.FC<DrawersProps> = ({
     customStarCheck?: (id: string) => boolean,
     customStarToggle?: (id: string) => void,
     openRemote = false,
+    showMarketCap = false,
   ) => {
     const isUp = item.change >= 0;
     const isWatched = customStarCheck ? customStarCheck(item.id) : watchlistIds.includes(item.id);
@@ -549,45 +550,42 @@ export const Drawers: React.FC<DrawersProps> = ({
       if (openRemote && onOpenRemoteInstrument) onOpenRemoteInstrument(item);
       else onOpenInstrument(item.id);
     };
-
+    const sparkValues = (item.history ?? []).slice(-14).map((candle) => candle.close).filter((value) => Number.isFinite(value));
+    const sparkMin = sparkValues.length ? Math.min(...sparkValues) : 0;
+    const sparkMax = sparkValues.length ? Math.max(...sparkValues) : 0;
+    const sparkPoints = sparkValues.map((value, index) => `${(index / Math.max(1, sparkValues.length - 1)) * 42},${16 - (sparkMax === sparkMin ? 0.5 : (value - sparkMin) / (sparkMax - sparkMin)) * 13}`).join(' ');
     return (
-      <button
-        key={item.id}
-        type="button"
-        onClick={openItem}
-        disabled={!canOpen}
-        className={`w-full min-h-[54px] flex items-center justify-between gap-2.5 px-3 py-2.5 text-left cursor-pointer transition-colors border-b disabled:opacity-60 ${isDark ? 'border-white/[0.06] hover:bg-white/[0.06]' : 'border-black/[0.05] hover:bg-white/80'}`}
-      >
-        <div className="flex flex-[1_1_55%] items-center gap-1.5 min-w-0 pr-1">
+      <div key={item.id} className={`w-full min-h-[54px] flex items-center gap-1.5 px-3 py-2.5 border-b transition-colors ${isDark ? 'border-white/[0.06] hover:bg-white/[0.04]' : 'border-black/[0.05] hover:bg-white/80'}`}>
+        <button type="button" onClick={openItem} disabled={!canOpen} className="flex-[1_1_43%] min-w-0 flex items-center gap-1.5 text-left disabled:opacity-60">
           <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={isUp} />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1 min-w-0">
-              <span className={`text-[11px] leading-none font-extrabold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{item.symbol}</span>
-              {isFiveXEligible(item) && <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>}
-            </div>
-            <div className={`mt-1 text-[9px] leading-none opacity-65 whitespace-nowrap truncate ${isDark ? 'text-slate-300' : 'text-[#667085]'}`} title={item.name}>{item.name}</div>
-          </div>
-        </div>
-        <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_14px] items-center gap-x-1 sm:gap-x-1.5 shrink-0 w-[45%] sm:w-auto sm:grid-cols-[minmax(72px,auto)_minmax(44px,auto)_minmax(40px,auto)_14px] text-right font-mono tabular-nums">
-          <div className={`text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{canOpen ? `${item.currency}${item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</div>
-          <div className={`text-[8px] sm:text-[10px] font-extrabold whitespace-nowrap ${isUp ? 'text-emerald-600' : 'text-rose-600'}`}>{isUp ? '+' : ''}{item.changePercent.toFixed(2)}%</div>
-          <div className={`text-[8px] sm:text-[10px] font-semibold whitespace-nowrap ${isDark ? 'text-slate-400' : 'text-[#667085]'}`}>{item.volume || '—'}</div>
-          <ChevronRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 opacity-40 shrink-0" />
-        </div>
-        {showStar && !openRemote && (
-          <span
-            role="button"
-            onClick={(event) => { event.stopPropagation(); customStarToggle ? customStarToggle(item.id) : onToggleWatch(item.id); }}
-            className="p-1 rounded-md shrink-0"
-            aria-label="Toggle watchlist"
-          >
-            <Star className={`w-3.5 h-3.5 ${isWatched ? 'fill-[#B0A024] text-[#B0A024]' : 'text-[#9CA3AF]'}`} />
+          <span className="min-w-0 flex-1">
+            <span className={`block text-[10px] leading-tight font-extrabold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{item.symbol}</span>
+            <span className={`block mt-0.5 text-[8px] leading-tight opacity-65 whitespace-normal line-clamp-2 ${isDark ? 'text-slate-300' : 'text-[#667085]'}`} title={item.name}>{item.name}</span>
           </span>
+        </button>
+        <svg viewBox="0 0 44 18" className="w-[11%] h-[18px] shrink-0 overflow-visible" aria-label="Price trend">
+          {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={isUp ? '#10B981' : '#F43F5E'} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />}
+        </svg>
+        <button type="button" onClick={openItem} disabled={!canOpen} className="min-w-0 flex-[0_1_24%] text-right font-mono tabular-nums disabled:opacity-60">
+          <span className={`block text-[9px] font-bold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{canOpen ? `${item.currency}${item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</span>
+          {showMarketCap ? (
+            <span className="block mt-0.5 text-[8px] font-semibold whitespace-nowrap opacity-70">{item.marketCap ? (item.assetClass === 'US Stocks' || item.assetClass === 'Crypto' ? `${item.marketCap.toLocaleString('en-US', { maximumFractionDigits: 1 })}B` : `₹${item.marketCap.toLocaleString('en-IN', { maximumFractionDigits: 0 })} Cr`) : '—'}</span>
+          ) : (
+            <span className={`block mt-0.5 text-[8px] font-extrabold whitespace-nowrap ${isUp ? 'text-emerald-600' : 'text-rose-600'}`}>{isUp ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
+          )}
+        </button>
+        {!showMarketCap && <span className={`flex-[0_1_13%] min-w-0 text-right text-[8px] font-semibold whitespace-nowrap font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-[#667085]'}`}>{item.volume || '—'}</span>}
+        {showStar && !openRemote && (
+          <button type="button" onClick={() => customStarToggle ? customStarToggle(item.id) : onToggleWatch(item.id)} className="w-4 h-6 flex items-center justify-center shrink-0" aria-label="Toggle watchlist">
+            <Star className={`w-3 h-3 ${isWatched ? 'fill-[#B0A024] text-[#B0A024]' : 'text-[#9CA3AF]'}`} />
+          </button>
         )}
-      </button>
+        <button type="button" onClick={openItem} disabled={!canOpen} className="w-3 h-6 flex items-center justify-center shrink-0 disabled:opacity-40" aria-label={`Open ${item.name}`}>
+          <ChevronRight className="w-3 h-3 opacity-50" />
+        </button>
+      </div>
     );
   };
-
   const renderContent = () => {
     switch (activeDrawer) {
       case 'menu': {
@@ -2575,7 +2573,7 @@ export const Drawers: React.FC<DrawersProps> = ({
             ) : (
               <div className="space-y-2">
                 {renderSortBar(screenerSortKey, screenerSortDir, setScreenerSortKey, setScreenerSortDir)}
-                {sortedList.map((item) => renderInstrumentRow(item, false))}
+                {sortedList.map((item) => renderInstrumentRow(item, false, undefined, undefined, false, allStocksSortKey === 'marketCap'))}
                 {sortedList.length === 0 && <p className="text-[12px] text-[#6B7280] text-center py-8">No {activeAsset} instruments available in the current market data.</p>}
                 {activeAsset === 'Stocks' && (
                   <div className="space-y-2.5 pt-2">
