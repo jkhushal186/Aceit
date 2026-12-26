@@ -948,8 +948,8 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
                 ? 'text-[#FB7185]'
                 : 'text-[#E11D48]'
               : isDark
-              ? 'text-slate-200'
-              : 'text-[#18181B]'
+              ? 'text-[#FB7185]'
+              : 'text-[#DC2626]'
           }`}
         >
           Underperforming
@@ -1002,8 +1002,8 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
                 ? 'text-[#4ADE80]'
                 : 'text-[#15803D]'
               : isDark
-              ? 'text-slate-200'
-              : 'text-[#18181B]'
+              ? 'text-[#4ADE80]'
+              : 'text-[#15803D]'
           }`}
         >
           Top performing
