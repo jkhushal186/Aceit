@@ -531,6 +531,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     };
   }, [rawExpandedConstituents]);
 
+  const optionChainRows = useMemo(
+    () => expandedIndex ? buildOptionChain(expandedIndex.price) : [],
+    [expandedIndex?.id, expandedIndex?.price],
+  );
+  const optionChainPcr = useMemo(() => {
+    const callOi = optionChainRows.reduce((sum, row) => sum + (Number.parseFloat(row.callOi) || 0), 0);
+    const putOi = optionChainRows.reduce((sum, row) => sum + (Number.parseFloat(row.putOi) || 0), 0);
+    return { ratio: callOi > 0 ? putOi / callOi : 0, putShare: putOi + callOi > 0 ? (putOi / (putOi + callOi)) * 100 : 50 };
+  }, [optionChainRows]);
+
   const expandedConstituents = useMemo(() => {
     if (!expandedIndex) return [];
     const filtered = rawExpandedConstituents.filter((item) => {
@@ -800,11 +810,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="flex items-center gap-2 text-[9px] font-extrabold">
                 <span className="text-rose-600 shrink-0">PUT</span>
                 <div className="h-1.5 flex-1 rounded-full overflow-hidden bg-emerald-100 flex">
-                  <div className="h-full bg-rose-500" style={{ width: '50%' }} />
+                  <div className="h-full bg-rose-500" style={{ width: `${optionChainPcr.putShare}%` }} />
                   <div className="h-full bg-emerald-500 flex-1" />
                 </div>
                 <span className="text-emerald-600 shrink-0">CALL</span>
-                <span className="font-mono tabular-nums text-slate-500 shrink-0">P/C</span>
+                <span className="font-mono tabular-nums text-slate-500 shrink-0">P/C {optionChainPcr.ratio.toFixed(2)}</span>
               </div>
             ) : (
               <div className="flex items-center gap-2 text-[9px] font-extrabold">
@@ -834,7 +844,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {optionChainOpen && <section className={`mx-3 mb-2 rounded-xl border overflow-hidden shrink-0 ${isDark ? 'border-white/10 bg-[#141C2B]' : 'border-[#E6E8EE] bg-white'}`}>
             <div className="px-3 py-2 flex items-center justify-between border-b border-black/5"><span className="text-[11px] font-extrabold">Option Chain · {expandedIndex.shortName}</span><span className="text-[9px] opacity-55">CALL / PUT</span></div>
             <div className="grid grid-cols-[0.8fr_1fr_0.9fr_1fr_0.8fr] text-[9px] font-bold opacity-65 px-1.5 py-2 text-center"><span>CALL OI</span><span className="text-emerald-600">CALL LTP</span><span>STRIKE</span><span className="text-rose-600">PUT LTP</span><span>PUT OI</span></div>
-            {buildOptionChain(expandedIndex.price).map(row => <div key={row.strike} className={`grid grid-cols-[0.8fr_1fr_0.9fr_1fr_0.8fr] items-center text-[9.5px] font-mono px-1.5 py-2 text-center border-t ${isDark ? 'border-white/6' : 'border-black/5'}`}>
+            {optionChainRows.map(row => <div key={row.strike} className={`grid grid-cols-[0.8fr_1fr_0.9fr_1fr_0.8fr] items-center text-[9.5px] font-mono px-1.5 py-2 text-center border-t ${isDark ? 'border-white/6' : 'border-black/5'}`}>
               <span className="opacity-65">{row.callOi}</span><div className="flex flex-col items-center gap-1"><b className="text-emerald-600">{expandedIndex.currency}{row.callLtp.toFixed(1)}</b><div className="flex gap-1"><button onClick={() => onQuickTrade(expandedIndex.id,'BUY',25)} className="rounded bg-emerald-600 px-1.5 py-0.5 text-[8px] text-white">Buy</button><button onClick={() => onQuickTrade(expandedIndex.id,'SELL',25)} className="rounded bg-rose-600 px-1.5 py-0.5 text-[8px] text-white">Sell</button></div></div><b>{row.strike}</b><div className="flex flex-col items-center gap-1"><b className="text-rose-600">{expandedIndex.currency}{row.putLtp.toFixed(1)}</b><div className="flex gap-1"><button onClick={() => onQuickTrade(expandedIndex.id,'BUY',25)} className="rounded bg-emerald-600 px-1.5 py-0.5 text-[8px] text-white">Buy</button><button onClick={() => onQuickTrade(expandedIndex.id,'SELL',25)} className="rounded bg-rose-600 px-1.5 py-0.5 text-[8px] text-white">Sell</button></div></div><span className="opacity-65">{row.putOi}</span>
             </div>)}
           </section>}
