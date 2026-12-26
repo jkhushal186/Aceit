@@ -31,7 +31,7 @@ const CATEGORIES: ('All' | RealEstateCategory)[] = [
 
 type RealEstateSort = 'yield' | 'roi' | 'priceLow' | 'priceHigh' | 'name';
 
-interface OwnedProperty { id: string; registrationNo: string; reraNo: string; }
+interface OwnedProperty { id: string; type: 'Property' | 'REIT'; name: string; registrationNo: string; reraNo: string; units: string; averagePrice: string; }
 
 const SAVED_KEY = 'ace_it_real_estate_saved_v1';
 
@@ -68,15 +68,28 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
     return [];
   });
   const [inquiredIds, setInquiredIds] = useState<string[]>([]);
-  const [owned, setOwned] = useState<OwnedProperty[]>(() => { try { const v = JSON.parse(localStorage.getItem('ace_it_owned_v1') || '[]'); return Array.isArray(v) ? v.map((p: any) => ({ id: String(p.id || `owned-${Date.now()}`), registrationNo: String(p.registrationNo || ''), reraNo: String(p.reraNo || '') })) : []; } catch { return []; } });
+  const [owned, setOwned] = useState<OwnedProperty[]>(() => { try { const v = JSON.parse(localStorage.getItem('ace_it_owned_v1') || '[]'); return Array.isArray(v) ? v.map((p: any) => ({ id: String(p.id || `owned-${Date.now()}`), type: p.type === 'REIT' ? 'REIT' : 'Property', name: String(p.name || ''), registrationNo: String(p.registrationNo || ''), reraNo: String(p.reraNo || ''), units: String(p.units || ''), averagePrice: String(p.averagePrice || '') })) : []; } catch { return []; } });
+  const [holdingType, setHoldingType] = useState<'Property' | 'REIT'>('Property');
+  const [holdingName, setHoldingName] = useState('');
   const [propertyReference, setPropertyReference] = useState({ registrationNo: '', reraNo: '' });
+  const [reitUnits, setReitUnits] = useState('');
+  const [reitAveragePrice, setReitAveragePrice] = useState('');
   useEffect(() => { try { localStorage.setItem('ace_it_owned_v1', JSON.stringify(owned)); } catch { onNotify?.('Could not save property references'); } }, [owned]);
   const saveOwned = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!propertyReference.registrationNo.trim() || !propertyReference.reraNo.trim()) return;
-    setOwned((prev) => [{ ...propertyReference, id: `land-${Date.now()}` }, ...prev]);
+    if (!holdingName.trim()) return;
+    if (holdingType === 'Property' && (!propertyReference.registrationNo.trim() || !propertyReference.reraNo.trim())) return;
+    if (holdingType === 'REIT' && (!reitUnits.trim() || !reitAveragePrice.trim())) return;
+    setOwned((prev) => [{
+      id: `holding-${Date.now()}`, type: holdingType, name: holdingName.trim(),
+      registrationNo: propertyReference.registrationNo.trim(), reraNo: propertyReference.reraNo.trim(),
+      units: reitUnits.trim(), averagePrice: reitAveragePrice.trim(),
+    }, ...prev]);
+    setHoldingName('');
     setPropertyReference({ registrationNo: '', reraNo: '' });
-    onNotify?.('Property reference saved. Official registry and OTP verification are not connected yet.');
+    setReitUnits('');
+    setReitAveragePrice('');
+    onNotify?.(holdingType === 'REIT' ? 'REIT holding added to your local portfolio.' : 'Property reference saved. Official registry and OTP verification are not connected yet.');
   };
 
   useEffect(() => {
@@ -373,16 +386,19 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
               </div>
               <span className="text-[9px] font-semibold text-[#8A8175] whitespace-nowrap">Saved properties</span>
             </div>
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-              {owned.length ? owned.map((p)=><article key={p.id} className="shrink-0 min-w-[210px] max-w-[260px] rounded-xl bg-white border border-[#E5E2DC] px-3 py-2 shadow-[0_2px_8px_rgba(41,37,30,0.04)]">
-                <div className="flex items-center justify-between gap-2"><span className="text-[9px] font-extrabold uppercase tracking-wider text-[#8A5A35]">Physical land</span><span className="text-[8px] font-bold rounded-full bg-amber-50 text-amber-700 px-2 py-0.5">Pending</span></div>
-                <div className="mt-1 text-[10px] text-[#9A9288]">Registration No.</div><div className="text-[11px] font-bold text-[#29231D] truncate">{p.registrationNo}</div>
-                <div className="mt-1 text-[10px] text-[#9A9288]">RERA No. · <span className="font-semibold text-[#57534E]">{p.reraNo}</span></div>
-              </article>) : <div className="shrink-0 rounded-xl border border-dashed border-[#D6D0C7] px-4 py-3 text-[10px] text-[#78716C]">Your saved land holdings will appear here.</div>}
-              <form onSubmit={saveOwned} className="shrink-0 flex items-center gap-2 rounded-xl bg-white border border-[#E5E2DC] p-1.5">
-                <input required value={propertyReference.registrationNo} onChange={(e)=>setPropertyReference((v)=>({...v,registrationNo:e.target.value}))} placeholder="Registration No." aria-label="Registration number" className="w-[130px] h-8 rounded-lg bg-[#FAF9F5] px-2 text-[10px] outline-none focus:ring-1 focus:ring-[#9A6B45]" />
-                <input required value={propertyReference.reraNo} onChange={(e)=>setPropertyReference((v)=>({...v,reraNo:e.target.value}))} placeholder="RERA No." aria-label="RERA number" className="w-[105px] h-8 rounded-lg bg-[#FAF9F5] px-2 text-[10px] outline-none focus:ring-1 focus:ring-[#9A6B45]" />
-                <button type="submit" className="h-8 px-3 rounded-lg bg-[#6B4C2A] text-white text-[10px] font-bold whitespace-nowrap">+ Add</button>
+            <div className="flex items-stretch gap-2 overflow-x-auto no-scrollbar pb-1">
+              {owned.length ? owned.map((p)=><article key={p.id} className="shrink-0 min-w-[190px] max-w-[230px] rounded-xl bg-white border border-[#E5E2DC] px-3 py-2 shadow-[0_2px_8px_rgba(41,37,30,0.04)]">
+                <div className="flex items-center justify-between gap-2"><span className="text-[9px] font-extrabold uppercase tracking-wider text-[#8A5A35]">{p.type === 'REIT' ? 'REIT holding' : 'Property'}</span><span className="text-[8px] font-bold rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5">My holding</span></div>
+                <div className="mt-1 text-[11px] font-bold text-[#29231D] truncate">{p.name || (p.type === 'REIT' ? 'REIT investment' : 'Property holding')}</div>
+                {p.type === 'REIT' ? <div className="mt-1 text-[9px] text-[#78716C]">{p.units} units · Avg. ₹{p.averagePrice}</div> : <><div className="mt-1 text-[9px] text-[#9A9288]">Registration · <span className="font-semibold text-[#57534E]">{p.registrationNo}</span></div><div className="text-[9px] text-[#9A9288]">RERA · <span className="font-semibold text-[#57534E]">{p.reraNo}</span></div></>}
+              </article>) : <div className="shrink-0 rounded-xl border border-dashed border-[#D6D0C7] px-4 py-3 text-[10px] text-[#78716C]">Add your property and REIT holdings here.</div>}
+              <form onSubmit={saveOwned} className="shrink-0 flex items-center gap-1.5 rounded-xl bg-white border border-[#E5E2DC] p-1.5">
+                <div className="flex flex-col gap-1">
+                  <select value={holdingType} onChange={(e)=>setHoldingType(e.target.value as 'Property' | 'REIT')} aria-label="Holding type" className="h-7 w-[94px] rounded-lg bg-[#FAF9F5] px-1.5 text-[9px] font-bold outline-none"><option value="Property">Property</option><option value="REIT">REIT</option></select>
+                  <input required value={holdingName} onChange={(e)=>setHoldingName(e.target.value)} placeholder={holdingType === 'REIT' ? 'REIT name / ticker' : 'Property name'} aria-label="Holding name" className="h-7 w-[120px] rounded-lg bg-[#FAF9F5] px-2 text-[9px] outline-none" />
+                </div>
+                {holdingType === 'REIT' ? <div className="flex flex-col gap-1"><input required value={reitUnits} onChange={(e)=>setReitUnits(e.target.value)} placeholder="Units" aria-label="REIT units" className="h-7 w-[72px] rounded-lg bg-[#FAF9F5] px-2 text-[9px] outline-none" /><input required value={reitAveragePrice} onChange={(e)=>setReitAveragePrice(e.target.value)} placeholder="Avg. price" aria-label="REIT average buy price" className="h-7 w-[72px] rounded-lg bg-[#FAF9F5] px-2 text-[9px] outline-none" /></div> : <div className="flex flex-col gap-1"><input required value={propertyReference.registrationNo} onChange={(e)=>setPropertyReference((v)=>({...v,registrationNo:e.target.value}))} placeholder="Registration No." aria-label="Registration number" className="h-7 w-[112px] rounded-lg bg-[#FAF9F5] px-2 text-[9px] outline-none" /><input required value={propertyReference.reraNo} onChange={(e)=>setPropertyReference((v)=>({...v,reraNo:e.target.value}))} placeholder="RERA No." aria-label="RERA number" className="h-7 w-[112px] rounded-lg bg-[#FAF9F5] px-2 text-[9px] outline-none" /></div>}
+                <button type="submit" className="h-8 px-2.5 rounded-lg bg-[#6B4C2A] text-white text-[9px] font-bold whitespace-nowrap">+ Add</button>
               </form>
             </div>
             <p className="mt-1 text-[9px] text-[#A1988C]">Official property details appear after state registry and OTP verification integration.</p>
