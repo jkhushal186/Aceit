@@ -70,6 +70,16 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
   const [inquiredIds, setInquiredIds] = useState<string[]>([]);
   const [owned, setOwned] = useState<OwnedProperty[]>(() => { try { const v = JSON.parse(localStorage.getItem('ace_it_owned_v1') || '[]'); return Array.isArray(v) ? v.map((p: any) => ({ id: String(p.id || `owned-${Date.now()}`), listingId: p.listingId, name: String(p.name || ''), category: p.category, location: p.location, city: p.city, quantity: Number(p.quantity || p.units || 1), averagePrice: Number(p.averagePrice || 0), totalValue: Number(p.totalValue || 0), registrationNo: p.registrationNo, reraNo: p.reraNo, units: p.units })) : []; } catch { return []; } });
   useEffect(() => { try { localStorage.setItem('ace_it_owned_v1', JSON.stringify(owned)); } catch { onNotify?.('Could not save holdings'); } }, [owned]);
+  const [showLandForm, setShowLandForm] = useState(false);
+  const [landForm, setLandForm] = useState({ name: '', registrationNo: '', reraNo: '', mobile: '', area: '', location: '', city: '', value: '' });
+  const addPhysicalLand = () => {
+    if (!landForm.name.trim() || !landForm.registrationNo.trim() || !landForm.mobile.trim()) { onNotify?.('Enter property name, registration number and registered mobile.'); return; }
+    const amount = Number(landForm.value || 0);
+    setOwned((prev) => [{ id: `land-${Date.now()}`, name: landForm.name.trim(), category: 'Plots', location: landForm.location.trim() || 'Location pending', city: landForm.city.trim(), quantity: 1, averagePrice: amount, totalValue: amount, registrationNo: landForm.registrationNo.trim(), reraNo: landForm.reraNo.trim(), units: landForm.area.trim() || 'Physical land' }, ...prev]);
+    setLandForm({ name: '', registrationNo: '', reraNo: '', mobile: '', area: '', location: '', city: '', value: '' });
+    setShowLandForm(false);
+    onNotify?.('Physical land added to My Holdings. Registry auto-fetch / SMS OTP requires official API connection.');
+  };
   const buySelected = () => {
     if (!selected) return;
     const quantity = selected.category === 'REITs' ? Math.max(1, Math.floor(investAmount / selected.priceValue)) : 1;
@@ -376,7 +386,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
               <div className="w-9 h-9 rounded-xl bg-[#E8F3EE] text-[#176B4D] flex items-center justify-center"><Building2 className="w-4.5 h-4.5" /></div>
               <div className="min-w-0"><p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#718078]">Portfolio</p><h2 className="text-[15px] font-bold leading-tight text-[#202923]">My Holdings <span className="text-[11px] font-semibold text-[#8A938D]">· {owned.length} assets</span></h2></div>
             </div>
-            <span className="text-[10px] font-medium text-[#7A847D] whitespace-nowrap">Everything you buy appears here</span>
+            <div className="flex items-center gap-2"><span className="hidden sm:inline text-[10px] font-medium text-[#7A847D] whitespace-nowrap">Everything you buy appears here</span><button type="button" onClick={() => setShowLandForm(true)} className="h-8 px-3 rounded-lg bg-[#176B4D] hover:bg-[#12583F] text-white text-[11px] font-bold inline-flex items-center gap-1.5"><span className="text-base leading-none">+</span> Add Physical Land</button></div>
           </div>
           {owned.length ? (
             <div className="grid grid-flow-col auto-cols-[minmax(240px,1fr)] sm:auto-cols-[minmax(280px,1fr)] lg:auto-cols-[minmax(320px,1fr)] gap-3 overflow-x-auto no-scrollbar pb-1">
@@ -402,7 +412,20 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
         </div>
       </section>
 
-      {/* Simple Property Detail Modal */}
+
+      {showLandForm && (
+        <div className="fixed inset-0 z-[60] bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setShowLandForm(false)}>
+          <div className="w-full max-w-[540px] max-h-[90dvh] overflow-y-auto rounded-t-[24px] sm:rounded-[22px] bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-3 mb-4"><div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#176B4D]">My Holdings</p><h3 className="text-[19px] font-bold mt-1">Add Physical Land</h3><p className="text-[11px] text-[#78716C] mt-1">Enter registry identifiers to attach the land record.</p></div><button type="button" onClick={() => setShowLandForm(false)} className="w-8 h-8 rounded-full hover:bg-[#F5F5F4] flex items-center justify-center"><X className="w-4 h-4"/></button></div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {([{key:'name',label:'Property / Land name',placeholder:'Name on registered deed'},{key:'registrationNo',label:'Registration / Deed number',placeholder:'Registration number'},{key:'reraNo',label:'RERA number (if applicable)',placeholder:'RERA ID'},{key:'mobile',label:'Registered mobile number',placeholder:'10-digit mobile'},{key:'area',label:'Land area',placeholder:'e.g. 2,400 sq.ft'},{key:'location',label:'Address / locality',placeholder:'Village, ward, locality'},{key:'city',label:'City / District',placeholder:'District, State'},{key:'value',label:'Purchase value (₹)',placeholder:'0'}] as const).map((f) => <label key={f.key} className="block"><span className="text-[11px] font-semibold text-[#57534E]">{f.label}</span><input value={landForm[f.key]} onChange={(e) => setLandForm((p) => ({...p,[f.key]:e.target.value}))} placeholder={f.placeholder} inputMode={f.key==='mobile'||f.key==='value'?'numeric':'text'} className="mt-1 w-full h-10 rounded-lg border border-[#E7E5E0] px-3 text-[12px] outline-none focus:border-[#176B4D]"/></label>)}
+            </div>
+            <div className="mt-4 rounded-xl bg-[#F7F8F5] border border-[#E7EAE4] p-3"><p className="text-[11px] font-semibold text-[#34443A]">Registry verification & auto-fill</p><p className="text-[10.5px] leading-relaxed text-[#737D75] mt-1">The app can store these details now. Sending an OTP to the registered mobile and fetching deed / RERA records automatically needs an authorised land-record or RERA API and an SMS OTP provider. Those services are not connected yet, so this form will not claim to verify ownership.</p></div>
+            <button type="button" onClick={addPhysicalLand} className="mt-4 w-full h-11 rounded-xl bg-[#176B4D] hover:bg-[#12583F] text-white text-[13px] font-bold">Add land to Holdings</button>
+          </div>
+        </div>
+      )}
+\n      {/* Simple Property Detail Modal */}
       {selected && (
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-[2px] p-0 sm:p-4"
