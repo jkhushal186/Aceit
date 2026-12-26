@@ -3639,20 +3639,15 @@ export const Drawers: React.FC<DrawersProps> = ({
   const isMenuSheet = activeDrawer === 'menu';
 
   return (
-    <div
-      className="relative z-20 w-full flex justify-center px-2 pb-2 animate-fade-in"
-    >
+    <section className={`relative z-20 w-full animate-fade-in ${isMenuSheet ? 'px-2 pb-2 flex justify-center' : 'px-0 py-3'}`}>
       <div
-        className={`w-full max-w-[540px] max-h-[70dvh] shadow-lg flex flex-col overflow-hidden border rounded-2xl ${activeDrawer === 'profile' ? 'animate-fade-in border-white/70' : 'animate-fade-in border-t'} ${
+        className={`w-full ${isMenuSheet ? 'max-w-[540px] max-h-[40dvh] rounded-2xl border shadow-sm' : 'max-w-none max-h-[70dvh] rounded-none border-y border-x-0 shadow-none'} flex flex-col overflow-hidden ${
           isDark
             ? 'ace-dark-sheet bg-[#0F141E] border-white/10'
-            : 'bg-[#F5F6E8] border-black/10'
-        } ${
-          activeDrawer === 'profile' ? 'max-h-[70dvh]' : isMenuSheet ? 'min-h-[240px] max-h-[40dvh]' : 'max-h-[70dvh]'
+            : 'bg-[#F5F6E8] border-black/8'
         }`}
       >
-        {activeDrawer !== 'profile' && <div className={`w-10 h-1 rounded-full mx-auto mt-2.5 mb-1 shrink-0 ${isDark ? 'bg-white/20' : 'bg-black/15'}`} />}
-        <div className={`flex items-center justify-between px-5 py-3.5 pt-[max(env(safe-area-inset-top,14px),14px)] border-b shrink-0 ${isDark ? 'border-white/10 bg-[#0F141E]' : activeDrawer === 'profile' ? 'border-[#E5E7EB] bg-white/85 backdrop-blur-xl' : 'border-black/8'}`}>
+        <div className={`flex items-center justify-between px-4 sm:px-5 py-3 border-b shrink-0 ${isDark ? 'border-white/10 bg-[#0F141E]' : 'border-black/8 bg-white/35'}`}>
           <h2 className={`text-[15.5px] font-bold ${isDark ? 'text-slate-100' : 'text-[#0D0E12]'}`}>
             {activeDrawer === 'sector' && selectedSector
               ? selectedSector.name
@@ -3682,7 +3677,7 @@ export const Drawers: React.FC<DrawersProps> = ({
           </button>
         </div>
 
-        <div className={`flex-1 overflow-y-auto px-5 py-5 pb-[max(env(safe-area-inset-bottom,24px),28px)] ${isDark ? 'thin-scrollbar-dark' : 'thin-scrollbar'} ${activeDrawer === 'profile' ? 'bg-[#F2F2F7]' : ''}`}>
+        <div className={`flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 pb-[max(env(safe-area-inset-bottom,24px),28px)] ${isDark ? 'thin-scrollbar-dark' : 'thin-scrollbar'} ${activeDrawer === 'profile' ? 'bg-[#F2F2F7]' : ''}`}>
           {renderContent()}
         </div>
       </div>
