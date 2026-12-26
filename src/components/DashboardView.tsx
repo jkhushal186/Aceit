@@ -384,7 +384,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const longPressFiredRef = useRef(false);
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
 
-  const isStocksAsset = activeAsset === 'Stocks';
+  const isStocksAsset = activeAsset !== 'Real Estate';
   const avatarUrl = getProfileAvatarUrl(userProfile);
   const initials = getProfileInitials(userProfile);
   const currencyGlyph = activeAsset === 'Crypto' || activeAsset === 'US Stocks' ? '$' : '₹';
@@ -469,13 +469,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const rawExpandedConstituents = useMemo(() => {
     if (!expandedIndex) return [];
-    const suppliedStocks = assetInstruments.filter((item) => item.assetClass === 'Stocks');
-    const universe = suppliedStocks.length > 0
-      ? suppliedStocks
-      : INITIAL_INSTRUMENTS.filter((item) => item.assetClass === 'Stocks');
+    const universe = assetInstruments.filter((item) => item.assetClass === activeAsset);
+    if (universe.length === 0) return [];
     const members = getIndexConstituents(expandedIndex, universe);
     return members.length > 0 ? members : universe;
-  }, [expandedIndex, assetInstruments]);
+  }, [expandedIndex, assetInstruments, activeAsset]);
 
   useEffect(() => {
     if (!expandedIndex) {
@@ -797,12 +795,27 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
             </div>
           </div>
-          <div className={`mx-3 mt-1 mb-1 flex items-center gap-2 text-[9px] font-bold ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-            <span className="uppercase tracking-[0.12em] opacity-60 shrink-0">Momentum</span>
-            <div className={`h-[3px] flex-1 rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-black/8'}`}>
-              <div className={`h-full rounded-full ${expandedBreadth.advPct >= expandedBreadth.decPct ? 'bg-gradient-to-r from-emerald-400 to-emerald-600' : 'bg-gradient-to-r from-rose-400 to-rose-600'}`} style={{ width: `${Math.max(5, Math.min(100, expandedBreadth.advPct))}%` }} />
-            </div>
-            <span className="font-mono tabular-nums font-extrabold shrink-0">Bullish</span>
+          <div className={`mx-3 mt-1 mb-1 rounded-lg px-2.5 py-2 ${isDark ? 'bg-white/[0.04]' : 'bg-[#F8FAFC]'}`}>
+            {optionChainOpen ? (
+              <div className="flex items-center gap-2 text-[9px] font-extrabold">
+                <span className="text-rose-600 shrink-0">PUT</span>
+                <div className="h-1.5 flex-1 rounded-full overflow-hidden bg-emerald-100 flex">
+                  <div className="h-full bg-rose-500" style={{ width: '50%' }} />
+                  <div className="h-full bg-emerald-500 flex-1" />
+                </div>
+                <span className="text-emerald-600 shrink-0">CALL</span>
+                <span className="font-mono tabular-nums text-slate-500 shrink-0">P/C</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 text-[9px] font-extrabold">
+                <span className="text-rose-600 shrink-0">BEARISH</span>
+                <div className="h-1.5 flex-1 rounded-full overflow-hidden bg-rose-100 flex">
+                  <div className="h-full bg-rose-600 flex-1" />
+                  <div className="h-full bg-emerald-500 flex-1" />
+                </div>
+                <span className="text-emerald-600 shrink-0">BULLISH</span>
+              </div>
+            )}
           </div>
           <div className="min-w-0 shrink-0 px-3 pt-1 pb-1">
             {!optionChainOpen && (
