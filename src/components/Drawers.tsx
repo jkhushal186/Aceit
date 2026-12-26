@@ -3640,7 +3640,7 @@ export const Drawers: React.FC<DrawersProps> = ({
 
   return (
     <div
-      className={`relative z-20 w-full flex justify-center px-2 pb-2 animate-fade-in ${activeDrawer === 'profile' ? 'items-stretch bg-[#F2F2F7]/95 backdrop-blur-xl' : 'items-end bg-black/45 backdrop-blur-[2px]'}`}
+      className="relative z-20 w-full flex justify-center px-2 pb-2 animate-fade-in"
     >
       <div
         className={`w-full max-w-[540px] max-h-[70dvh] shadow-lg flex flex-col overflow-hidden border rounded-2xl ${activeDrawer === 'profile' ? 'animate-fade-in border-white/70' : 'animate-fade-in border-t'} ${
