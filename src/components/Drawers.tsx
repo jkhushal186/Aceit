@@ -556,73 +556,40 @@ export const Drawers: React.FC<DrawersProps> = ({
     };
 
     return (
-      <div
+      <button
         key={item.id}
-        className={`w-full min-h-[54px] flex items-center gap-2.5 px-3 py-2.5 border-b transition-colors ${
-          isDark
-            ? 'border-white/[0.06] hover:bg-white/[0.06]'
-            : 'border-black/[0.05] hover:bg-white/80'
-        }`}
+        type="button"
+        onClick={openItem}
+        disabled={!canOpen}
+        className={`w-full min-h-[54px] flex items-center justify-between gap-2.5 px-3 py-2.5 text-left cursor-pointer transition-colors border-b disabled:opacity-60 ${isDark ? 'border-white/[0.06] hover:bg-white/[0.06]' : 'border-black/[0.05] hover:bg-white/80'}`}
       >
-        <button
-          type="button"
-          onClick={openItem}
-          disabled={!canOpen}
-          className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer disabled:cursor-not-allowed"
-        >
+        <div className="flex flex-[1_1_55%] items-center gap-1.5 min-w-0 pr-1">
           <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={isUp} />
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className={`text-[12.5px] leading-tight font-extrabold ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>
-                {item.name || item.shortName || item.symbol}
-              </span>
-              {isFiveXEligible(item) && (
-                <span className="px-1.5 py-0.5 rounded-md bg-[#DCFCE7] text-[#15803D] text-[8px] font-extrabold shrink-0">5x</span>
-              )}
+            <div className="flex items-center gap-1 min-w-0">
+              <span className={`text-[11px] leading-none font-extrabold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{item.symbol}</span>
+              {isFiveXEligible(item) && <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>}
             </div>
-            <div className={`mt-1 text-[9px] font-medium ${isDark ? 'text-slate-400' : 'text-[#8A929F]'}`}>
-              {item.symbol} · {item.exchange}{mcapLabel ? ` · ${mcapLabel}` : ''}
-            </div>
+            <div className={`mt-1 text-[9px] leading-none opacity-65 whitespace-nowrap truncate ${isDark ? 'text-slate-300' : 'text-[#667085]'}`} title={item.name}>{item.name}</div>
           </div>
-        </button>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={openItem}
-            disabled={!canOpen}
-            className="text-right cursor-pointer min-w-[92px] disabled:cursor-not-allowed"
-          >
-            {canOpen ? (
-              <>
-                <div className={`text-[12px] font-extrabold font-mono tabular-nums ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>
-                  {item.currency}{item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </div>
-                <div className="mt-0.5 flex items-center justify-end gap-1.5 text-[9px] font-semibold font-mono tabular-nums">
-                  <span className={isUp ? 'text-[#16A34A]' : 'text-[#DC2626]'}>{isUp ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
-                  <span className={isDark ? 'text-slate-500' : 'text-[#A0A7B2]'}>· Vol {item.volume || '—'}</span>
-                </div>
-              </>
-            ) : <span className="text-[9.5px] font-semibold text-[#9CA3AF]">Quote unavailable</span>}
-          </button>
-          {chartValues.length > 1 && (
-            <svg viewBox="0 0 56 22" className="w-[54px] h-[25px] shrink-0" aria-label={`${item.name || item.symbol} recent price trend`}>
-              <polyline points={chartPoints} fill="none" stroke={isUp ? '#16A34A' : '#DC2626'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          )}
-
-          {showStar && !openRemote && (
-            <button
-              type="button"
-              onClick={() => (customStarToggle ? customStarToggle(item.id) : onToggleWatch(item.id))}
-              className={`p-1.5 rounded-xl cursor-pointer ${isDark ? 'hover:bg-white/8' : 'hover:bg-black/5'}`}
-              aria-label="Toggle watchlist"
-            >
-              <Star className={`w-4 h-4 ${isWatched ? 'fill-[#B0A024] text-[#B0A024]' : 'text-[#9CA3AF]'}`} />
-            </button>
-          )}
         </div>
-      </div>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_14px] items-center gap-x-1 sm:gap-x-1.5 shrink-0 w-[45%] sm:w-auto sm:grid-cols-[minmax(72px,auto)_minmax(44px,auto)_minmax(40px,auto)_14px] text-right font-mono tabular-nums">
+          <div className={`text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{canOpen ? `${item.currency}${item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</div>
+          <div className={`text-[8px] sm:text-[10px] font-extrabold whitespace-nowrap ${isUp ? 'text-emerald-600' : 'text-rose-600'}`}>{isUp ? '+' : ''}{item.changePercent.toFixed(2)}%</div>
+          <div className={`text-[8px] sm:text-[10px] font-semibold whitespace-nowrap ${isDark ? 'text-slate-400' : 'text-[#667085]'}`}>{item.volume || '—'}</div>
+          <ChevronRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 opacity-40 shrink-0" />
+        </div>
+        {showStar && !openRemote && (
+          <span
+            role="button"
+            onClick={(event) => { event.stopPropagation(); customStarToggle ? customStarToggle(item.id) : onToggleWatch(item.id); }}
+            className="p-1 rounded-md shrink-0"
+            aria-label="Toggle watchlist"
+          >
+            <Star className={`w-3.5 h-3.5 ${isWatched ? 'fill-[#B0A024] text-[#B0A024]' : 'text-[#9CA3AF]'}`} />
+          </span>
+        )}
+      </button>
     );
   };
 
