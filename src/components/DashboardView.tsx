@@ -795,6 +795,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               : 'bg-white border-[#E8EAF0] text-[#101828]'
           }`}
         >
+          <button type="button" onClick={() => setIndexPanelCollapsed((v) => !v)} aria-label={indexPanelCollapsed ? "Expand index overview" : "Collapse index overview"} title={indexPanelCollapsed ? "Expand panel" : "Collapse panel"} className={`sticky top-0 z-40 self-center -mb-2 w-9 h-4 rounded-b-lg flex items-center justify-center border border-t-0 ${isDark ? 'bg-[#0F1522] border-white/15 text-slate-300' : 'bg-white border-[#E8EAF0] text-slate-500'}`}><ChevronDown className={`w-3 h-3 transition-transform ${indexPanelCollapsed ? "rotate-180" : "rotate-0"}`} /></button>
           <div className={`sticky top-0 z-30 px-3 pt-2 pb-2 border-b shrink-0 ${isDark ? 'bg-[#0F1522] border-white/10' : 'bg-white border-[#E8EAF0]'}`}>
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0 flex-1">
@@ -808,7 +809,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <button type="button" onClick={() => setIndexPanelCollapsed((v) => !v)} aria-label={indexPanelCollapsed ? "Expand index overview" : "Collapse index overview"} title={indexPanelCollapsed ? "Expand" : "Collapse"} className={`w-7 h-7 rounded-md flex items-center justify-center ${isDark ? "hover:bg-white/10" : "hover:bg-black/5"}`}><ChevronDown className={`w-3.5 h-3.5 transition-transform ${indexPanelCollapsed ? "-rotate-90" : "rotate-0"}`} /></button>
                 <button type="button" onClick={() => onOpenInstrument(expandedIndex.id)} className="h-8 px-3 rounded-lg bg-gradient-to-br from-[#0B8D61] to-[#047857] text-white text-[10px] font-extrabold shadow-[0_3px_9px_rgba(5,150,105,0.22)] active:scale-[0.97]">Trade</button>
                 <button type="button" onClick={() => setOptionChainOpen(v => !v)} className={`text-[9px] font-bold whitespace-nowrap ${optionChainOpen ? 'text-emerald-600' : isDark ? 'text-slate-300' : 'text-slate-600'}`}>{optionChainOpen ? 'Hide chain' : 'Option Chain'}</button>
                 <button type="button" onClick={() => { setExpandedIndexId(null); setOptionChainOpen(false); }} className={`text-[9px] font-bold ${isDark ? 'text-slate-300' : 'text-slate-500'}`} aria-label="Close index overview">Close</button>
