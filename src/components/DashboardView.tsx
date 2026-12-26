@@ -471,8 +471,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     if (!expandedIndex) return [];
     const universe = assetInstruments.filter((item) => item.assetClass === activeAsset);
     if (universe.length === 0) return [];
-    const members = getIndexConstituents(expandedIndex, universe);
-    return members.length > 0 ? members : universe;
+    return getIndexConstituents(expandedIndex, universe);
   }, [expandedIndex, assetInstruments, activeAsset]);
 
   useEffect(() => {
@@ -730,6 +729,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </header>
 
+        {/* Crypto goes straight to its market screen; no constituent/index selector. */}
+        {activeAsset !== 'Crypto' && (
+        <>
         {/* Connected index selector — circle taps switch the panel below */}
         <div className="w-full pt-3 pb-1.5">
           <div className="relative w-full max-w-[390px] mx-auto px-2">
@@ -772,6 +774,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
         </div>
+        </>
+        )}
       </div>
 
       {actionContent}
@@ -1163,7 +1167,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       Volume shockers
                     </span>
                   </div>
-                  <button type="button" onClick={() => onOpenDrawer('allstocks')} className={`text-[11px] font-medium cursor-pointer ${isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'}`}>All</button>
+                  <button type="button" onClick={() => onOpenDrawer('allstocks')} className={`text-[11px] font-medium cursor-pointer ${isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'}`}>Show All</button>
                 </div>
                 <div className="px-3.5 py-0.5 overflow-x-auto no-scrollbar">
                   <div className="flex items-center gap-2 w-max">
