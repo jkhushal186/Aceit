@@ -844,7 +844,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <CandlestickChart className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                </div>
               </div>
               {liveIndexCandles.length >= 2 ? (
                 <LiveChart
