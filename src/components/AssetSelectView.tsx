@@ -106,16 +106,6 @@ const ASSET_ROWS: {
   renderIcon: () => React.ReactNode;
 }[] = [
   {
-    id: 'Real Estate',
-    label: 'Real Estate',
-    sub: 'REITs · Property · Land',
-    renderIcon: () => (
-      <span className="w-10 h-10 rounded-[13px] bg-gradient-to-br from-[#9A5A27] to-[#6B3518] text-[#FFF7ED] border border-[#D6A16E]/45 flex items-center justify-center shrink-0">
-        <Building2 className="w-5 h-5 stroke-[2.1]" />
-      </span>
-    ),
-  },
-  {
     id: 'Stocks',
     label: 'Stocks',
     sub: 'NSE · BSE · F&O',
@@ -132,6 +122,16 @@ const ASSET_ROWS: {
     renderIcon: () => (
       <span className="w-9 h-9 rounded-xl bg-[#064E3B] text-white flex items-center justify-center shrink-0">
         <Briefcase className="w-4.5 h-4.5 stroke-[2.2]" />
+      </span>
+    ),
+  },
+  {
+    id: 'Real Estate',
+    label: 'Real Estate',
+    sub: 'REITs · Property · Land',
+    renderIcon: () => (
+      <span className="w-10 h-10 rounded-[13px] bg-gradient-to-br from-[#9A5A27] to-[#6B3518] text-[#FFF7ED] border border-[#D6A16E]/45 flex items-center justify-center shrink-0">
+        <Building2 className="w-5 h-5 stroke-[2.1]" />
       </span>
     ),
   },
