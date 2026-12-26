@@ -246,35 +246,38 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(237,239,217,0.72)_0%,rgba(237,239,217,0.28)_34%,rgba(237,239,217,0.65)_60%,rgba(237,239,217,0.92)_100%)]" />
         </div>
 
-        {/* Daily-performance treemap fills the entire backdrop behind and below the logo */}
+        {/* Premium square-tile market mosaic across the full upper backdrop */}
         <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden" aria-hidden="true">
-          <div className="absolute inset-0 grid grid-cols-12 grid-rows-8 gap-[2px] p-[2px] opacity-45">
-            {marketHeatmap.slice(0, 36).map((item, index) => {
+          <div className="absolute inset-0 flex flex-wrap content-start justify-center gap-[5px] p-2 sm:gap-2 sm:p-3 opacity-[0.88]">
+            {marketHeatmap.slice(0, 44).map((item) => {
               const move = Math.abs(item.changePercent);
+              const tileSize = move >= 5 ? 3 : move >= 2.5 ? 2 : 1;
               const positive = item.changePercent >= 0;
-              const colSpan = Math.min(5, Math.max(2, 2 + Math.floor(Math.min(move, 8) / 2)));
-              const rowSpan = Math.min(4, Math.max(1, 1 + Math.floor(Math.min(move, 9) / 3)));
-              const intensity = Math.min(0.88, 0.24 + move * 0.14);
+              const intensity = Math.min(0.92, 0.30 + move * 0.13);
               return (
                 <div
                   key={item.symbol}
-                  className="relative flex min-w-0 flex-col items-center justify-center overflow-hidden rounded-[2px]"
+                  className="relative flex shrink-0 flex-col items-center justify-center overflow-hidden rounded-[9px] border border-white/55 shadow-[0_5px_18px_rgba(15,23,42,0.10)] backdrop-blur-[2px]"
                   style={{
-                    gridColumn: `span ${colSpan}`,
-                    gridRow: `span ${rowSpan}`,
-                    backgroundColor: positive
-                      ? `rgba(5,150,105,${intensity})`
-                      : `rgba(225,29,72,${intensity})`,
-                    opacity: 0.58 + Math.min(0.42, move * 0.08),
+                    width: `calc(${tileSize} * (clamp(48px, 12vw, 66px)) + ${(tileSize - 1) * 5}px)`,
+                    height: `calc(${tileSize} * (clamp(48px, 12vw, 66px)) + ${(tileSize - 1) * 5}px)`,
+                    background: positive
+                      ? `linear-gradient(145deg, rgba(5,150,105,${intensity}), rgba(6,78,59,${Math.max(0.22, intensity * 0.68)}))`
+                      : `linear-gradient(145deg, rgba(225,29,72,${intensity}), rgba(136,19,55,${Math.max(0.22, intensity * 0.68)}))`,
+                    boxShadow: positive
+                      ? "inset 0 1px 0 rgba(255,255,255,.34), 0 5px 18px rgba(5,150,105,.12)"
+                      : "inset 0 1px 0 rgba(255,255,255,.34), 0 5px 18px rgba(225,29,72,.12)",
                   }}
                 >
-                  <span className="text-[8px] sm:text-[9px] font-black tracking-tight text-[#102018] truncate max-w-full px-1">{item.symbol}</span>
-                  <span className="text-[7px] sm:text-[8px] font-extrabold text-[#102018] whitespace-nowrap">{item.changePercent > 0 ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
+                  <span className="text-[8px] sm:text-[9px] font-extrabold tracking-[-0.02em] text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,.45)] truncate max-w-full px-1">{item.symbol}</span>
+                  <span className="text-[9px] sm:text-[10px] font-black tabular-nums text-white drop-shadow-[0_1px_2px_rgba(0,0,0,.5)] whitespace-nowrap">{item.changePercent > 0 ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
+                  <div className="absolute inset-x-2 top-1 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent" />
                 </div>
               );
             })}
           </div>
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(237,239,217,0.16)_0%,rgba(237,239,217,0.32)_38%,rgba(237,239,217,0.78)_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_34%,rgba(237,239,217,0.10)_0%,rgba(237,239,217,0.34)_55%,rgba(237,239,217,0.78)_100%)]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0B1B17]/[0.04] via-[#EDEFD9]/[0.12] to-[#EDEFD9]/[0.74]" />
           {marketHeatmap.length === 0 && (
             <div className="absolute top-3 right-3 text-[8px] font-bold tracking-[0.12em] text-[#647067]">LIVE MARKET DATA CONNECTING</div>
           )}
