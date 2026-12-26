@@ -491,7 +491,15 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     change: 0,
     changePercent: 0,
     volume: '$39.5B',
-    currency: '
+    currency: '$',
+    badgeKey: 'usdt',
+    lotSize: 1,
+    yahooSymbol: 'USDT-USD',
+    marketCap: 169.836,
+    history: generateCandles(0.9995, 0.00015, 42, 12),
+  },
+  {
+    id: 'us-nvda',
     symbol: 'NVDA',
     name: 'NVIDIA Corporation',
     shortName: 'NVIDIA',
