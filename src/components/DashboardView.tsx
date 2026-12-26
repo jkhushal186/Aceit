@@ -799,7 +799,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
           <div className={`mx-3 mt-1 mb-1 flex items-center gap-2 text-[9px] font-bold ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
             <span className="uppercase tracking-[0.12em] opacity-60 shrink-0">Momentum</span>
-            <span className={expandedBreadth.advPct >= expandedBreadth.decPct ? 'text-emerald-600' : 'text-rose-600'}>{expandedBreadth.advPct >= expandedBreadth.decPct ? 'Bullish' : 'Bearish'}</span>
             <div className={`h-[3px] flex-1 rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-black/8'}`}>
               <div className={`h-full rounded-full ${expandedBreadth.advPct >= expandedBreadth.decPct ? 'bg-gradient-to-r from-emerald-400 to-emerald-600' : 'bg-gradient-to-r from-rose-400 to-rose-600'}`} style={{ width: `${Math.max(5, Math.min(100, expandedBreadth.advPct))}%` }} />
             </div>
