@@ -1044,6 +1044,8 @@ export const Drawers: React.FC<DrawersProps> = ({
                     activeList && onToggleWatchInList
                       ? (id) => onToggleWatchInList(activeList.id, id)
                       : undefined,
+                    false,
+                    wlSortKey === 'marketCap',
                   ),
                 )
               )}
