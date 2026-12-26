@@ -89,6 +89,7 @@ interface DashboardViewProps {
   onToggleCryptoDark?: () => void;
   rocketPositions?: RocketPositionRow[];
   onSquareOffAll?: () => void;
+  actionContent?: React.ReactNode;
 }
 
 interface FanToolItem {
@@ -347,6 +348,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onToggleCryptoDark,
   rocketPositions = [],
   onSquareOffAll,
+  actionContent,
 }) => {
   const GRID_BTN_STORAGE_KEY = 'ace_it_grid_btn_color_v1';
   const GRID_COLOR_SWATCHES = [
@@ -763,6 +765,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
       </div>
+
+      {actionContent}
 
       {/* Full-screen Index Constituents Panel (Stocks ONLY) */}
       {expandedIndex && (
