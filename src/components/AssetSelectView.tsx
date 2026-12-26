@@ -16,6 +16,7 @@ import { AceCrest, AceWordmark } from './AceLogo';
 interface AssetSelectViewProps {
   selectedAsset: AssetClass;
   onSelectAsset: (asset: AssetClass) => void;
+  marketHeatmap: { symbol: string; changePercent: number }[];
 }
 
 const LAUNCH_DELAY_MS = 820;
@@ -195,6 +196,7 @@ const LIABILITY_ROWS = [
 export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
   selectedAsset,
   onSelectAsset,
+  marketHeatmap,
 }) => {
   const [tab, setTab] = useState<'assets' | 'liabilities'>('assets');
   const [expandedLiability, setExpandedLiability] = useState<string | null>(null);
@@ -249,8 +251,26 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 pt-[max(env(safe-area-inset-top,20px),28px)] pb-6 min-h-[240px]"
+          className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 pt-[max(env(safe-area-inset-top,20px),28px)] pb-6 min-h-[240px] overflow-hidden"
         >
+          {/* Live daily market heatmap — deliberately confined to this top brand area */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[78%] grid grid-cols-6 grid-rows-3 gap-[2px] opacity-[0.24]" aria-hidden="true">
+            {marketHeatmap.slice(0, 18).map((item) => {
+              const positive = item.changePercent >= 0;
+              const intensity = Math.min(0.78, 0.22 + Math.abs(item.changePercent) * 0.12);
+              return (
+                <div key={item.symbol} className="relative flex flex-col items-center justify-center overflow-hidden" style={{ backgroundColor: positive ? `rgba(16,185,129,${intensity})` : `rgba(225,29,72,${intensity})` }}>
+                  <span className="text-[8px] font-black tracking-tight text-[#111827]">{item.symbol}</span>
+                  <span className="text-[7px] font-bold text-[#111827]">{item.changePercent > 0 ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[85%] bg-gradient-to-b from-[#EDEFD9]/10 via-[#EDEFD9]/25 to-[#EDEFD9] z-[1]" />
+          {marketHeatmap.length === 0 && (
+            <div className="absolute top-3 right-3 z-[2] text-[8px] font-bold tracking-[0.12em] text-[#647067]">LIVE MARKET DATA CONNECTING</div>
+          )}
+          <div className="relative z-[2] flex flex-col items-center">
           <AceCrest
             className="w-[72px] h-[90px] drop-shadow-[0_6px_14px_rgba(13,14,18,0.08)]"
             leftRayColor="#9C223B"
@@ -258,6 +278,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           />
           <div className="mt-2">
             <AceWordmark size="lg" />
+          </div>
           </div>
         </motion.div>
 
