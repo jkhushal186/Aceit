@@ -792,7 +792,7 @@ export const Drawers: React.FC<DrawersProps> = ({
                       <Icon className="w-4 h-4" />
                     </span>
                     <div className="min-w-0">
-                      <div className="text-[13px] font-bold text-[#0D0E12] leading-tight">
+                      <div className="text-[14px] font-bold text-[#101828] leading-tight">
                         {item.label}
                       </div>
                       <div className="text-[10.5px] text-[#6B7280] leading-tight truncate mt-0.5">
@@ -1997,10 +1997,11 @@ export const Drawers: React.FC<DrawersProps> = ({
         };
 
         return (
-          <div className="space-y-3.5">
-            {/* Profile Identity Card with Email-Linked Person Avatar */}
-            <div className="bg-white rounded-2xl p-4 border border-black/6 flex items-center gap-3 shadow-xs">
-              <div className="relative w-13 h-13 rounded-full p-[2px] bg-gradient-to-br from-[#16A34A] via-[#38BDF8] to-[#0F766E] shrink-0">
+          <div className="space-y-5">
+            {/* Apple-inspired Account identity */}
+            <div className="relative overflow-hidden bg-gradient-to-br from-white via-[#F8FAFC] to-[#E8EDF5] rounded-[26px] p-5 border border-white flex items-center gap-4 shadow-[0_14px_36px_rgba(15,23,42,0.09),inset_0_1px_0_white]">
+              <div className="pointer-events-none absolute -right-8 -top-10 w-36 h-36 rounded-full bg-gradient-to-br from-sky-100/70 to-violet-100/60 blur-2xl" />
+              <div className="relative z-10 w-[62px] h-[62px] rounded-full p-[2px] bg-gradient-to-br from-[#60A5FA] via-[#A78BFA] to-[#34D399] shrink-0 shadow-[0_5px_18px_rgba(59,130,246,0.22)]">
                 <div className="w-full h-full rounded-full overflow-hidden bg-[#6B0F33] text-white flex items-center justify-center font-bold text-[17px]">
                   {avatarUrl && !avatarFailed ? (
                     <img
@@ -2028,9 +2029,9 @@ export const Drawers: React.FC<DrawersProps> = ({
                   </label>
                 )}
               </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <div className="text-[15px] font-bold text-[#0D0E12] truncate">
+              <div className="relative z-10 min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <div className="text-[17px] font-extrabold tracking-tight text-[#101828] truncate">
                     {displayName}
                   </div>
                   <span
@@ -2043,7 +2044,7 @@ export const Drawers: React.FC<DrawersProps> = ({
                     {isGuest ? 'Guest' : 'KYC Active'}
                   </span>
                 </div>
-                <div className="text-[11px] text-[#6B7280] truncate mt-0.5">
+                <div className="text-[12px] text-[#667085] truncate mt-1">
                   {isGuest
                     ? 'Complete PAN & KYC to activate full investing'
                     : userProfile.email || `+91 ${userProfile.phone}`}
@@ -2053,7 +2054,7 @@ export const Drawers: React.FC<DrawersProps> = ({
 
             {/* Digital PAN Card Preview showing Person Photo linked to Login Mail */}
             {!isGuest && (
-              <div className="relative overflow-hidden rounded-2xl p-3.5 bg-gradient-to-br from-[#CBE8F6] via-[#DFF2FA] to-[#B7DDF0] border border-[#0369A1]/20 shadow-sm text-[#0C4A6E]">
+              <div className="relative overflow-hidden rounded-[24px] p-4 bg-gradient-to-br from-[#DCEBFA] via-[#E9F2FC] to-[#C8DDF4] border border-white shadow-[0_12px_28px_rgba(34,84,135,0.13),inset_0_1px_0_white] text-[#123B5D]">
                 <div className="flex items-start justify-between gap-2 pb-2 border-b border-[#0369A1]/15">
                   <div>
                     <div className="text-[8.5px] font-extrabold tracking-widest uppercase text-[#075985]">
@@ -2132,7 +2133,7 @@ export const Drawers: React.FC<DrawersProps> = ({
                   onClose();
                   onStartOnboarding();
                 }}
-                className="w-full h-11 rounded-xl bg-[#8E2E42] hover:bg-[#7A2537] text-white font-bold text-[13px] cursor-pointer transition-colors"
+                className="w-full h-12 rounded-2xl bg-gradient-to-b from-[#1677E8] to-[#075CC7] hover:brightness-105 text-white font-bold text-[13px] shadow-[0_8px_20px_rgba(22,119,232,0.22),inset_0_1px_0_rgba(255,255,255,0.3)] cursor-pointer transition-all active:scale-[0.985]"
               >
                 Complete Sign Up &amp; KYC
               </button>
@@ -2143,15 +2144,15 @@ export const Drawers: React.FC<DrawersProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAccountDetails(false)}
-                  className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#6B7280] hover:text-[#0D0E12] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white border border-[#E4E7EC] text-[12px] font-bold text-[#344054] hover:bg-[#F8FAFC] cursor-pointer shadow-sm"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>Back to Account</span>
                 </button>
 
                 {/* Account & Demat Details */}
-                <div className="bg-white rounded-2xl border border-black/6 overflow-hidden shadow-xs">
-                  <div className="px-3.5 py-2 bg-[#FAFBF2] border-b border-black/6 text-[10.5px] font-extrabold uppercase tracking-wider text-[#6B7280]">
+                <div className="bg-white rounded-[22px] border border-[#E5E7EB] overflow-hidden shadow-[0_8px_24px_rgba(15,23,42,0.055)]">
+                  <div className="px-4 py-3 bg-[#F8FAFC] border-b border-[#EAECF0] text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#667085]">
                     Account Details
                   </div>
                   <div className="divide-y divide-black/5">
@@ -2164,9 +2165,9 @@ export const Drawers: React.FC<DrawersProps> = ({
                       { label: 'Email', value: userProfile?.email || 'Not Linked' },
                       { label: 'Segments', value: 'NSE · BSE · F&O · CRYPTO' },
                     ].map((row) => (
-                      <div key={row.label} className="flex items-center justify-between px-3.5 py-2 gap-2">
-                        <span className="text-[11.5px] text-[#6B7280]">{row.label}</span>
-                        <span className="text-[11.5px] font-bold text-[#0D0E12] font-mono tabular-nums truncate">
+                      <div key={row.label} className="flex items-center justify-between px-4 py-3 gap-3">
+                        <span className="text-[12px] text-[#667085]">{row.label}</span>
+                        <span className="text-[12px] font-semibold text-[#101828] font-mono tabular-nums truncate">
                           {row.value}
                         </span>
                       </div>
@@ -2201,16 +2202,16 @@ export const Drawers: React.FC<DrawersProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAccountDetails(true)}
-                className="w-full bg-white rounded-2xl px-3.5 py-3 border border-black/6 shadow-xs flex items-center gap-3 hover:bg-[#FAFBF2] active:scale-[0.99] transition-all cursor-pointer text-left"
+                className="w-full bg-white rounded-[20px] px-4 py-4 border border-[#E4E7EC] shadow-[0_8px_22px_rgba(15,23,42,0.055)] flex items-center gap-3.5 hover:bg-[#F8FAFC] active:scale-[0.99] transition-all cursor-pointer text-left"
               >
-                <div className="w-9 h-9 rounded-xl bg-[#EDEFD9] text-[#0D0E12] flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-[15px] bg-gradient-to-br from-[#E8F1FF] to-[#D9E8FF] text-[#1769C2] flex items-center justify-center shrink-0">
                   <UserRound className="w-4.5 h-4.5" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-[13px] font-bold text-[#0D0E12] leading-tight">
                     Account Details
                   </div>
-                  <div className="text-[10.5px] text-[#6B7280] mt-0.5 truncate">
+                  <div className="text-[11px] text-[#667085] mt-1 truncate">
                     Personal · Demat · PAN · Bank &amp; Nominee
                   </div>
                 </div>
@@ -2219,9 +2220,9 @@ export const Drawers: React.FC<DrawersProps> = ({
             )}
 
             {/* Market Workspace Selector */}
-            <div className="space-y-2">
-              <div className="text-[11px] font-semibold text-[#6B7280] px-1">
-                Active Market Workspace
+            <div className="space-y-3">
+              <div className="text-[10px] font-extrabold tracking-[0.13em] uppercase text-[#667085] px-1">
+                Market Workspace
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {(['Stocks', 'Crypto', 'MF/ETF', 'US Stocks', 'Real Estate'] as AssetClass[]).map((cls) => (
@@ -2232,12 +2233,12 @@ export const Drawers: React.FC<DrawersProps> = ({
                       onSwitchAsset(cls);
                       onClose();
                     }}
-                    className={`h-10 rounded-xl text-[12px] font-semibold border cursor-pointer transition-colors ${
+                    className={`h-11 rounded-[15px] text-[12px] font-bold border cursor-pointer transition-all shadow-sm ${
                       activeAsset === cls
                         ? isDark
                           ? 'bg-[#4ADE80] text-[#052E16] border-[#4ADE80]'
                           : 'bg-[#0D0E12] text-white border-[#0D0E12]'
-                        : 'bg-white text-[#0D0E12] border-black/10 hover:bg-black/5'
+                         : cls === 'Real Estate' ? 'col-span-2 bg-gradient-to-r from-[#FFF7ED] to-[#F5E8D8] text-[#75421F] border-[#E7C9A5] shadow-[0_5px_16px_rgba(120,75,35,0.08)]' : 'bg-white text-[#344054] border-[#E4E7EC] hover:bg-[#F8FAFC]'
                     }`}
                   >
                     {cls}
@@ -2249,7 +2250,7 @@ export const Drawers: React.FC<DrawersProps> = ({
             <button
               type="button"
               onClick={onSignOut}
-              className="w-full h-11 rounded-xl border border-[#8E2E42]/40 text-[#E11D48] font-bold text-[13px] flex items-center justify-center gap-2 hover:bg-[#8E2E42]/10 cursor-pointer"
+              className="w-full h-12 rounded-[18px] border border-[#FECACA] bg-white text-[#DC2626] font-bold text-[13px] flex items-center justify-center gap-2 hover:bg-[#FEF2F2] cursor-pointer transition-colors"
             >
               <LogOut className="w-4 h-4" />
               <span>Return to Welcome Screen</span>
@@ -3667,7 +3668,7 @@ export const Drawers: React.FC<DrawersProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 backdrop-blur-[2px] animate-fade-in"
+      className={`fixed inset-0 z-50 flex justify-center animate-fade-in ${activeDrawer === 'profile' ? 'items-stretch bg-[#F2F2F7]/95 backdrop-blur-xl' : 'items-end bg-black/45 backdrop-blur-[2px]'}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           setActiveMenuItem(null);
@@ -3677,16 +3678,16 @@ export const Drawers: React.FC<DrawersProps> = ({
       }}
     >
       <div
-        className={`w-full max-w-[540px] rounded-t-[28px] shadow-2xl flex flex-col overflow-hidden animate-sheet-up border-t ${
+        className={`w-full shadow-2xl flex flex-col overflow-hidden border ${activeDrawer === 'profile' ? 'max-w-none h-[100dvh] rounded-none animate-fade-in border-white/70' : 'max-w-[540px] rounded-t-[28px] animate-sheet-up border-t'} ${
           isDark
             ? 'ace-dark-sheet bg-[#0F141E] border-white/10'
             : 'bg-[#F5F6E8] border-black/10'
         } ${
-          isMenuSheet ? 'h-[40dvh] min-h-[300px] max-h-[370px]' : 'max-h-[84dvh]'
+          activeDrawer === 'profile' ? 'h-[100dvh] max-h-[100dvh]' : isMenuSheet ? 'h-[40dvh] min-h-[300px] max-h-[370px]' : 'max-h-[84dvh]'
         }`}
       >
-        <div className={`w-10 h-1 rounded-full mx-auto mt-2.5 mb-1 shrink-0 ${isDark ? 'bg-white/20' : 'bg-black/15'}`} />
-        <div className={`flex items-center justify-between px-4 py-2 border-b shrink-0 ${isDark ? 'border-white/10' : 'border-black/8'}`}>
+        {activeDrawer !== 'profile' && <div className={`w-10 h-1 rounded-full mx-auto mt-2.5 mb-1 shrink-0 ${isDark ? 'bg-white/20' : 'bg-black/15'}`} />}
+        <div className={`flex items-center justify-between px-5 py-3.5 pt-[max(env(safe-area-inset-top,14px),14px)] border-b shrink-0 ${isDark ? 'border-white/10 bg-[#0F141E]' : activeDrawer === 'profile' ? 'border-[#E5E7EB] bg-white/85 backdrop-blur-xl' : 'border-black/8'}`}>
           <h2 className={`text-[15.5px] font-bold ${isDark ? 'text-slate-100' : 'text-[#0D0E12]'}`}>
             {activeDrawer === 'sector' && selectedSector
               ? selectedSector.name
@@ -3716,7 +3717,7 @@ export const Drawers: React.FC<DrawersProps> = ({
           </button>
         </div>
 
-        <div className={`flex-1 overflow-y-auto px-4 py-2.5 pb-5 ${isDark ? 'thin-scrollbar-dark' : 'thin-scrollbar'}`}>
+        <div className={`flex-1 overflow-y-auto px-5 py-5 pb-[max(env(safe-area-inset-bottom,24px),28px)] ${isDark ? 'thin-scrollbar-dark' : 'thin-scrollbar'} ${activeDrawer === 'profile' ? 'bg-[#F2F2F7]' : ''}`}>
           {renderContent()}
         </div>
       </div>
