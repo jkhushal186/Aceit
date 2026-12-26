@@ -1054,8 +1054,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           aria-label="Open watchlist"
         >
           {!isDark && (
-            <span className="pointer-events-none absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-white/95 via-white/35 to-transparent" />
-            <span className="pointer-events-none absolute -top-4 left-5 h-8 w-20 rotate-[-24deg] rounded-full bg-white/55 blur-lg" />
+            <>
+              <span className="pointer-events-none absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-white/95 via-white/35 to-transparent" />
+              <span className="pointer-events-none absolute -top-4 left-5 h-8 w-20 rotate-[-24deg] rounded-full bg-white/55 blur-lg" />
+            </>
           )}
           <span
             className={`relative z-10 w-[28px] h-[28px] rounded-full flex items-center justify-center shadow-[0_3px_8px_rgba(13,14,18,0.22)] group-hover:scale-106 transition-transform shrink-0 ${
