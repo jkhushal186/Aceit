@@ -3640,22 +3640,15 @@ export const Drawers: React.FC<DrawersProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex justify-center animate-fade-in ${activeDrawer === 'profile' ? 'items-stretch bg-[#F2F2F7]/95 backdrop-blur-xl' : 'items-end bg-black/45 backdrop-blur-[2px]'}`}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          setActiveMenuItem(null);
-          setShowAccountDetails(false);
-          onClose();
-        }
-      }}
+      className={`relative z-20 w-full flex justify-center px-2 pb-2 animate-fade-in ${activeDrawer === 'profile' ? 'items-stretch bg-[#F2F2F7]/95 backdrop-blur-xl' : 'items-end bg-black/45 backdrop-blur-[2px]'}`}
     >
       <div
-        className={`w-full shadow-2xl flex flex-col overflow-hidden border ${activeDrawer === 'profile' ? 'max-w-none h-[100dvh] rounded-none animate-fade-in border-white/70' : 'max-w-[540px] rounded-t-[28px] animate-sheet-up border-t'} ${
+        className={`w-full max-w-[540px] max-h-[70dvh] shadow-lg flex flex-col overflow-hidden border rounded-2xl ${activeDrawer === 'profile' ? 'animate-fade-in border-white/70' : 'animate-fade-in border-t'} ${
           isDark
             ? 'ace-dark-sheet bg-[#0F141E] border-white/10'
             : 'bg-[#F5F6E8] border-black/10'
         } ${
-          activeDrawer === 'profile' ? 'h-[100dvh] max-h-[100dvh]' : isMenuSheet ? 'h-[40dvh] min-h-[300px] max-h-[370px]' : 'max-h-[84dvh]'
+          activeDrawer === 'profile' ? 'max-h-[70dvh]' : isMenuSheet ? 'min-h-[240px] max-h-[40dvh]' : 'max-h-[70dvh]'
         }`}
       >
         {activeDrawer !== 'profile' && <div className={`w-10 h-1 rounded-full mx-auto mt-2.5 mb-1 shrink-0 ${isDark ? 'bg-white/20' : 'bg-black/15'}`} />}
