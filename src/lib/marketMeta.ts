@@ -326,21 +326,12 @@ export function getIndexConstituents(
     if (matched.length > 0) return matched;
   }
 
-  // For Crypto top-5 story rings: group by sector peers first, fallback to full crypto list
-  if (index.assetClass === 'Crypto') {
-    const peers = index.sector
-      ? assetInstruments.filter((i) => i.sector === index.sector)
-      : [];
-    return peers.length >= 3 ? peers : assetInstruments;
+  // Never imply that every instrument is a constituent of an unrelated index.
+  // Only return an explicitly mapped membership list or a real same-category peer group.
+  if (index.assetClass === 'Crypto' || index.assetClass === 'MF/ETF' || index.assetClass === 'US Stocks') {
+    if (!index.sector) return [];
+    return assetInstruments.filter((i) => i.sector === index.sector);
   }
 
-  // For MF/ETF top-5 story rings: group by category/sector
-  if (index.assetClass === 'MF/ETF') {
-    const peers = index.sector
-      ? assetInstruments.filter((i) => i.sector === index.sector)
-      : [];
-    return peers.length >= 3 ? peers : assetInstruments;
-  }
-
-  return assetInstruments;
+  return [];
 }
