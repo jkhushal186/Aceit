@@ -189,8 +189,8 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
         </div>
       </header>
 
-      {/* Scrollable Clean Workspace */}
-      <div className="flex-1 overflow-y-auto px-4 sm:px-6 pt-4 pb-[max(env(safe-area-inset-bottom,24px),28px)]">
+      {/* Scrollable listings workspace — holdings dock stays outside this scroll area */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 pt-4 pb-5">
         <div className="max-w-4xl mx-auto space-y-4">
           {/* Search Input */}
           <div className="relative">
@@ -363,7 +363,9 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
             </div>
           )}
             </>
-          <section className="sticky bottom-0 z-30 -mx-4 sm:-mx-6 mt-6 px-4 sm:px-6 pt-3 pb-3 border-t border-[#E7E5E0] bg-[#FAF9F5]/96 backdrop-blur-2xl shadow-[0_-12px_30px_rgba(28,25,23,0.09)]">
+      </div>
+      </div>
+      <section className="shrink-0 z-30 px-4 sm:px-6 pt-3 pb-[max(env(safe-area-inset-bottom,10px),10px)] border-t border-[#E7E5E0] bg-[#FAF9F5]/98 backdrop-blur-2xl shadow-[0_-12px_30px_rgba(28,25,23,0.09)]">
             <div className="flex items-center justify-between gap-3 mb-2">
               <div className="min-w-0 flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-[#EEE6DA] text-[#795333] flex items-center justify-center"><Building2 className="w-4 h-4" /></div>
@@ -384,9 +386,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
               </form>
             </div>
             <p className="mt-1 text-[9px] text-[#A1988C]">Official property details appear after state registry and OTP verification integration.</p>
-          </section>
-        </div>
-      </div>
+      </section>
 
       {/* Simple Property Detail Modal */}
       {selected && (
