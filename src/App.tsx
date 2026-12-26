@@ -879,6 +879,7 @@ export default function App() {
             fanOpen={fanOpen}
             onToggleFan={setFanOpen}
             onOpenInstrument={handleOpenInstrument}
+            onQuickTrade={handleQuickTrade}
             onOpenStory={(id) => setStoryInstrumentId(id)}
             onOpenDrawer={(drawer) => setActiveDrawer(drawer)}
             onGoToAssets={() => setScreen('assets')}
