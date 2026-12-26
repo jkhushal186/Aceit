@@ -71,6 +71,22 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
   const [owned, setOwned] = useState<OwnedProperty[]>(() => { try { const v = JSON.parse(localStorage.getItem('ace_it_owned_v1') || '[]'); return Array.isArray(v) ? v.map((p: any) => ({ id: String(p.id || `owned-${Date.now()}`), listingId: p.listingId, name: String(p.name || ''), category: p.category, location: p.location, city: p.city, quantity: Number(p.quantity || p.units || 1), averagePrice: Number(p.averagePrice || 0), totalValue: Number(p.totalValue || 0), registrationNo: p.registrationNo, reraNo: p.reraNo, units: p.units })) : []; } catch { return []; } });
   useEffect(() => { try { localStorage.setItem('ace_it_owned_v1', JSON.stringify(owned)); } catch { onNotify?.('Could not save holdings'); } }, [owned]);
   const [showLandForm, setShowLandForm] = useState(false);
+  const [sellTarget, setSellTarget] = useState<OwnedProperty | null>(null);
+  const [sellQuantity, setSellQuantity] = useState('1');
+  const confirmSell = () => {
+    if (!sellTarget) return;
+    const held = Math.max(1, Number(sellTarget.quantity || 1));
+    const qty = Number(sellQuantity);
+    if (!Number.isInteger(qty) || qty < 1 || qty > held) { onNotify?.('Enter a valid quantity to sell.'); return; }
+    setOwned((prev) => prev.flatMap((p) => {
+      if (p.id !== sellTarget.id) return [p];
+      const remaining = held - qty;
+      if (remaining === 0) return [];
+      return [{ ...p, quantity: remaining, totalValue: (p.totalValue || 0) * remaining / held }];
+    }));
+    setSellTarget(null); setSellQuantity('1');
+    onNotify?.(qty === held ? `${sellTarget.name} removed from holdings (demo sale).` : `${qty} unit(s) sold from ${sellTarget.name} (demo portfolio).`);
+  };
   const [landForm, setLandForm] = useState({ name: '', registrationNo: '', reraNo: '', mobile: '', area: '', location: '', city: '', value: '' });
   const addPhysicalLand = () => {
     if (!landForm.name.trim() || !landForm.registrationNo.trim() || !landForm.mobile.trim()) { onNotify?.('Enter property name, registration number and registered mobile.'); return; }
@@ -394,7 +410,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
                 <article key={p.id} className="min-w-0 rounded-xl bg-[#FAFCFA] border border-[#E3EAE5] px-3.5 py-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#39765B]">{p.category || 'Property'}</span>
-                    <span className="text-[9px] font-bold rounded-full bg-[#E8F3EE] text-[#176B4D] px-2 py-1">Owned</span>
+                    <span className="text-[9px] font-bold rounded-full bg-[#E8F3EE] text-[#176B4D] px-2 py-1">Owned</span>\n                    <button type="button" onClick={() => { setSellTarget(p); setSellQuantity(String(Math.max(1, Number(p.quantity || 1)))); }} className="text-[10px] font-bold rounded-lg border border-[#E7C9C5] bg-white text-[#B42318] px-2.5 py-1 hover:bg-[#FFF5F4]">Sell</button>
                   </div>
                   <div className="mt-1 text-[12px] font-bold text-[#252D28] truncate">{p.name}</div>
                   <div className="mt-0.5 text-[10px] text-[#7C8780] truncate">{p.location ? `${p.location}, ${p.city || ''}` : 'Real estate investment'}</div>
@@ -413,7 +429,18 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
       </section>
 
 
-      {showLandForm && (
+
+      {sellTarget && (
+        <div className="fixed inset-0 z-[70] bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setSellTarget(null)}>
+          <div className="w-full max-w-[400px] rounded-t-[22px] sm:rounded-[22px] bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#B42318]">Portfolio action</p><h3 className="text-[18px] font-bold mt-1">Sell holding</h3><p className="text-[12px] text-[#78716C] mt-1">{sellTarget.name}</p></div><button type="button" onClick={() => setSellTarget(null)} className="w-8 h-8 rounded-full hover:bg-[#F5F5F4] flex items-center justify-center"><X className="w-4 h-4"/></button></div>
+            <div className="mt-4"><label className="text-[11px] font-semibold text-[#57534E]">Quantity to sell (held: {Math.max(1, Number(sellTarget.quantity || 1))})</label><input type="number" min="1" max={Math.max(1, Number(sellTarget.quantity || 1))} step="1" value={sellQuantity} onChange={(e) => setSellQuantity(e.target.value)} className="mt-1 w-full h-11 rounded-lg border border-[#E7E5E0] px-3 text-[13px] outline-none focus:border-[#B42318]"/></div>
+            <p className="mt-3 rounded-lg bg-[#FFF7F6] p-3 text-[10.5px] leading-relaxed text-[#8D514B]">This updates your demo holdings only. It does not place a real property or market sell order.</p>
+            <div className="mt-4 flex gap-2"><button type="button" onClick={() => setSellTarget(null)} className="flex-1 h-10 rounded-lg border border-[#E7E5E0] text-[12px] font-semibold">Cancel</button><button type="button" onClick={confirmSell} className="flex-1 h-10 rounded-lg bg-[#B42318] text-white text-[12px] font-bold hover:bg-[#912018]">Confirm Sell</button></div>
+          </div>
+        </div>
+      )}
+\n      {showLandForm && (
         <div className="fixed inset-0 z-[60] bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setShowLandForm(false)}>
           <div className="w-full max-w-[540px] max-h-[90dvh] overflow-y-auto rounded-t-[24px] sm:rounded-[22px] bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3 mb-4"><div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#176B4D]">My Holdings</p><h3 className="text-[19px] font-bold mt-1">Add Physical Land</h3><p className="text-[11px] text-[#78716C] mt-1">Enter registry identifiers to attach the land record.</p></div><button type="button" onClick={() => setShowLandForm(false)} className="w-8 h-8 rounded-full hover:bg-[#F5F5F4] flex items-center justify-center"><X className="w-4 h-4"/></button></div>
