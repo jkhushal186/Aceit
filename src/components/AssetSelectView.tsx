@@ -248,16 +248,16 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
 
         {/* Premium square-tile market mosaic across the full upper backdrop */}
         <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden" aria-hidden="true">
-          <div className="absolute inset-0 flex flex-wrap content-center items-center justify-center gap-[5px] p-2 sm:gap-2 sm:p-3 opacity-100">
-            {marketHeatmap.slice(0, 44).map((item) => {
+          <div className="absolute inset-0 flex flex-wrap content-center items-center justify-center gap-px p-px opacity-100">
+            {marketHeatmap.slice(0, 60).map((item) => {
               const move = Math.abs(item.changePercent);
               const tileSize = move >= 5 ? 3 : move >= 2.5 ? 2 : 1;
               const positive = item.changePercent >= 0;
-              const intensity = Math.min(0.92, 0.30 + move * 0.13);
+              const intensity = Math.min(0.94, 0.38 + move * 0.10);
               return (
                 <div
                   key={item.symbol}
-                  className="relative flex shrink-0 flex-col items-center justify-center overflow-hidden rounded-[9px] border border-white/55 shadow-[0_5px_18px_rgba(15,23,42,0.10)] backdrop-blur-[2px]"
+                  className="relative flex shrink-0 flex-col items-center justify-center overflow-hidden rounded-[5px] border border-white/25 shadow-[0_2px_9px_rgba(15,23,42,0.10)] backdrop-blur-[3px]"
                   style={{
                     width: tileSize === 1
                       ? "clamp(48px, 12vw, 66px)"
@@ -270,11 +270,11 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                         ? "calc(clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + 5px)"
                         : "calc(clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + 10px)",
                     background: positive
-                      ? `linear-gradient(145deg, rgba(5,150,105,${intensity}), rgba(6,78,59,${Math.max(0.22, intensity * 0.68)}))`
-                      : `linear-gradient(145deg, rgba(225,29,72,${intensity}), rgba(136,19,55,${Math.max(0.22, intensity * 0.68)}))`,
+                      ? `linear-gradient(135deg, rgba(52,211,153,${intensity * 0.78}) 0%, rgba(5,150,105,${intensity}) 48%, rgba(4,78,59,${Math.max(0.32, intensity * 0.82)}) 100%)`
+                      : `linear-gradient(135deg, rgba(251,113,133,${intensity * 0.78}) 0%, rgba(225,29,72,${intensity}) 48%, rgba(136,19,55,${Math.max(0.32, intensity * 0.82)}) 100%)`,
                     boxShadow: positive
-                      ? "inset 0 1px 0 rgba(255,255,255,.34), 0 5px 18px rgba(5,150,105,.12)"
-                      : "inset 0 1px 0 rgba(255,255,255,.34), 0 5px 18px rgba(225,29,72,.12)",
+                      ? "inset 0 1px 0 rgba(255,255,255,.30), inset 0 -8px 16px rgba(0,0,0,.10), 0 3px 10px rgba(5,150,105,.16)"
+                      : "inset 0 1px 0 rgba(255,255,255,.30), inset 0 -8px 16px rgba(0,0,0,.10), 0 3px 10px rgba(225,29,72,.16)",
                   }}
                 >
                   <span className="text-[8px] sm:text-[9px] font-extrabold tracking-[-0.02em] text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,.45)] truncate max-w-full px-1">{item.symbol}</span>
