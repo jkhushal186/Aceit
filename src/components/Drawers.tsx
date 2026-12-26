@@ -2578,203 +2578,56 @@ export const Drawers: React.FC<DrawersProps> = ({
       }
 
       case 'screener': {
-        const drilledSector = screenerSectorId
-          ? allSectors.find((s) => s.id === screenerSectorId) ?? null
-          : null;
-
         const indexPool = instruments;
-        const basePool =
-          screenerTab === 'gainers'
-            ? indexPool.filter((i) => i.changePercent >= 0)
-            : screenerTab === 'losers'
-            ? indexPool.filter((i) => i.changePercent < 0)
-            : indexPool;
-
-        const effectivePool = basePool;
-
-        const sortedList = sortInstruments(effectivePool, screenerSortKey, screenerSortDir);
-
-        const sortedSectors = [...allSectors].sort((a, b) => {
-          if (sectorListSort === 'chgDesc') return b.changePercent - a.changePercent;
-          if (sectorListSort === 'chgAsc') return a.changePercent - b.changePercent;
-          return a.name.localeCompare(b.name);
-        });
-
+        const basePool = screenerTab === 'gainers'
+          ? indexPool.filter((i) => i.changePercent >= 0)
+          : screenerTab === 'losers'
+          ? indexPool.filter((i) => i.changePercent < 0)
+          : indexPool;
+        const sortedList = sortInstruments(basePool, screenerSortKey, screenerSortDir);
+        const drilledSector = screenerSectorId ? allSectors.find((sec) => sec.id === screenerSectorId) ?? null : null;
+        const sectorTag = drilledSector ? SECTOR_ID_TO_TAG[drilledSector.id] : null;
+        const sectorMembers = drilledSector ? sortInstruments(indexPool.filter((item) => sectorTag && item.sector === sectorTag), screenerSortKey, screenerSortDir) : [];
+        const sortedSectors = [...allSectors].sort((a, b) => sectorListSort === 'chgDesc' ? b.changePercent - a.changePercent : sectorListSort === 'chgAsc' ? a.changePercent - b.changePercent : a.name.localeCompare(b.name));
         return (
           <div className="space-y-3">
-            {/* Tabs: All / Gainers / Losers / Sectors */}
             <div className="flex items-center gap-1 bg-black/5 p-1 rounded-xl">
-              {(
-                [
-                  ['all', `All stocks (${indexPool.length})`],
-                  ['gainers', 'Gainers'],
-                  ['losers', 'Losers'],
-                  ['sectors', 'Sectors'],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => {
-                    setScreenerTab(id);
-                    setScreenerSectorId(null);
-                    if (id === 'gainers') {
-                      setScreenerSortKey('changePercent');
-                      setScreenerSortDir('desc');
-                    } else if (id === 'losers') {
-                      setScreenerSortKey('changePercent');
-                      setScreenerSortDir('asc');
-                    }
-                  }}
-                  className={`flex-1 py-1.5 rounded-lg text-[10.5px] font-bold cursor-pointer whitespace-nowrap px-1 ${
-                    screenerTab === id
-                      ? 'bg-white text-[#0D0E12] shadow-sm'
-                      : 'text-[#6B7280]'
-                  }`}
-                >
-                  {label}
-                </button>
+              {([['all', `All stocks (${indexPool.length})`], ['gainers', 'Gainers'], ['losers', 'Losers'], ['sectors', 'Sectors']] as const).map(([id, label]) => (
+                <button key={id} type="button" onClick={() => { setScreenerTab(id); setScreenerSectorId(null); if (id === 'gainers') { setScreenerSortKey('changePercent'); setScreenerSortDir('desc'); } else if (id === 'losers') { setScreenerSortKey('changePercent'); setScreenerSortDir('asc'); } }} className={`flex-1 py-1.5 rounded-lg text-[10.5px] font-bold cursor-pointer whitespace-nowrap px-1 ${screenerTab === id ? 'bg-white text-[#0D0E12] shadow-sm' : 'text-[#6B7280]'}`}>{label}</button>
               ))}
             </div>
-
             {screenerTab === 'sectors' ? (
-              drilledSector ? (() => {
-                const tag = SECTOR_ID_TO_TAG[drilledSector.id];
-                const members = indexPool.filter((i) => (tag ? i.sector === tag : false));
-                const sortedMembers = sortInstruments(
-                  members,
-                  screenerSortKey,
-                  screenerSortDir,
-                );
-                return (
-                  <div className="space-y-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setScreenerSectorId(null)}
-                      className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#0F766E] cursor-pointer"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                      <span>All Sectors</span>
-                    </button>
-                    <div className="rounded-xl bg-white border border-black/8 px-3 py-2 flex items-center justify-between">
-                      <div>
-                        <div className="text-[13px] font-extrabold text-[#0D0E12]">{drilledSector.name}</div>
-                        <div className="text-[10px] text-[#6B7280]">
-                          {sortedMembers.length} {activeAsset} assets
-                        </div>
-                      </div>
-                      <span
-                        className={`text-[12px] font-mono font-extrabold ${
-                          drilledSector.changePercent >= 0 ? 'text-[#15803D]' : 'text-[#DC2626]'
-                        }`}
-                      >
-                        {drilledSector.changePercent >= 0 ? '+' : ''}
-                        {drilledSector.changePercent.toFixed(2)}%
-                      </span>
-                    </div>
-                    {renderSortBar(
-                      screenerSortKey,
-                      screenerSortDir,
-                      setScreenerSortKey,
-                      setScreenerSortDir,
-                    )}
-                    <div className="space-y-2">
-                      {sortedMembers.map((item) => renderInstrumentRow(item, true))}
-                    </div>
-                  </div>
-                );
-              })() : (
-                <div className="space-y-2.5">
-                  <div className="flex items-center gap-1.5">
-                    {(
-                      [
-                        ['chgDesc', 'Top % ↓'],
-                        ['chgAsc', 'Weak % ↑'],
-                        ['name', 'Name A–Z'],
-                      ] as const
-                    ).map(([id, label]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => setSectorListSort(id)}
-                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer border ${
-                          sectorListSort === id
-                            ? 'bg-[#0F766E] text-white border-[#0F766E]'
-                            : 'bg-white text-[#4B5563] border-black/8'
-                        }`}
-                      >
-                        {label}
+              <div className="space-y-2">
+                {drilledSector ? (
+                  <>
+                    <button type="button" onClick={() => setScreenerSectorId(null)} className="text-[11px] font-bold text-[#0F766E]">‹ All Sectors</button>
+                    <div className="rounded-xl bg-white border border-black/8 px-3 py-2 text-[12px] font-extrabold">{drilledSector.name} · {sectorMembers.length} assets</div>
+                    {sectorMembers.map((item) => renderInstrumentRow(item, true))}
+                  </>
+                ) : sortedSectors.map((sec) => (
+                  <button key={sec.id} type="button" onClick={() => setScreenerSectorId(sec.id)} className="w-full rounded-xl bg-white border border-black/6 p-3 text-left flex items-center justify-between">
+                    <span className="text-[12px] font-bold">{sec.name}</span><span className={`text-[11px] font-mono font-bold ${sec.changePercent >= 0 ? 'text-[#15803D]' : 'text-[#DC2626]'}`}>{sec.changePercent > 0 ? '+' : ''}{sec.changePercent.toFixed(2)}%</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {renderSortBar(screenerSortKey, screenerSortDir, setScreenerSortKey, setScreenerSortDir)}
+                {sortedList.map((item) => renderInstrumentRow(item, true))}
+                {sortedList.length === 0 && <p className="text-[12px] text-[#6B7280] text-center py-8">No {activeAsset} instruments available in the current market data.</p>}
+                {activeAsset === 'Stocks' && (
+                  <div className="space-y-2.5 pt-2">
+                    <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-bold text-[#6B7280]">BSE-listed equities</span><span className="text-[10px] text-[#6B7280]">{bseFilteredTotal.toLocaleString('en-IN')} results</span></div>
+                    <input value={bseQuery} onChange={(e) => setBseQuery(e.target.value)} placeholder="Search BSE company, symbol, scrip code or ISIN" className="w-full h-9 px-3 rounded-xl bg-white border border-black/10 text-[12px] outline-none focus:border-[#0F766E]" />
+                    {bseLoading && bseItems.length === 0 ? <div className="py-4 text-center text-[11px] text-[#6B7280]">Loading BSE equity master…</div> : bseError && bseItems.length === 0 ? <div className="py-4 text-center text-[11px] text-rose-600">{bseError}</div> : bseItems.map((entry) => (
+                      <button key={entry.isin || entry.scripCode} type="button" onClick={async () => { if (!onOpenRemoteInstrument || openingBseSymbol) return; setOpeningBseSymbol(entry.yahooSymbol); try { const quotes = await fetchLiveQuotes([entry.yahooSymbol]); const inst = buildInstrumentFromSearch({ yahooSymbol: entry.yahooSymbol, symbol: entry.symbol, name: entry.name, exchange: 'BSE', quoteType: 'EQUITY' }, quotes[entry.yahooSymbol] ?? null); onClose(); onOpenRemoteInstrument({ ...inst, assetClass: 'Stocks', currency: '₹', exchange: 'BSE' }); } finally { setOpeningBseSymbol(null); } }} disabled={Boolean(openingBseSymbol)} className="w-full min-h-[54px] flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-black/[0.06] bg-white text-left hover:bg-[#F8FAF6] disabled:opacity-60">
+                        <span className="min-w-0 flex items-center gap-2"><StockCircleBadge badgeKey={entry.symbol.toLowerCase()} symbol={entry.symbol} size="sm" isPositive /><span className="min-w-0"><span className="block text-[11px] font-extrabold truncate">{entry.symbol}</span><span className="block text-[9.5px] text-[#667085] truncate">{entry.name} · {entry.scripCode}</span></span></span><ChevronRight className="w-4 h-4 shrink-0 text-[#667085]" />
                       </button>
                     ))}
+                    {bseItems.length < bseFilteredTotal && <button type="button" disabled={bseLoadingMore} onClick={() => { if (bseLoadingMore) return; setBseLoadingMore(true); fetchBseDirectory({ q: bseQuery, group: bseGroup, offset: bseItems.length, limit: 60 }).then((res) => setBseItems((prev) => { const seen = new Set(prev.map((x) => x.isin || x.scripCode)); return [...prev, ...res.items.filter((x) => !seen.has(x.isin || x.scripCode))]; })).finally(() => setBseLoadingMore(false)); }} className="w-full py-2.5 rounded-xl bg-[#0D0E12] text-white text-[11px] font-bold">{bseLoadingMore ? 'Loading…' : `Show more BSE stocks · ${Math.max(0, bseFilteredTotal - bseItems.length).toLocaleString('en-IN')} remaining`}</button>}
                   </div>
-                  <div className="space-y-2">
-                    {sortedSectors.map((sec) => {
-                      const up = sec.changePercent >= 0;
-                      const tot = sec.advances + sec.declines || 1;
-                      const pct = Math.round((sec.advances / tot) * 100);
-                      return (
-                        <button
-                          key={sec.id}
-                          type="button"
-                          onClick={() => setScreenerSectorId(sec.id)}
-                          className="w-full rounded-xl bg-white border border-black/6 p-3 text-left hover:bg-[#FAFBF2] cursor-pointer space-y-1.5"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="text-[13px] font-extrabold text-[#0D0E12] truncate">
-                                {sec.name}
-                              </div>
-                              <div className="text-[10px] text-[#6B7280]">
-                                {sec.advances} Adv · {sec.declines} Dec
-                              </div>
-                            </div>
-                            <span
-                              className={`text-[12px] font-mono tabular-nums font-extrabold ${
-                                up ? 'text-[#15803D]' : 'text-[#DC2626]'
-                              }`}
-                            >
-                              {up ? '+' : ''}
-                              {sec.changePercent.toFixed(2)}%
-                            </span>
-                          </div>
-                          <div className="h-1.5 rounded-full bg-[#FEE2E2] overflow-hidden">
-                            <div
-                              className="h-full bg-[#16A34A]"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                        </button>
-                      );
-                    })}
-                    {sortedSectors.length === 0 && (
-                      <p className="text-[12px] text-[#6B7280] text-center py-8">
-                        No sector groups available for {activeAsset}.
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )
-            ) : (
-              <>
-                {renderSortBar(
-                  screenerSortKey,
-                  screenerSortDir,
-                  setScreenerSortKey,
-                  setScreenerSortDir,
                 )}
-                <div className="space-y-2">
-                  {sortedList.map((item) => renderInstrumentRow(item, true))}
-                  {sortedList.length === 0 && <p className="text-[12px] text-[#6B7280] text-center py-8">No {activeAsset} instruments available in the current market data.</p>}
-                  {activeAsset === 'Stocks' && (
-                    <div className="space-y-2.5 pt-2">
-                      <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-bold text-[#6B7280]">BSE-listed equities</span><span className="text-[10px] text-[#6B7280]">{bseFilteredTotal.toLocaleString('en-IN')} results</span></div>
-                      <input value={bseQuery} onChange={(e) => setBseQuery(e.target.value)} placeholder="Search BSE company, symbol, scrip code or ISIN" className="w-full h-9 px-3 rounded-xl bg-white border border-black/10 text-[12px] outline-none focus:border-[#0F766E]" />
-                      {bseLoading && bseItems.length === 0 ? <div className="py-4 text-center text-[11px] text-[#6B7280]">Loading BSE equity master…</div> : bseError && bseItems.length === 0 ? <div className="py-4 text-center text-[11px] text-rose-600">{bseError}</div> : <div className="space-y-2">{bseItems.map((entry) => <button key={entry.isin || entry.scripCode} type="button" onClick={async () => { if (!onOpenRemoteInstrument || openingBseSymbol) return; setOpeningBseSymbol(entry.yahooSymbol); try { const quotes = await fetchLiveQuotes([entry.yahooSymbol]); const inst = buildInstrumentFromSearch({ yahooSymbol: entry.yahooSymbol, symbol: entry.symbol, name: entry.name, exchange: 'BSE', quoteType: 'EQUITY' }, quotes[entry.yahooSymbol] ?? null); onClose(); onOpenRemoteInstrument({ ...inst, assetClass: 'Stocks', currency: '₹', exchange: 'BSE' }); } finally { setOpeningBseSymbol(null); } }} disabled={Boolean(openingBseSymbol)} className="w-full min-h-[54px] flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-black/[0.06] bg-white text-left hover:bg-[#F8FAF6] disabled:opacity-60"><span className="min-w-0 flex items-center gap-2"><StockCircleBadge badgeKey={entry.symbol.toLowerCase()} symbol={entry.symbol} size="sm" isPositive /><span className="min-w-0"><span className="block text-[11px] font-extrabold truncate">{entry.symbol}</span><span className="block text-[9.5px] text-[#667085] truncate">{entry.name} · {entry.scripCode}</span></span></span><ChevronRight className="w-4 h-4 shrink-0 text-[#667085]" /></button>)}</div>}
-                      {bseItems.length < bseFilteredTotal && <button type="button" disabled={bseLoadingMore} onClick={() => { if (bseLoadingMore) return; setBseLoadingMore(true); fetchBseDirectory({ q: bseQuery, group: bseGroup, offset: bseItems.length, limit: 60 }).then((res) => setBseItems((prev) => { const seen = new Set(prev.map((x) => x.isin || x.scripCode)); return [...prev, ...res.items.filter((x) => !seen.has(x.isin || x.scripCode))]; })).finally(() => setBseLoadingMore(false)); }} className="w-full py-2.5 rounded-xl bg-[#0D0E12] text-white text-[11px] font-bold">{bseLoadingMore ? 'Loading…' : `Show more BSE stocks · ${Math.max(0, bseFilteredTotal - bseItems.length).toLocaleString('en-IN')} remaining`}</button>}
-                    </div>
-                  )}
-                </div>
-              </>
+              </div>
             )}
           </div>
         );
