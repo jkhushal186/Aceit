@@ -2635,6 +2635,8 @@ export const Drawers: React.FC<DrawersProps> = ({
                   {label}
                 </button>
               ))}
+            </div>
+
             {screenerTab === 'sectors' ? (
               drilledSector ? (() => {
                 const tag = SECTOR_ID_TO_TAG[drilledSector.id];
