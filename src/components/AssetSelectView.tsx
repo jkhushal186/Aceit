@@ -19,14 +19,14 @@ interface AssetSelectViewProps {
   marketHeatmap: { symbol: string; changePercent: number }[];
 }
 
-const LAUNCH_DELAY_MS = 820;
+const LAUNCH_DELAY_MS = 260;
 
 type HeatmapTile = { symbol: string; changePercent: number; x: number; y: number; width: number; height: number };
 
 const buildHeatmapLayout = (items: { symbol: string; changePercent: number }[]): HeatmapTile[] => {
   const ranked = items
     .filter((item) => Number.isFinite(item.changePercent))
-    .slice(0, 60)
+    .slice(0, 28)
     .map((item) => ({ ...item, weight: Math.max(0.12, Math.abs(item.changePercent)) }))
     .sort((a, b) => b.weight - a.weight);
   const total = ranked.reduce((sum, item) => sum + item.weight, 0) || 1;
@@ -282,7 +282,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
       launchTimerRef.current = window.setTimeout(() => {
         onSelectAsset(asset);
       }, LAUNCH_DELAY_MS);
-    }, 600);
+    }, 120);
   };
 
   const launchTheme = launching ? LAUNCH_THEMES[launching.asset] : null;
