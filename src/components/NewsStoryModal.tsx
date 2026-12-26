@@ -304,7 +304,7 @@ export const NewsStoryModal: React.FC<NewsStoryModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[85] bg-black/92 backdrop-blur-md flex items-center justify-center"
+      className="relative z-20 w-full flex items-center justify-center px-2 pb-2"
       role="dialog"
       aria-modal="true"
       aria-label={`${instrument.shortName} news stories`}
