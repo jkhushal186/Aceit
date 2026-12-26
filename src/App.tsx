@@ -903,18 +903,8 @@ export default function App() {
             onToggleCryptoDark={() => setCryptoDarkMode((d) => !d)}
             rocketPositions={portfolioGainStats.rows}
             onSquareOffAll={handleSquareOffAll}
-          />
-        )}
-
-        {/* Subtle Instant Trade / Action Confirmation Toast */}
-        {toast && (
-          <div className="pointer-events-none fixed top-[max(env(safe-area-inset-top,14px),14px)] left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-full bg-[#0D0E12] text-white text-[12px] font-semibold shadow-xl flex items-center gap-2 whitespace-nowrap animate-fade-in">
-            <CheckCircle2 className="w-4 h-4 text-[#4ADE80] shrink-0" />
-            <span>{toast}</span>
-          </div>
-        )}
-      </main>
-
+            actionContent={
+              <>
       {/* Instagram-style Stock News Story Modal */}
       {storyInstrument && (
         <NewsStoryModal
@@ -1015,6 +1005,21 @@ export default function App() {
           showToast('Profile & PAN photo updated');
         }}
       />
+              </>
+            }
+          />
+        )}
+
+        {/* Subtle Instant Trade / Action Confirmation Toast */}
+        {toast && (
+          <div className="pointer-events-none fixed top-[max(env(safe-area-inset-top,14px),14px)] left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-full bg-[#0D0E12] text-white text-[12px] font-semibold shadow-xl flex items-center gap-2 whitespace-nowrap animate-fade-in">
+            <CheckCircle2 className="w-4 h-4 text-[#4ADE80] shrink-0" />
+            <span>{toast}</span>
+          </div>
+        )}
+      </main>
+
+
     </div>
   );
 }
