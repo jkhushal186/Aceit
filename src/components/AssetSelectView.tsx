@@ -254,14 +254,30 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 pt-[max(env(safe-area-inset-top,20px),28px)] pb-6 min-h-[240px] overflow-hidden"
         >
           {/* Live daily market heatmap — deliberately confined to this top brand area */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[78%] grid grid-cols-6 grid-rows-3 gap-[2px] opacity-[0.24]" aria-hidden="true">
-            {marketHeatmap.slice(0, 18).map((item) => {
-              const positive = item.changePercent >= 0;
-              const intensity = Math.min(0.78, 0.22 + Math.abs(item.changePercent) * 0.12);
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[78%] flex flex-col gap-[2px] opacity-[0.24]" aria-hidden="true">
+            {[0, 1, 2].map((rowIndex) => {
+              const rowItems = marketHeatmap.slice(rowIndex * 6, rowIndex * 6 + 6);
               return (
-                <div key={item.symbol} className="relative flex flex-col items-center justify-center overflow-hidden" style={{ backgroundColor: positive ? `rgba(16,185,129,${intensity})` : `rgba(225,29,72,${intensity})` }}>
-                  <span className="text-[8px] font-black tracking-tight text-[#111827]">{item.symbol}</span>
-                  <span className="text-[7px] font-bold text-[#111827]">{item.changePercent > 0 ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
+                <div key={rowIndex} className="flex flex-1 min-h-0 gap-[2px]">
+                  {rowItems.map((item) => {
+                    const move = Math.abs(item.changePercent);
+                    const areaWeight = Math.max(0.55, move);
+                    const positive = item.changePercent >= 0;
+                    const intensity = Math.min(0.82, 0.22 + move * 0.12);
+                    return (
+                      <div
+                        key={item.symbol}
+                        className="relative flex min-w-0 flex-col items-center justify-center overflow-hidden"
+                        style={{
+                          flex: `${areaWeight} 1 0%`,
+                          backgroundColor: positive ? `rgba(16,185,129,${intensity})` : `rgba(225,29,72,${intensity})`,
+                        }}
+                      >
+                        <span className="text-[8px] font-black tracking-tight text-[#111827] truncate max-w-full px-1">{item.symbol}</span>
+                        <span className="text-[7px] font-bold text-[#111827] whitespace-nowrap">{item.changePercent > 0 ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
+                      </div>
+                    );
+                  })}
                 </div>
               );
             })}
