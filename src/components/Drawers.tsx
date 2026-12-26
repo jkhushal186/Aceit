@@ -875,7 +875,7 @@ export const Drawers: React.FC<DrawersProps> = ({
                     onClick={() => setWlCreateOpen(false)}
                     className="p-1 rounded-lg hover:bg-black/5 cursor-pointer"
                   >
-                    <X className="w-3.5 h-3.5 text-[#6B7280]" />
+                    <span className="text-[10px] font-semibold text-[#6B7280]">Close</span>
                   </button>
                 </div>
                 <input
@@ -3065,7 +3065,7 @@ export const Drawers: React.FC<DrawersProps> = ({
                       className="p-1 absolute right-2 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#0D0E12] cursor-pointer"
                       aria-label="Clear BSE search"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <span className="text-[10px] font-semibold">Close</span>
                     </button>
                   )}
                 </div>
@@ -3718,9 +3718,9 @@ export const Drawers: React.FC<DrawersProps> = ({
   const isMenuSheet = activeDrawer === 'menu';
 
   return (
-    <section className={`relative z-20 w-full animate-fade-in ${isMenuSheet ? 'px-2 pb-2 flex justify-center' : 'px-0 py-3'}`}>
+    <section className="fixed inset-0 z-50 w-full h-[100dvh] min-h-0 flex flex-col animate-fade-in">
       <div
-        className={`w-full ${isMenuSheet ? 'max-w-[540px] max-h-[40dvh] rounded-2xl border shadow-sm' : 'max-w-none max-h-[70dvh] rounded-none border-y border-x-0 shadow-none'} flex flex-col overflow-hidden ${
+        className={`w-full h-full max-h-none max-w-none rounded-none border-0 shadow-none flex flex-col overflow-hidden ${
           isDark
             ? 'ace-dark-sheet bg-[#0F141E] border-white/10'
             : 'bg-[#F5F6E8] border-black/8'
@@ -3752,7 +3752,7 @@ export const Drawers: React.FC<DrawersProps> = ({
             className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer ${isDark ? 'hover:bg-white/10 text-slate-100' : 'hover:bg-black/5 text-[#0D0E12]'}`}
             aria-label="Close panel"
           >
-            <X className="w-5 h-5" />
+            <span className="text-[10px] font-extrabold tracking-wide">Close</span>
           </button>
         </div>
 
