@@ -319,7 +319,7 @@ export const NewsStoryModal: React.FC<NewsStoryModalProps> = ({
             : { type: 'spring', stiffness: 360, damping: 32 }
         }
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full h-[100dvh] sm:w-[440px] sm:h-[88dvh] sm:max-h-[820px] sm:rounded-[28px] overflow-hidden bg-[#0D0E12] shadow-2xl flex flex-col justify-between select-none"
+        className="relative w-full h-[68dvh] max-h-[680px] sm:w-[440px] sm:h-[68dvh] sm:max-h-[680px] sm:rounded-[28px] overflow-hidden bg-[#0D0E12] shadow-2xl flex flex-col justify-between select-none"
       >
         {/* Background gradient & optional article photo */}
         <div className={`absolute inset-0 bg-gradient-to-br ${current.gradient} transition-colors duration-500 pointer-events-none`} />
