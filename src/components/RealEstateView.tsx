@@ -31,7 +31,7 @@ const CATEGORIES: ('All' | RealEstateCategory)[] = [
 
 type RealEstateSort = 'yield' | 'roi' | 'priceLow' | 'priceHigh' | 'name';
 
-interface OwnedProperty { id: string; type: 'Property' | 'REIT'; name: string; registrationNo: string; reraNo: string; units: string; averagePrice: string; }
+interface OwnedProperty { id: string; listingId?: string; name: string; category?: RealEstateCategory; location?: string; city?: string; quantity?: number; averagePrice: number; totalValue?: number; registrationNo?: string; reraNo?: string; units?: string; }
 
 const SAVED_KEY = 'ace_it_real_estate_saved_v1';
 
@@ -68,28 +68,20 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
     return [];
   });
   const [inquiredIds, setInquiredIds] = useState<string[]>([]);
-  const [owned, setOwned] = useState<OwnedProperty[]>(() => { try { const v = JSON.parse(localStorage.getItem('ace_it_owned_v1') || '[]'); return Array.isArray(v) ? v.map((p: any) => ({ id: String(p.id || `owned-${Date.now()}`), type: p.type === 'REIT' ? 'REIT' : 'Property', name: String(p.name || ''), registrationNo: String(p.registrationNo || ''), reraNo: String(p.reraNo || ''), units: String(p.units || ''), averagePrice: String(p.averagePrice || '') })) : []; } catch { return []; } });
-  const [holdingType, setHoldingType] = useState<'Property' | 'REIT'>('Property');
-  const [holdingName, setHoldingName] = useState('');
-  const [propertyReference, setPropertyReference] = useState({ registrationNo: '', reraNo: '' });
-  const [reitUnits, setReitUnits] = useState('');
-  const [reitAveragePrice, setReitAveragePrice] = useState('');
-  useEffect(() => { try { localStorage.setItem('ace_it_owned_v1', JSON.stringify(owned)); } catch { onNotify?.('Could not save property references'); } }, [owned]);
-  const saveOwned = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!holdingName.trim()) return;
-    if (holdingType === 'Property' && (!propertyReference.registrationNo.trim() || !propertyReference.reraNo.trim())) return;
-    if (holdingType === 'REIT' && (!reitUnits.trim() || !reitAveragePrice.trim())) return;
-    setOwned((prev) => [{
-      id: `holding-${Date.now()}`, type: holdingType, name: holdingName.trim(),
-      registrationNo: propertyReference.registrationNo.trim(), reraNo: propertyReference.reraNo.trim(),
-      units: reitUnits.trim(), averagePrice: reitAveragePrice.trim(),
-    }, ...prev]);
-    setHoldingName('');
-    setPropertyReference({ registrationNo: '', reraNo: '' });
-    setReitUnits('');
-    setReitAveragePrice('');
-    onNotify?.(holdingType === 'REIT' ? 'REIT holding added to your local portfolio.' : 'Property reference saved. Official registry and OTP verification are not connected yet.');
+  const [owned, setOwned] = useState<OwnedProperty[]>(() => { try { const v = JSON.parse(localStorage.getItem('ace_it_owned_v1') || '[]'); return Array.isArray(v) ? v.map((p: any) => ({ id: String(p.id || `owned-${Date.now()}`), listingId: p.listingId, name: String(p.name || ''), category: p.category, location: p.location, city: p.city, quantity: Number(p.quantity || p.units || 1), averagePrice: Number(p.averagePrice || 0), totalValue: Number(p.totalValue || 0), registrationNo: p.registrationNo, reraNo: p.reraNo, units: p.units })) : []; } catch { return []; } });
+  useEffect(() => { try { localStorage.setItem('ace_it_owned_v1', JSON.stringify(owned)); } catch { onNotify?.('Could not save holdings'); } }, [owned]);
+  const buySelected = () => {
+    if (!selected) return;
+    const quantity = selected.category === 'REITs' ? Math.max(1, Math.floor(investAmount / selected.priceValue)) : 1;
+    const averagePrice = selected.category === 'REITs' ? selected.priceValue : investAmount;
+    const totalValue = selected.category === 'REITs' ? quantity * averagePrice : investAmount;
+    setOwned((prev) => {
+      const existing = prev.find((item) => item.listingId === selected.id);
+      if (existing) return prev.map((item) => item.id === existing.id ? { ...item, quantity: (item.quantity || 0) + quantity, totalValue: (item.totalValue || 0) + totalValue, averagePrice: ((item.totalValue || 0) + totalValue) / ((item.quantity || 0) + quantity) } : item);
+      return [{ id: `holding-${Date.now()}`, listingId: selected.id, name: selected.name, category: selected.category, location: selected.location, city: selected.city, quantity, averagePrice, totalValue }, ...prev];
+    });
+    setSelected(null);
+    onNotify?.(`${selected.name} added to your holdings (demo portfolio).`);
   };
 
   useEffect(() => {
@@ -165,7 +157,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
     <div className="w-full h-full bg-[#FAF9F5] text-[#1C1917] flex flex-col overflow-hidden">
       {/* Simple, Clean Sticky Top Header */}
       <header className="shrink-0 bg-[#FAF9F5]/95 backdrop-blur-md border-b border-[#E7E5E0] px-4 sm:px-6 pt-[max(env(safe-area-inset-top,14px),14px)] pb-3">
-        <div className="max-w-4xl mx-auto flex flex-col gap-3">
+        <div className="max-w-[1440px] mx-auto flex flex-col gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="min-w-0">
               <h1 className="text-[19px] sm:text-[21px] font-bold tracking-[-0.02em] leading-tight flex items-center gap-1.5 truncate">
@@ -282,7 +274,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
               {filtered.map((item) => {
                 const isSaved = savedIds.includes(item.id);
                 const isInquired = inquiredIds.includes(item.id);
@@ -378,30 +370,37 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
             </>
       </div>
       </div>
-      <section className="shrink-0 z-30 px-4 sm:px-6 pt-3 pb-[max(env(safe-area-inset-bottom,10px),10px)] border-t border-[#E7E5E0] bg-[#FAF9F5]/98 backdrop-blur-2xl shadow-[0_-12px_30px_rgba(28,25,23,0.09)]">
-            <div className="flex items-center justify-between gap-3 mb-2">
-              <div className="min-w-0 flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#EEE6DA] text-[#795333] flex items-center justify-center"><Building2 className="w-4 h-4" /></div>
-                <div className="min-w-0"><p className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#8A5A35]">Portfolio holdings</p><h2 className="text-[14px] font-bold leading-tight text-[#29231D]">My Real Estate <span className="text-[10px] font-semibold text-[#9A8065]">· {owned.length}</span></h2></div>
-              </div>
-              <span className="text-[9px] font-semibold text-[#8A8175] whitespace-nowrap">Saved properties</span>
+      <section className="shrink-0 z-30 w-full px-4 sm:px-7 lg:px-10 pt-3 pb-[max(env(safe-area-inset-bottom,10px),10px)] border-t border-[#E7E5E0] bg-white/95 backdrop-blur-2xl shadow-[0_-12px_30px_rgba(28,25,23,0.08)]">
+        <div className="max-w-[1440px] mx-auto">
+          <div className="flex items-center justify-between gap-3 mb-2.5">
+            <div className="min-w-0 flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#E8F3EE] text-[#176B4D] flex items-center justify-center"><Building2 className="w-4.5 h-4.5" /></div>
+              <div className="min-w-0"><p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#718078]">Portfolio</p><h2 className="text-[15px] font-bold leading-tight text-[#202923]">My Holdings <span className="text-[11px] font-semibold text-[#8A938D]">· {owned.length} assets</span></h2></div>
             </div>
-            <div className="flex items-stretch gap-2 overflow-x-auto no-scrollbar pb-1">
-              {owned.length ? owned.map((p)=><article key={p.id} className="shrink-0 min-w-[190px] max-w-[230px] rounded-xl bg-white border border-[#E5E2DC] px-3 py-2 shadow-[0_2px_8px_rgba(41,37,30,0.04)]">
-                <div className="flex items-center justify-between gap-2"><span className="text-[9px] font-extrabold uppercase tracking-wider text-[#8A5A35]">{p.type === 'REIT' ? 'REIT holding' : 'Property'}</span><span className="text-[8px] font-bold rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5">My holding</span></div>
-                <div className="mt-1 text-[11px] font-bold text-[#29231D] truncate">{p.name || (p.type === 'REIT' ? 'REIT investment' : 'Property holding')}</div>
-                {p.type === 'REIT' ? <div className="mt-1 text-[9px] text-[#78716C]">{p.units} units · Avg. ₹{p.averagePrice}</div> : <><div className="mt-1 text-[9px] text-[#9A9288]">Registration · <span className="font-semibold text-[#57534E]">{p.registrationNo}</span></div><div className="text-[9px] text-[#9A9288]">RERA · <span className="font-semibold text-[#57534E]">{p.reraNo}</span></div></>}
-              </article>) : <div className="shrink-0 rounded-xl border border-dashed border-[#D6D0C7] px-4 py-3 text-[10px] text-[#78716C]">Add your property and REIT holdings here.</div>}
-              <form onSubmit={saveOwned} className="shrink-0 flex items-center gap-1.5 rounded-xl bg-white border border-[#E5E2DC] p-1.5">
-                <div className="flex flex-col gap-1">
-                  <select value={holdingType} onChange={(e)=>setHoldingType(e.target.value as 'Property' | 'REIT')} aria-label="Holding type" className="h-7 w-[94px] rounded-lg bg-[#FAF9F5] px-1.5 text-[9px] font-bold outline-none"><option value="Property">Property</option><option value="REIT">REIT</option></select>
-                  <input required value={holdingName} onChange={(e)=>setHoldingName(e.target.value)} placeholder={holdingType === 'REIT' ? 'REIT name / ticker' : 'Property name'} aria-label="Holding name" className="h-7 w-[120px] rounded-lg bg-[#FAF9F5] px-2 text-[9px] outline-none" />
-                </div>
-                {holdingType === 'REIT' ? <div className="flex flex-col gap-1"><input required value={reitUnits} onChange={(e)=>setReitUnits(e.target.value)} placeholder="Units" aria-label="REIT units" className="h-7 w-[72px] rounded-lg bg-[#FAF9F5] px-2 text-[9px] outline-none" /><input required value={reitAveragePrice} onChange={(e)=>setReitAveragePrice(e.target.value)} placeholder="Avg. price" aria-label="REIT average buy price" className="h-7 w-[72px] rounded-lg bg-[#FAF9F5] px-2 text-[9px] outline-none" /></div> : <div className="flex flex-col gap-1"><input required value={propertyReference.registrationNo} onChange={(e)=>setPropertyReference((v)=>({...v,registrationNo:e.target.value}))} placeholder="Registration No." aria-label="Registration number" className="h-7 w-[112px] rounded-lg bg-[#FAF9F5] px-2 text-[9px] outline-none" /><input required value={propertyReference.reraNo} onChange={(e)=>setPropertyReference((v)=>({...v,reraNo:e.target.value}))} placeholder="RERA No." aria-label="RERA number" className="h-7 w-[112px] rounded-lg bg-[#FAF9F5] px-2 text-[9px] outline-none" /></div>}
-                <button type="submit" className="h-8 px-2.5 rounded-lg bg-[#6B4C2A] text-white text-[9px] font-bold whitespace-nowrap">+ Add</button>
-              </form>
+            <span className="text-[10px] font-medium text-[#7A847D] whitespace-nowrap">Everything you buy appears here</span>
+          </div>
+          {owned.length ? (
+            <div className="grid grid-flow-col auto-cols-[minmax(240px,1fr)] sm:auto-cols-[minmax(280px,1fr)] lg:auto-cols-[minmax(320px,1fr)] gap-3 overflow-x-auto no-scrollbar pb-1">
+              {owned.map((p) => (
+                <article key={p.id} className="min-w-0 rounded-xl bg-[#FAFCFA] border border-[#E3EAE5] px-3.5 py-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#39765B]">{p.category || 'Property'}</span>
+                    <span className="text-[9px] font-bold rounded-full bg-[#E8F3EE] text-[#176B4D] px-2 py-1">Owned</span>
+                  </div>
+                  <div className="mt-1 text-[12px] font-bold text-[#252D28] truncate">{p.name}</div>
+                  <div className="mt-0.5 text-[10px] text-[#7C8780] truncate">{p.location ? `${p.location}, ${p.city || ''}` : 'Real estate investment'}</div>
+                  <div className="mt-2 grid grid-cols-3 gap-2 border-t border-[#E8EEE9] pt-2">
+                    <div><div className="text-[8px] text-[#89938C]">Quantity</div><div className="text-[11px] font-bold tabular-nums">{p.quantity || 1}</div></div>
+                    <div><div className="text-[8px] text-[#89938C]">Avg. buy</div><div className="text-[11px] font-bold tabular-nums">₹{(p.averagePrice || 0).toLocaleString('en-IN',{maximumFractionDigits:2})}</div></div>
+                    <div><div className="text-[8px] text-[#89938C]">Invested</div><div className="text-[11px] font-bold tabular-nums">₹{(p.totalValue || 0).toLocaleString('en-IN',{maximumFractionDigits:0})}</div></div>
+                  </div>
+                </article>
+              ))}
             </div>
-            <p className="mt-1 text-[9px] text-[#A1988C]">Official property details appear after state registry and OTP verification integration.</p>
+          ) : (
+            <div className="rounded-xl border border-dashed border-[#D8E2DB] bg-[#FAFCFA] px-4 py-3 text-[11px] text-[#7A847D]">No holdings yet. Buy any listed asset and it will appear here automatically.</div>
+          )}
+        </div>
       </section>
 
       {/* Simple Property Detail Modal */}
@@ -552,15 +551,18 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleInterest(selected)}
-                className={`flex-1 h-11 rounded-xl text-[13.5px] font-bold cursor-pointer transition-colors ${
-                  inquiredIds.includes(selected.id)
-                    ? 'bg-[#15803D] text-white'
-                    : 'bg-[#1C1917] hover:bg-[#292524] text-white'
+                className={`h-11 px-4 rounded-xl text-[12px] font-semibold cursor-pointer transition-colors ${
+                  inquiredIds.includes(selected.id) ? 'bg-[#E8F3EE] text-[#176B4D]' : 'bg-[#F4F5F2] text-[#46534A]'
                 }`}
               >
-                {inquiredIds.includes(selected.id)
-                  ? 'Interest Registered'
-                  : 'Express Interest'}
+                {inquiredIds.includes(selected.id) ? 'Interest Saved' : 'Express Interest'}
+              </button>
+              <button
+                type="button"
+                onClick={buySelected}
+                className="flex-1 h-11 rounded-xl text-[13.5px] font-bold cursor-pointer bg-[#176B4D] hover:bg-[#12583F] text-white transition-colors"
+              >
+                Buy & Add to Holdings
               </button>
             </div>
           </div>
