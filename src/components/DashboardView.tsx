@@ -974,39 +974,38 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       isDark ? 'hover:bg-white/6' : 'hover:bg-white/80'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex flex-[1_1_0%] items-center gap-2 min-w-0 pr-1">
                       <StockCircleBadge
                         badgeKey={item.badgeKey}
                         symbol={item.symbol}
                         size="sm"
                         isPositive={up}
                       />
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[12.5px] font-extrabold truncate">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1 min-w-0">
+                          <span className="text-[12px] leading-tight font-extrabold whitespace-normal break-words">
                             {item.symbol}
                           </span>
                           {isFiveXEligible(item) && (
-                            <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[8.5px] font-extrabold shrink-0">
+                            <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[8px] font-extrabold shrink-0">
                               5x
                             </span>
                           )}
                         </div>
-                        <div className="text-[10px] opacity-60 truncate">
+                        <div className="text-[9px] leading-[1.25] opacity-65 whitespace-normal break-words line-clamp-2">
                           {item.shortName}
                           {item.sector ? ` · ${item.sector}` : ''}
-                          {mcap ? ` · ${mcap}` : ''}
                         </div>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-[minmax(66px,auto)_minmax(48px,auto)_minmax(42px,auto)_14px] items-center gap-2 shrink-0 text-right font-mono tabular-nums">
-                      <div className="text-[11.5px] font-bold">
+                    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,auto)_12px] items-center gap-x-1.5 sm:gap-x-2 shrink-0 w-[47%] sm:w-auto sm:grid-cols-[minmax(72px,auto)_minmax(44px,auto)_minmax(40px,auto)_14px] text-right font-mono tabular-nums">
+                      <div className="text-[10px] sm:text-[11.5px] font-bold whitespace-nowrap">
                         {item.currency}{item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </div>
-                      <div className={`text-[10px] font-extrabold ${up ? 'text-emerald-600' : 'text-rose-600'}`}>{up ? '+' : ''}{item.changePercent.toFixed(2)}%</div>
-                      <div className="text-[10px] font-semibold opacity-65">{item.volume || '—'}</div>
-                      <ChevronRight className="w-3.5 h-3.5 opacity-40 shrink-0" />
+                      <div className={`text-[9px] sm:text-[10px] font-extrabold whitespace-nowrap ${up ? 'text-emerald-600' : 'text-rose-600'}`}>{up ? '+' : ''}{item.changePercent.toFixed(2)}%</div>
+                      <div className="text-[9px] sm:text-[10px] font-semibold opacity-65 whitespace-nowrap">{item.volume || '—'}</div>
+                      <ChevronRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 opacity-40 shrink-0" />
                     </div>
                   </button>
                 );
