@@ -558,7 +558,7 @@ export const Drawers: React.FC<DrawersProps> = ({
     return (
       <div
         key={item.id}
-        className={`flex items-center gap-3 px-3.5 py-3 rounded-2xl border transition-all ${
+        className={`w-full min-h-[54px] flex items-center gap-3 px-3 py-2.5 rounded-xl border transition-all ${
           isDark
             ? 'bg-[#151D2A]/95 border-white/10 hover:bg-[#1C293D]'
             : 'bg-white border-black/[0.06] hover:border-black/10 shadow-[0_2px_10px_rgba(15,23,42,0.035)]'
@@ -2687,7 +2687,7 @@ export const Drawers: React.FC<DrawersProps> = ({
                           }
                         }}
                         disabled={Boolean(openingBseSymbol)}
-                        className="w-full min-h-[54px] flex items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-[#F8FAF6] disabled:opacity-60"
+                        className="w-full min-h-[54px] flex items-center justify-between gap-2.5 px-3 py-2.5 text-left hover:bg-[#F8FAF6] disabled:opacity-60"
                       >
                         <span className="min-w-0 flex items-center gap-2">
                           <StockCircleBadge badgeKey={entry.symbol.toLowerCase()} symbol={entry.symbol} size="sm" isPositive />
