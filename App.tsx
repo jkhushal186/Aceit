@@ -679,7 +679,12 @@ export default function App() {
 
   const activeTopIndices = useMemo(() => {
     if (activeAsset === 'US Stocks') return usIndices;
-    if (activeAsset === 'Crypto') return assetInstruments.slice(0, 5);
+    if (activeAsset === 'Crypto') {
+      const circleSymbols = ['BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'XRP/USDT', 'USDT/USD'];
+      return circleSymbols
+        .map((symbol) => assetInstruments.find((item) => item.symbol === symbol))
+        .filter((item): item is Instrument => Boolean(item));
+    }
     if (activeAsset === 'MF/ETF') return assetInstruments.slice(0, 5);
     return indices;
   }, [activeAsset, indices, usIndices, assetInstruments]);
@@ -931,6 +936,8 @@ export default function App() {
             positionsCount={assetPositions.length}
             openOrdersCount={openOrdersCount}
             watchlistCount={assetWatchlistCount}
+            watchlistIds={watchlistIds}
+            onToggleWatch={handleToggleWatch}
             totalGain={portfolioGainStats.totalGain}
             totalGainPercent={portfolioGainStats.totalGainPercent}
             onOpenSector={(sector) => {
