@@ -266,7 +266,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           initial={{ y: 28, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 w-full max-w-[600px] mx-auto bg-white rounded-t-[36px] px-6 sm:px-8 pt-7 pb-[max(env(safe-area-inset-bottom,22px),26px)] shadow-[0_-10px_36px_rgba(13,14,18,0.07)]"
+          className="relative z-10 w-full max-w-[600px] mx-auto bg-white rounded-t-[36px] px-6 sm:px-8 pt-7 pb-[max(env(safe-area-inset-bottom,22px),26px)] shadow-[0_-10px_36px_rgba(13,14,18,0.07)] flex flex-col min-h-0"
         >
           {/* Two Centered Circular Toggles: ASSETS & LIABILITIES */}
           <div className="flex items-center justify-center gap-10 pb-6">
@@ -332,7 +332,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
 
           {/* Divider-Separated Asset / Liability Rows */}
           {tab === 'assets' ? (
-            <div className="border-t border-[#111216]/15 divide-y divide-[#111216]/12">
+            <div className="max-h-[48dvh] overflow-y-auto overscroll-contain border-t border-[#111216]/15 divide-y divide-[#111216]/12">
               {ASSET_ROWS.map((row, idx) => {
                 const isSelected = selectedAsset === row.id;
                 return (
