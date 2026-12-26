@@ -366,7 +366,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
           <section className="sticky bottom-0 z-30 -mx-4 sm:-mx-6 mt-6 px-4 sm:px-6 pt-3 pb-3 border-t border-[#E7E5E0] bg-[#FAF9F5]/96 backdrop-blur-2xl shadow-[0_-12px_30px_rgba(28,25,23,0.09)]">
             <div className="flex items-center justify-between gap-3 mb-2">
               <div className="min-w-0 flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#EEE6DA] text-[#795333] flex items-center justify-center"><Landmark className="w-4 h-4" /></div>
+                <div className="w-8 h-8 rounded-xl bg-[#EEE6DA] text-[#795333] flex items-center justify-center"><Building2 className="w-4 h-4" /></div>
                 <div className="min-w-0"><p className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#8A5A35]">Portfolio holdings</p><h2 className="text-[14px] font-bold leading-tight text-[#29231D]">My Real Estate <span className="text-[10px] font-semibold text-[#9A8065]">· {owned.length}</span></h2></div>
               </div>
               <span className="text-[9px] font-semibold text-[#8A8175] whitespace-nowrap">Saved properties</span>
