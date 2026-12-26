@@ -799,7 +799,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className={`h-[3px] flex-1 rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-black/8'}`}>
               <div className={`h-full rounded-full ${expandedBreadth.advPct >= expandedBreadth.decPct ? 'bg-gradient-to-r from-emerald-400 to-emerald-600' : 'bg-gradient-to-r from-rose-400 to-rose-600'}`} style={{ width: `${Math.max(5, Math.min(100, expandedBreadth.advPct))}%` }} />
             </div>
-            <span className="font-mono tabular-nums opacity-65 shrink-0">{expandedBreadth.adv}/{expandedBreadth.live}</span>
+            <span className="font-mono tabular-nums font-extrabold shrink-0">{expandedBreadth.advPct >= expandedBreadth.decPct ? 'Bullish' : 'Bearish'}</span>
           </div>
           <div className="min-w-0 shrink-0 px-3 pt-1 pb-1">
             <div className="w-full mb-1.5 flex items-center justify-between gap-2">
