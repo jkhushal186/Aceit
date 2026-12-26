@@ -581,9 +581,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <img
               src="/assets/aistudio/image_d58afaf8.png"
               alt=""
-              className="w-full h-full object-cover object-[50%_78%] scale-[1.18] translate-y-[6%] opacity-[0.22] mix-blend-multiply blur-[0.4px]"
+              className="w-full h-full object-cover object-[50%_78%] scale-[1.18] translate-y-[6%] opacity-[0.12] mix-blend-multiply blur-[0.4px]"
             />
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(237,239,217,0.96)_0%,rgba(237,239,217,0.58)_24%,rgba(237,239,217,0.14)_54%,rgba(237,239,217,0.34)_84%,rgba(237,239,217,0.88)_100%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(237,239,217,0.99)_0%,rgba(237,239,217,0.82)_24%,rgba(237,239,217,0.42)_54%,rgba(237,239,217,0.66)_84%,rgba(237,239,217,0.96)_100%)]" />
           </>
         )}
       </div>
@@ -718,9 +718,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </header>
 
         {/* Connected index selector — circle taps switch the panel below */}
-        <div className="w-full pt-2 pb-1">
+        <div className="w-full pt-3 pb-1.5">
           <div className="relative w-full max-w-[390px] mx-auto px-2">
-            <div className="relative z-10 flex items-start gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory no-scrollbar px-1 pt-2 pb-2 touch-pan-x">
+            <div className="relative z-10 flex items-start gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory no-scrollbar px-1 pt-3 pb-2 touch-pan-x">
               {[...indices].sort((a, b) => ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(a.id) - ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(b.id)).map((idx) => {
                 const isUp = idx.change >= 0;
                 const isExpanded = isStocksAsset && expandedIndexId === idx.id;
@@ -765,14 +765,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Full-Screen Index Constituents Panel (Stocks ONLY — leaves header & index rings intact above) */}
       {isStocksAsset && expandedIndex && (
         <div
-          className={`absolute z-20 left-2.5 right-2.5 top-[164px] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-hidden animate-fade-in backdrop-blur-md ${
+          className={`absolute z-20 left-2.5 right-2.5 top-[178px] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-hidden animate-fade-in backdrop-blur-md ${
             isDark
               ? 'bg-[#0F1522] border-white/12 text-slate-100'
               : 'bg-white border-[#E8EAF0] text-[#101828]'
           }`}
         >
-          <div className={`relative z-30 h-8 shrink-0 flex items-center justify-end px-3 border-b ${isDark ? 'border-white/8' : 'border-slate-100'}`}>
-            <button type="button" onClick={() => setExpandedIndexId(null)} className={`rounded-md px-2 py-1 text-[10px] font-semibold tracking-wide transition-colors ${isDark ? 'text-slate-400 hover:text-white hover:bg-white/10' : 'text-slate-500 hover:text-slate-900 hover:bg-black/5'}`} aria-label="Close index overview">Close</button>
+          <div className={`relative z-30 h-9 shrink-0 flex items-center justify-between px-3 border-b ${isDark ? 'border-white/8' : 'border-slate-100'}`}>
+            <span className={`text-[9px] font-extrabold tracking-[0.14em] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>MARKET INDEX</span>
+            <button type="button" onClick={() => setExpandedIndexId(null)} className={`relative z-40 min-w-[52px] h-7 rounded-lg px-2.5 text-[10px] font-bold tracking-wide transition-colors border ${isDark ? 'border-white/10 bg-white/8 text-slate-300 hover:bg-white/15' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 shadow-sm'}`} aria-label="Close index overview">Close</button>
           </div>
           <div
             aria-hidden="true"
@@ -802,19 +803,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
               </div>
 
-              <div className="mt-2 mb-1.5 px-0 py-1.5">
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <span className="text-[9px] font-bold text-slate-500">MOMENTUM</span>
-                  <span className={`text-[8px] font-extrabold tracking-wide ${expandedIndex.changePercent > 0.5 ? 'text-emerald-600' : expandedIndex.changePercent < -0.5 ? 'text-rose-600' : 'text-amber-600'}`}>
-                    {expandedIndex.changePercent > 0.5 ? 'BULLISH' : expandedIndex.changePercent < -0.5 ? 'BEARISH' : 'NEUTRAL'}
-                  </span>
-                </div>
-                <div className="relative h-2 rounded-full overflow-hidden bg-gradient-to-r from-rose-500 via-slate-300 to-emerald-500">
-                  <span className="absolute top-1/2 h-3 w-3 rounded-full border-2 border-white bg-slate-900 shadow-md -translate-x-1/2 -translate-y-1/2" style={{ left: `${Math.max(4, Math.min(96, 50 + expandedIndex.changePercent * 12))}%` }} />
-                </div>
-
-              </div>
-
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
@@ -837,34 +825,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
 
             <div className="min-w-0 pt-1.5">
-              <div className="w-full flex items-center justify-end gap-1 mb-1.5 overflow-hidden">
-                <div className="flex items-center justify-end gap-0.5 min-w-0 shrink">
+              <div className="w-full mb-1.5 space-y-1">
+                <div className="grid grid-cols-5 gap-1 w-full">
                   {(['1m', '5m', '15m', '1H', '1D'] as const).map((tf) => (
                     <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)}
-                      className={`w-[23px] h-6 shrink-0 rounded-md text-[7.5px] font-extrabold cursor-pointer transition-colors ${indexChartTimeframe === tf ? 'bg-[#111827] text-white' : isDark ? 'text-slate-400 hover:bg-white/5' : 'text-[#667085] hover:bg-black/5'}`}>
+                      className={`min-w-0 h-7 rounded-md text-[9px] font-extrabold cursor-pointer transition-colors ${indexChartTimeframe === tf ? 'bg-[#111827] text-white shadow-sm' : isDark ? 'text-slate-400 bg-white/[0.04] hover:bg-white/10' : 'text-[#667085] bg-slate-100 hover:bg-slate-200'}`}>
                       {tf}
                     </button>
                   ))}
                 </div>
-                <div className={`shrink-0 flex items-center gap-0.5 rounded-md p-0.5 border ${isDark ? 'border-white/10 bg-white/5' : 'border-slate-200 bg-slate-50'}`}>
-                  <button
-                    type="button"
-                    onClick={() => setIndexChartMode('line')}
-                    aria-label="Line chart"
-                    title="Line chart"
-                    className={`w-6 h-6 flex items-center justify-center rounded ${indexChartMode === 'line' ? 'bg-[#111827] text-white shadow-sm' : isDark ? 'text-slate-400 hover:bg-white/10' : 'text-slate-500 hover:bg-black/5'}`}
-                  >
-                    <ChartLine className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIndexChartMode('candle')}
-                    aria-label="Candlestick chart"
-                    title="Candlestick chart"
-                    className={`w-6 h-6 flex items-center justify-center rounded ${indexChartMode === 'candle' ? 'bg-[#111827] text-white shadow-sm' : isDark ? 'text-slate-400 hover:bg-white/10' : 'text-slate-500 hover:bg-black/5'}`}
-                  >
-                    <CandlestickChart className="w-3.5 h-3.5" />
-                  </button>
+                <div className="flex justify-end">
+                  <div className={`shrink-0 flex items-center gap-0.5 rounded-md p-0.5 border ${isDark ? 'border-white/10 bg-white/5' : 'border-slate-200 bg-slate-50'}`}>
+                    <button type="button" onClick={() => setIndexChartMode('line')} aria-label="Line chart" title="Line chart"
+                      className={`w-6 h-6 flex items-center justify-center rounded ${indexChartMode === 'line' ? 'bg-[#111827] text-white shadow-sm' : isDark ? 'text-slate-400 hover:bg-white/10' : 'text-slate-500 hover:bg-black/5'}`}>
+                      <ChartLine className="w-3.5 h-3.5" />
+                    </button>
+                    <button type="button" onClick={() => setIndexChartMode('candle')} aria-label="Candlestick chart" title="Candlestick chart"
+                      className={`w-6 h-6 flex items-center justify-center rounded ${indexChartMode === 'candle' ? 'bg-[#111827] text-white shadow-sm' : isDark ? 'text-slate-400 hover:bg-white/10' : 'text-slate-500 hover:bg-black/5'}`}>
+                      <CandlestickChart className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
               {liveIndexCandles.length >= 2 ? (
@@ -1499,16 +1479,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         }
                       : undefined
                   }
-                  className={`relative w-[46px] h-[46px] rounded-[16px] active:scale-92 border flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none ${
+                  className={`relative w-[46px] h-[46px] rounded-[16px] active:scale-92 border backdrop-blur-xl flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none shadow-[0_8px_20px_rgba(13,14,18,0.16),inset_0_1px_0_rgba(255,255,255,0.78)] ${
                     gridBtnColor
-                      ? ''
+                      ? 'border-white/55'
                       : isDark
-                      ? 'bg-[#1A2233] border-white/15'
-                      : 'bg-[#C9C5A9] hover:bg-[#BCB794] border-[#A9A58B]/70'
+                      ? 'bg-slate-100/10 border-white/25'
+                      : 'bg-white/45 hover:bg-white/60 border-white/75'
                   }`}
                   aria-label="Open trading tools fan menu (long press to change color)"
                   title="Tap for tools · Long-press to change color"
                 >
+                  <span className="pointer-events-none absolute inset-[1px] rounded-[15px] bg-gradient-to-br from-white/65 via-white/10 to-transparent opacity-90" />
+                  <span className="pointer-events-none absolute -top-3 -left-2 h-7 w-14 rotate-[-28deg] rounded-full bg-white/35 blur-md" />
                   <svg
                     viewBox="0 0 28 28"
                     className="relative z-10 w-[22px] h-[22px] group-hover:scale-105 transition-transform"
