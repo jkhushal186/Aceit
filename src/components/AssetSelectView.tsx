@@ -282,7 +282,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative w-full h-full bg-[#EDEFD9] flex flex-col justify-between overflow-hidden">
+      <div className="relative w-full h-full bg-[#EDEFD9] flex flex-col overflow-hidden">
         {/* Subtle Ace of Spades watermark in top cream area */}
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
           <img
@@ -294,7 +294,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
         </div>
 
         {/* Full-bleed proportional market treemap; liquid fill reflects each move */}
-        <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden" aria-hidden="true">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[45%] z-[1] overflow-hidden" aria-hidden="true">
           {buildHeatmapLayout(marketHeatmap).map((tile, index) => {
             const move = Math.abs(tile.changePercent);
             const maxMove = Math.max(0.01, ...marketHeatmap.slice(0, 60).map((item) => Math.abs(item.changePercent)));
@@ -345,7 +345,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 pt-[max(env(safe-area-inset-top,20px),28px)] pb-6 min-h-[240px] overflow-hidden"
+          className="relative z-10 h-[45%] min-h-0 shrink-0 flex flex-col items-center justify-center px-6 pt-[max(env(safe-area-inset-top,8px),10px)] pb-3 overflow-hidden"
         >
           <div className="relative z-[2] flex flex-col items-center">
           <AceCrest
@@ -364,10 +364,10 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           initial={{ y: 28, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 w-full max-w-[600px] mx-auto bg-white rounded-t-[36px] px-6 sm:px-8 pt-7 pb-[max(env(safe-area-inset-bottom,22px),26px)] shadow-[0_-10px_36px_rgba(13,14,18,0.07)] flex flex-col min-h-0"
+          className="relative z-10 h-[55%] min-h-0 shrink-0 w-full max-w-[560px] mx-auto bg-white rounded-t-[30px] px-4 sm:px-6 pt-3 pb-[max(env(safe-area-inset-bottom,10px),12px)] shadow-[0_-10px_36px_rgba(13,14,18,0.07)] flex flex-col"
         >
           {/* Two Centered Circular Toggles: ASSETS & LIABILITIES */}
-          <div className="flex items-center justify-center gap-10 pb-6">
+          <div className="flex items-center justify-center gap-8 pb-3 shrink-0">
             <button
               type="button"
               onClick={() => setTab('assets')}
@@ -376,7 +376,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
             >
               <motion.div
                 whileTap={{ scale: 0.94 }}
-                className={`w-[72px] h-[72px] rounded-full flex flex-col items-center justify-center transition-all duration-200 ${
+                className={`w-[58px] h-[58px] rounded-full flex flex-col items-center justify-center transition-all duration-200 ${
                   tab === 'assets'
                     ? 'bg-gradient-to-b from-[#FBBF24] to-[#F59E0B] text-[#111216] shadow-[0_8px_20px_rgba(245,158,11,0.32)] ring-2 ring-[#F59E0B]/40 scale-105'
                     : 'bg-[#F4F6FA] text-[#374151] hover:bg-[#ECEFF5]'
@@ -414,7 +414,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
             >
               <motion.div
                 whileTap={{ scale: 0.94 }}
-                className={`w-[72px] h-[72px] rounded-full flex flex-col items-center justify-center transition-all duration-200 ${
+                className={`w-[58px] h-[58px] rounded-full flex flex-col items-center justify-center transition-all duration-200 ${
                   tab === 'liabilities'
                     ? 'bg-gradient-to-b from-[#334155] to-[#0F172A] text-white shadow-[0_8px_20px_rgba(15,23,42,0.28)] ring-2 ring-[#0F172A]/25 scale-105'
                     : 'bg-[#F4F6FA] text-[#111216] hover:bg-[#ECEFF5]'
@@ -430,7 +430,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
 
           {/* Divider-Separated Asset / Liability Rows */}
           {tab === 'assets' ? (
-            <div className="max-h-[48dvh] overflow-y-auto overscroll-contain border-t border-[#111216]/15 divide-y divide-[#111216]/12">
+            <div className="w-full max-w-[440px] mx-auto min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-[#111216]/12 divide-y divide-[#111216]/10">
               {ASSET_ROWS.map((row, idx) => {
                 const isSelected = selectedAsset === row.id;
                 return (
@@ -449,8 +449,8 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                     onClick={(e) => handleLaunchAsset(row.id, e)}
                     className={`w-full flex items-center justify-between gap-3 text-left cursor-pointer transition-colors group ${
                       row.id === 'Real Estate'
-                        ? 'my-1 rounded-xl border border-[#E7C9A5]/80 bg-[#FFF7EC] hover:bg-[#FFF0DF] active:bg-[#FCE7CF] px-3 py-3.5'
-                        : 'py-4 sm:py-[18px] px-1 hover:bg-[#FAFBF4] active:bg-[#F1F3E6]'
+                        ? 'my-0.5 rounded-xl border border-[#E7C9A5]/70 bg-[#FFF7EC] hover:bg-[#FFF0DF] active:bg-[#FCE7CF] px-3 py-2'
+                        : 'py-2.5 px-3 rounded-xl hover:bg-[#FAFBF4] active:bg-[#F1F3E6]'
                     }`}
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
@@ -460,7 +460,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <span className={`font-semibold text-[#0D0E12] tracking-[-0.015em] truncate ${
-                            row.id === 'Real Estate' ? 'text-[17px] sm:text-[20px]' : 'text-[18px] sm:text-[20px]'
+                            row.id === 'Real Estate' ? 'text-[15px] sm:text-[16px]' : 'text-[15px] sm:text-[16px]'
                           }`}>
                             {row.label}
                           </span>
@@ -475,7 +475,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                             </span>
                           )}
                         </div>
-                        <div className={`text-[11.5px] mt-0.5 truncate ${row.id === 'Real Estate' ? 'text-[#805B3D]' : 'text-[#6B7280]'}`}>
+                        <div className={`text-[10px] mt-0.5 truncate ${row.id === 'Real Estate' ? 'text-[#805B3D]' : 'text-[#6B7280]'}`}>
                           {row.sub}
                         </div>
                       </div>
@@ -486,7 +486,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
               })}
             </div>
           ) : (
-            <div className="border-t border-[#111216]/15 divide-y divide-[#111216]/12">
+            <div className="w-full max-w-[440px] mx-auto min-h-0 flex-1 overflow-y-auto border-t border-[#111216]/12 divide-y divide-[#111216]/10">
               {LIABILITY_ROWS.map(({ id, label, sub, note, Icon }) => {
                 const isOpen = expandedLiability === id;
                 return (
@@ -494,9 +494,9 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setExpandedLiability(isOpen ? null : id)}
-                      className="w-full py-4 sm:py-[18px] px-1 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#FAFBF4] active:bg-[#F1F3E6] transition-colors group"
+                      className="w-full py-2.5 px-3 flex items-center justify-between gap-3 text-left cursor-pointer rounded-xl hover:bg-[#FAFBF4] active:bg-[#F1F3E6] transition-colors group"
                     >
-                      <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="flex items-center gap-3 min-w-0">
                         <span className="w-9 h-9 rounded-xl bg-[#F1F5F9] text-[#0F172A] flex items-center justify-center shrink-0">
                           <Icon className="w-4.5 h-4.5 stroke-[2.1]" />
                         </span>
