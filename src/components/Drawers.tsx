@@ -2573,7 +2573,7 @@ export const Drawers: React.FC<DrawersProps> = ({
             ) : (
               <div className="space-y-2">
                 {renderSortBar(screenerSortKey, screenerSortDir, setScreenerSortKey, setScreenerSortDir)}
-                {sortedList.map((item) => renderInstrumentRow(item, false, undefined, undefined, false, allStocksSortKey === 'marketCap'))}
+                {sortedList.map((item) => renderInstrumentRow(item, true, undefined, undefined, false, allStocksSortKey === 'marketCap'))}
                 {sortedList.length === 0 && <p className="text-[12px] text-[#6B7280] text-center py-8">No {activeAsset} instruments available in the current market data.</p>}
                 {activeAsset === 'Stocks' && (
                   <div className="space-y-2.5 pt-2">
