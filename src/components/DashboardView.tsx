@@ -1474,8 +1474,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   style={
                     gridBtnColor
                       ? {
-                          background: `linear-gradient(180deg, color-mix(in srgb, ${gridBtnColor} 82%, white) 0%, ${gridBtnColor} 65%, color-mix(in srgb, ${gridBtnColor} 82%, black) 100%)`,
-                          borderColor: 'rgba(255,255,255,0.5)',
+                          background: `linear-gradient(145deg, color-mix(in srgb, ${gridBtnColor} 68%, white 32%) 0%, color-mix(in srgb, ${gridBtnColor} 72%, transparent) 100%)`,
+                          borderColor: 'rgba(255,255,255,0.72)',
+                          boxShadow: '0 8px 20px rgba(13,14,18,0.16), inset 0 1px 0 rgba(255,255,255,0.78)',
                         }
                       : undefined
                   }
