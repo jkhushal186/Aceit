@@ -21,6 +21,53 @@ interface AssetSelectViewProps {
 
 const LAUNCH_DELAY_MS = 820;
 
+type HeatmapTile = { symbol: string; changePercent: number; x: number; y: number; width: number; height: number };
+
+const buildHeatmapLayout = (items: { symbol: string; changePercent: number }[]): HeatmapTile[] => {
+  const ranked = items
+    .filter((item) => Number.isFinite(item.changePercent))
+    .slice(0, 60)
+    .map((item) => ({ ...item, weight: Math.max(0.12, Math.abs(item.changePercent)) }))
+    .sort((a, b) => b.weight - a.weight);
+  const total = ranked.reduce((sum, item) => sum + item.weight, 0) || 1;
+  const output: HeatmapTile[] = [];
+
+  const split = (group: typeof ranked, x: number, y: number, width: number, height: number) => {
+    if (!group.length || width <= 0 || height <= 0) return;
+    if (group.length === 1) {
+      const { symbol, changePercent } = group[0];
+      output.push({ symbol, changePercent, x, y, width, height });
+      return;
+    }
+    const groupWeight = group.reduce((sum, item) => sum + item.weight, 0);
+    let running = 0;
+    let cut = 1;
+    let best = Infinity;
+    for (let i = 1; i < group.length; i += 1) {
+      running += group[i - 1].weight;
+      const score = Math.abs(groupWeight / 2 - running);
+      if (score < best) { best = score; cut = i; }
+    }
+    const first = group.slice(0, cut);
+    const firstWeight = first.reduce((sum, item) => sum + item.weight, 0);
+    const ratio = firstWeight / groupWeight;
+    if (width >= height) {
+      const partWidth = width * ratio;
+      split(first, x, y, partWidth, height);
+      split(group.slice(cut), x + partWidth, y, width - partWidth, height);
+    } else {
+      const partHeight = height * ratio;
+      split(first, x, y, width, partHeight);
+      split(group.slice(cut), x, y + partHeight, width, height - partHeight);
+    }
+  };
+
+  // Use the strongest movers first; every rectangle shares the same full-bleed canvas.
+  const normalized = ranked.map((item) => ({ ...item, weight: item.weight / total }));
+  split(normalized, 0, 0, 100, 100);
+  return output;
+};
+
 const LAUNCH_THEMES: Record<
   AssetClass,
   {
@@ -246,71 +293,48 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(237,239,217,0.10)_0%,rgba(237,239,217,0.06)_34%,rgba(237,239,217,0.16)_60%,rgba(237,239,217,0.82)_100%)]" />
         </div>
 
-        {/* Premium square-tile market mosaic across the full upper backdrop */}
+        {/* Full-bleed proportional market treemap; liquid fill reflects each move */}
         <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden" aria-hidden="true">
-          <div className="absolute inset-0 flex flex-wrap content-center items-center justify-center gap-0 p-0 opacity-100">
-            {marketHeatmap.slice(0, 60).map((item) => {
-              const move = Math.abs(item.changePercent);
-              const tileSize = move >= 5 ? 3 : move >= 2.5 ? 2 : 1;
-              const positive = item.changePercent >= 0;
-              const intensity = Math.min(0.94, 0.38 + move * 0.10);
-              return (
-                <div
-                  key={item.symbol}
-                  className="relative flex shrink-0 flex-col items-center justify-center overflow-hidden rounded-[3px] border border-white/15 shadow-[0_1px_4px_rgba(15,23,42,0.08)] backdrop-blur-[1px]"
-                  style={{
-                    width: tileSize === 1
-                      ? "clamp(48px, 12vw, 66px)"
-                      : tileSize === 2
-                        ? "calc(clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + 1px)"
-                        : "calc(clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + 2px)",
-                    height: tileSize === 1
-                      ? "clamp(48px, 12vw, 66px)"
-                      : tileSize === 2
-                        ? "calc(clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + 5px)"
-                        : "calc(clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + 10px)",
-                    background: positive
-                      ? `linear-gradient(135deg, rgba(52,211,153,${intensity * 0.78}) 0%, rgba(5,150,105,${intensity}) 48%, rgba(4,78,59,${Math.max(0.32, intensity * 0.82)}) 100%)`
-                      : `linear-gradient(135deg, rgba(251,113,133,${intensity * 0.78}) 0%, rgba(225,29,72,${intensity}) 48%, rgba(136,19,55,${Math.max(0.32, intensity * 0.82)}) 100%)`,
-                    boxShadow: positive
-                      ? "inset 0 1px 0 rgba(255,255,255,.30), inset 0 -8px 16px rgba(0,0,0,.10), 0 3px 10px rgba(5,150,105,.16)"
-                      : "inset 0 1px 0 rgba(255,255,255,.30), inset 0 -8px 16px rgba(0,0,0,.10), 0 3px 10px rgba(225,29,72,.16)",
-                  }}
+          {buildHeatmapLayout(marketHeatmap).map((tile, index) => {
+            const move = Math.abs(tile.changePercent);
+            const maxMove = Math.max(0.01, ...marketHeatmap.slice(0, 60).map((item) => Math.abs(item.changePercent)));
+            const fill = Math.max(12, Math.min(88, 12 + (move / maxMove) * 76));
+            const positive = tile.changePercent >= 0;
+            const liquid = positive
+              ? 'linear-gradient(180deg, rgba(110,231,183,.94) 0%, rgba(16,185,129,.98) 42%, rgba(4,120,87,1) 100%)'
+              : 'linear-gradient(180deg, rgba(253,164,175,.94) 0%, rgba(244,63,94,.98) 42%, rgba(159,18,57,1) 100%)';
+            return (
+              <div
+                key={tile.symbol}
+                className="absolute overflow-hidden border-[0.5px] border-[#EDEFD9]/65"
+                style={{
+                  left: `${tile.x}%`, top: `${tile.y}%`, width: `${tile.width}%`, height: `${tile.height}%`,
+                  background: positive ? 'rgba(16,185,129,.045)' : 'rgba(244,63,94,.045)',
+                  boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.10)',
+                }}
+              >
+                <motion.div
+                  className="absolute inset-x-0 bottom-0 overflow-hidden"
+                  style={{ height: `${fill}%`, background: liquid, boxShadow: 'inset 0 5px 12px rgba(255,255,255,.22), inset 0 -8px 14px rgba(0,0,0,.13)' }}
+                  animate={{ height: [`${Math.max(8, fill - 2)}%`, `${Math.min(92, fill + 2)}%`, `${fill}%`] }}
+                  transition={{ duration: 4.2 + (index % 5) * 0.35, repeat: Infinity, ease: 'easeInOut' }}
                 >
                   <motion.div
-                    className="absolute inset-x-0 bottom-0 z-0 overflow-hidden"
-                    style={{
-                      height: '80%',
-                      background: positive
-                        ? 'linear-gradient(180deg, rgba(110,231,183,.94) 0%, rgba(16,185,129,.98) 34%, rgba(4,120,87,1) 100%)'
-                        : 'linear-gradient(180deg, rgba(253,164,175,.94) 0%, rgba(244,63,94,.98) 34%, rgba(159,18,57,1) 100%)',
-                      borderRadius: '48% 52% 0 0 / 9% 11% 0 0',
-                      boxShadow: positive
-                        ? 'inset 0 5px 12px rgba(255,255,255,.28), inset 0 -8px 14px rgba(0,0,0,.12)'
-                        : 'inset 0 5px 12px rgba(255,255,255,.28), inset 0 -8px 14px rgba(0,0,0,.12)',
-                    }}
-                    animate={{ height: ['78%', '82%', '80%'] }}
-                    transition={{ duration: 4.8 + (move % 2), repeat: Infinity, ease: 'easeInOut' }}
-                  >
-                    <motion.div
-                      className="absolute -top-[5px] left-[-15%] h-[11px] w-[130%] rounded-[50%]"
-                      style={{ background: positive ? 'rgba(209,250,229,.62)' : 'rgba(255,228,230,.66)' }}
-                      animate={{ x: ['-3%', '3%', '-3%'], scaleY: [1, 0.78, 1] }}
-                      transition={{ duration: 3.6 + (move % 1.5), repeat: Infinity, ease: 'easeInOut' }}
-                    />
-                    <div className="absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-white/20 to-transparent" />
-                  </motion.div>
-                  <div className="relative z-10 flex flex-col items-center">
-                    <span className="text-[8px] sm:text-[9px] font-extrabold tracking-[-0.02em] text-white drop-shadow-[0_1px_3px_rgba(0,0,0,.75)] truncate max-w-full px-1">{item.symbol}</span>
-                    <span className="text-[9px] sm:text-[10px] font-black tabular-nums text-white drop-shadow-[0_1px_3px_rgba(0,0,0,.8)] whitespace-nowrap">{item.changePercent > 0 ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
-                  </div>
-                  <div className="absolute inset-x-1 top-1 h-px z-10 bg-gradient-to-r from-transparent via-white/70 to-transparent" />
+                    className="absolute -top-[7px] left-[-12%] h-[14px] w-[124%] rounded-[50%]"
+                    style={{ background: positive ? 'rgba(209,250,229,.68)' : 'rgba(255,228,230,.70)' }}
+                    animate={{ x: ['-3%', '3%', '-3%'], scaleY: [1, 0.72, 1] }}
+                    transition={{ duration: 3.4 + (index % 4) * 0.4, repeat: Infinity, ease: 'easeInOut' }}
+                  />
+                  <div className="absolute inset-x-0 top-0 h-7 bg-gradient-to-b from-white/20 to-transparent" />
+                </motion.div>
+                <div className="absolute inset-0 flex flex-col items-center justify-center px-1 text-center">
+                  <span className="max-w-full truncate text-[clamp(7px,0.75vw,10px)] font-extrabold text-[#10251C] drop-shadow-[0_1px_1px_rgba(255,255,255,.75)]">{tile.symbol}</span>
+                  <span className="whitespace-nowrap text-[clamp(8px,0.85vw,11px)] font-black tabular-nums text-[#10251C] drop-shadow-[0_1px_1px_rgba(255,255,255,.75)]">{tile.changePercent > 0 ? '+' : ''}{tile.changePercent.toFixed(2)}%</span>
                 </div>
-              );
-            })}
-          </div>
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_38%,rgba(237,239,217,0.06)_0%,rgba(237,239,217,0.10)_55%,rgba(237,239,217,0.24)_100%)]" />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#EDEFD9]/[0.04] to-[#EDEFD9]/[0.58]" />
+              </div>
+            );
+          })}
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(237,239,217,0.015)_0%,rgba(237,239,217,0.02)_58%,rgba(237,239,217,0.48)_100%)]" />
           {marketHeatmap.length === 0 && (
             <div className="absolute top-3 right-3 text-[8px] font-bold tracking-[0.12em] text-[#647067]">LIVE MARKET DATA CONNECTING</div>
           )}
