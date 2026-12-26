@@ -345,7 +345,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 backdrop-blur-[2px] animate-fade-in">
+    <div className="relative z-20 w-full flex justify-center px-2 pb-2 animate-fade-in">
       <div
         className={`w-full max-w-[540px] h-[94dvh] max-h-[860px] rounded-t-[28px] shadow-2xl flex flex-col overflow-hidden animate-sheet-up border-t ${
           isDark
