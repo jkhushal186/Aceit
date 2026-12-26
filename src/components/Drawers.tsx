@@ -558,97 +558,69 @@ export const Drawers: React.FC<DrawersProps> = ({
     return (
       <div
         key={item.id}
-        className={`flex items-center justify-between gap-2 py-2.5 px-3 rounded-xl border transition-colors ${
+        className={`flex items-center gap-3 px-3.5 py-3 rounded-2xl border transition-all ${
           isDark
-            ? 'bg-[#151D2A] border-white/10 hover:bg-[#1C293D]'
-            : 'bg-white/90 border-black/5 hover:bg-white'
+            ? 'bg-[#151D2A]/95 border-white/10 hover:bg-[#1C293D]'
+            : 'bg-white border-black/[0.06] hover:border-black/10 shadow-[0_2px_10px_rgba(15,23,42,0.035)]'
         }`}
       >
         <button
           type="button"
           onClick={openItem}
           disabled={!canOpen}
-          className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer disabled:cursor-not-allowed"
+          className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer disabled:cursor-not-allowed"
         >
-          <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={item.change >= 0} />
-          <div className="min-w-0">
+          <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={isUp} />
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className={`text-[13px] font-bold truncate ${isDark ? 'text-slate-100' : 'text-[#0D0E12]'}`}>
-                {item.symbol}
+              <span className={`text-[12.5px] leading-tight font-extrabold ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>
+                {item.name || item.shortName || item.symbol}
               </span>
               {isFiveXEligible(item) && (
-                <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[8.5px] font-extrabold shrink-0">
-                  5x
-                </span>
+                <span className="px-1.5 py-0.5 rounded-md bg-[#DCFCE7] text-[#15803D] text-[8px] font-extrabold shrink-0">5x</span>
               )}
             </div>
-            <div className={`text-[10px] truncate ${isDark ? 'text-slate-400' : 'text-[#6B7280]'}`}>
-              {item.exchange} · {item.shortName}{mcapLabel ? ` · ${mcapLabel}` : ''}
+            <div className={`mt-1 text-[9px] font-medium ${isDark ? 'text-slate-400' : 'text-[#8A929F]'}`}>
+              {item.symbol} · {item.exchange}{mcapLabel ? ` · ${mcapLabel}` : ''}
             </div>
           </div>
         </button>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {chartValues.length > 1 && (
-            <svg viewBox="0 0 56 22" className="w-[42px] h-[18px] shrink-0" aria-label={`${item.symbol} recent price trend`}>
-              <polyline points={chartPoints} fill="none" stroke={isUp ? '#16A34A' : '#DC2626'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <svg viewBox="0 0 56 22" className="w-[54px] h-[25px] shrink-0" aria-label={`${item.name || item.symbol} recent price trend`}>
+              <polyline points={chartPoints} fill="none" stroke={isUp ? '#16A34A' : '#DC2626'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           )}
           <button
             type="button"
             onClick={openItem}
             disabled={!canOpen}
-            className="text-right cursor-pointer pr-1 disabled:cursor-not-allowed"
+            className="text-right cursor-pointer min-w-[84px] disabled:cursor-not-allowed"
           >
             {canOpen ? (
               <>
-                <div className={`text-[12.5px] font-bold font-mono tabular-nums ${isDark ? 'text-slate-100' : 'text-[#0D0E12]'}`}>
-                  {item.currency}
-                  {item.price.toLocaleString('en-IN', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
+                <div className={`text-[12px] font-extrabold font-mono tabular-nums ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>
+                  {item.currency}{item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </div>
-                <div
-                  className={`text-[10.5px] font-mono tabular-nums font-semibold ${
-                    isUp
-                      ? isDark ? 'text-[#4ADE80]' : 'text-[#15803D]'
-                      : isDark ? 'text-[#FB7185]' : 'text-[#DC2626]'
-                  }`}
-                >
-                  {isUp ? '+' : ''}
-                  {item.changePercent.toFixed(2)}%
+                <div className="mt-0.5 flex items-center justify-end gap-1.5 text-[9px] font-semibold font-mono tabular-nums">
+                  <span className={isUp ? 'text-[#16A34A]' : 'text-[#DC2626]'}>{isUp ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
+                  <span className={isDark ? 'text-slate-500' : 'text-[#A0A7B2]'}>· Vol {item.volume || '—'}</span>
                 </div>
               </>
-            ) : (
-              <span className="text-[9.5px] font-semibold text-[#9CA3AF]">Quote unavailable</span>
-            )}
+            ) : <span className="text-[9.5px] font-semibold text-[#9CA3AF]">Quote unavailable</span>}
           </button>
 
           {showStar && !openRemote && (
             <button
               type="button"
               onClick={() => (customStarToggle ? customStarToggle(item.id) : onToggleWatch(item.id))}
-              className={`p-1.5 rounded-lg cursor-pointer ${isDark ? 'hover:bg-white/8' : 'hover:bg-black/5'}`}
+              className={`p-1.5 rounded-xl cursor-pointer ${isDark ? 'hover:bg-white/8' : 'hover:bg-black/5'}`}
               aria-label="Toggle watchlist"
             >
-              <Star
-                className={`w-4 h-4 ${
-                  isWatched ? 'fill-[#B0A024] text-[#B0A024]' : 'text-[#9CA3AF]'
-                }`}
-              />
+              <Star className={`w-4 h-4 ${isWatched ? 'fill-[#B0A024] text-[#B0A024]' : 'text-[#9CA3AF]'}`} />
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={openItem}
-            disabled={!canOpen}
-            className={`p-1 rounded-lg cursor-pointer disabled:cursor-not-allowed disabled:opacity-30 ${isDark ? 'hover:bg-white/8 text-slate-400' : 'hover:bg-black/5 text-[#6B7280]'}`}
-            aria-label={`Open ${item.symbol}`}
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
         </div>
       </div>
     );
