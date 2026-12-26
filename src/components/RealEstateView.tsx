@@ -154,15 +154,6 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
       <header className="shrink-0 bg-[#FAF9F5]/95 backdrop-blur-md border-b border-[#E7E5E0] px-4 sm:px-6 pt-[max(env(safe-area-inset-top,14px),14px)] pb-3">
         <div className="max-w-4xl mx-auto flex flex-col gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <button
-              type="button"
-              onClick={onBack}
-              className="h-10 px-4 rounded-xl bg-[linear-gradient(145deg,#FFFFFF,#E9E5D9_52%,#FFFFFF)] border border-white text-[#29251E] shadow-[0_7px_18px_rgba(41,37,30,0.12),inset_0_1px_0_rgba(255,255,255,1),inset_0_-2px_3px_rgba(120,113,98,0.14)] hover:brightness-105 active:scale-[0.98] inline-flex items-center gap-1.5 text-[13px] font-bold cursor-pointer transition-all shrink-0"
-              aria-label="Back to assets"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Assets</span>
-            </button>
             <div className="min-w-0">
               <h1 className="text-[19px] sm:text-[21px] font-bold tracking-[-0.02em] leading-tight flex items-center gap-1.5 truncate">
                 <Building2 className="w-5 h-5 text-[#78350F] shrink-0" />
