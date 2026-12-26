@@ -977,26 +977,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-[minmax(70px,1fr)_minmax(66px,auto)_minmax(52px,auto)] items-center gap-2 shrink-0 text-right font-mono tabular-nums">
-                      <div className="text-[10px] font-semibold opacity-65">{item.volume || '—'}</div>
-                      <div className="text-right">
-                        <div className="text-[12px] font-bold">
-                          {item.currency}
-                          {item.price.toLocaleString('en-IN', {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })}
-                        </div>
-                        <div
-                          className={`text-[10px] font-bold ${
-                            up ? 'text-emerald-600' : 'text-rose-600'
-                          }`}
-                        >
-                          {up ? '+' : ''}
-                          {item.changePercent.toFixed(2)}%
-                        </div>
+                    <div className="grid grid-cols-[minmax(66px,auto)_minmax(48px,auto)_minmax(42px,auto)_14px] items-center gap-2 shrink-0 text-right font-mono tabular-nums">
+                      <div className="text-[11.5px] font-bold">
+                        {item.currency}{item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </div>
-                      <ChevronRight className="w-4 h-4 opacity-40 shrink-0" />
+                      <div className={`text-[10px] font-extrabold ${up ? 'text-emerald-600' : 'text-rose-600'}`}>{up ? '+' : ''}{item.changePercent.toFixed(2)}%</div>
+                      <div className="text-[10px] font-semibold opacity-65">{item.volume || '—'}</div>
+                      <ChevronRight className="w-3.5 h-3.5 opacity-40 shrink-0" />
                     </div>
                   </button>
                 );
@@ -1408,18 +1395,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         }
                       : undefined
                   }
-                  className={`relative w-[54px] h-[50px] rounded-[17px] active:scale-92 border backdrop-blur-2xl flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none shadow-[0_8px_20px_rgba(13,14,18,0.16),inset_0_1px_0_rgba(255,255,255,0.78)] ${
+                  className={`relative w-[58px] h-[52px] rounded-[18px] active:scale-92 border backdrop-blur-2xl flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none shadow-[0_10px_24px_rgba(13,14,18,0.19),inset_0_1.5px_0_rgba(255,255,255,0.98),inset_0_-2px_4px_rgba(110,100,82,0.16)] ${
                     gridBtnColor
-                      ? 'border-white/55'
+                      ? 'border-white/65'
                       : isDark
                       ? 'bg-slate-100/10 border-white/25'
-                      : 'bg-white/45 hover:bg-white/60 border-white/75'
+                      : 'bg-[linear-gradient(145deg,#FFFFFF_0%,#F0EEE7_38%,#DCD8CB_58%,#FFFFFF_100%)] hover:brightness-105 border-white'
                   }`}
                   aria-label="Open trading tools fan menu (long press to change color)"
                   title="Tap for tools · Long-press to change color"
                 >
                   <span className="pointer-events-none absolute inset-[1px] rounded-[15px] bg-gradient-to-br from-white/65 via-white/10 to-transparent opacity-90" />
-                  <span className="pointer-events-none absolute -top-3 -left-2 h-7 w-14 rotate-[-28deg] rounded-full bg-white/35 blur-md" />
+                  <span className="pointer-events-none absolute -top-3 -left-2 h-7 w-14 rotate-[-28deg] rounded-full bg-white/55 blur-md" />
+                  {!isDark && <span className="pointer-events-none absolute inset-x-2 bottom-2 h-px bg-gradient-to-r from-transparent via-[#A9A18F]/35 to-transparent" />}
                   <svg
                     viewBox="0 0 28 28"
                     className="relative z-10 w-[22px] h-[22px] group-hover:scale-105 transition-transform"
