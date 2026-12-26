@@ -345,16 +345,14 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
   };
 
   return (
-    <div className="relative z-20 w-full flex justify-center px-2 pb-2 animate-fade-in">
+    <section className="relative z-20 w-full py-3 animate-fade-in">
       <div
-        className={`w-full max-w-[540px] h-auto max-h-[70dvh] rounded-2xl shadow-lg flex flex-col overflow-hidden animate-fade-in border ${
+        className={`w-full max-w-none h-auto max-h-[70dvh] rounded-none border-y border-x-0 shadow-none flex flex-col overflow-hidden ${
           isDark
             ? 'ace-dark-sheet bg-[#0F141E] border-white/10'
-            : 'bg-white border-black/10'
+            : 'bg-white/70 border-black/8'
         }`}
       >
-        {/* Grab handle */}
-        <div className={`w-10 h-1 rounded-full mx-auto mt-2 mb-0.5 shrink-0 ${isDark ? 'bg-white/20' : 'bg-black/15'}`} />
 
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-2 border-b border-[#F1F3F5] shrink-0">
