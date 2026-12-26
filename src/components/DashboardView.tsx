@@ -364,6 +364,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [selectedFanId, setSelectedFanId] = useState<Exclude<DrawerType, null> | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [expandedIndexId, setExpandedIndexId] = useState<string | null>(null);
+  const [indexPanelCollapsed, setIndexPanelCollapsed] = useState(false);
   const [optionChainOpen, setOptionChainOpen] = useState(false);
   const [idxSortKey, setIdxSortKey] = useState<SortKey>('marketCap');
   const [idxSortDir, setIdxSortDir] = useState<SortDir>('desc');
@@ -446,6 +447,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   useEffect(() => {
     setExpandedIndexId(null);
+    setIndexPanelCollapsed(false);
     setIdxFilter('all');
   }, [activeAsset]);
 
@@ -745,7 +747,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       type="button"
                       onClick={() => {
                         if (isStocksAsset) {
-                          setExpandedIndexId((current) => current === idx.id ? null : idx.id);
+                          setExpandedIndexId((current) => {
+                            const next = current === idx.id ? null : idx.id;
+                            setIndexPanelCollapsed(false);
+                            return next;
+                          });
                           setIdxFilter('all');
                         } else {
                           onOpenInstrument(idx.id);
@@ -793,22 +799,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-x-2.5 gap-y-0.5 whitespace-nowrap overflow-hidden">
-                  <span className="text-[9px] font-extrabold tracking-[0.1em] opacity-60 shrink-0">INDEX OVERVIEW</span>
+                  <span className="inline-flex items-center gap-1.5 text-[12px] font-extrabold tracking-[0.08em] opacity-90 shrink-0"><span className="w-2 h-2 rounded-full bg-rose-600 shadow-[0_0_0_2px_rgba(220,38,38,0.12)]" />INDEX OVERVIEW</span>
                   <span className="inline-flex flex-col items-start leading-none shrink-0">
                     <span className="text-[10.5px] font-extrabold font-mono tabular-nums">{expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
-                    <span className={`mt-0.5 text-[8px] font-mono tabular-nums font-bold ${expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{expandedIndex.change >= 0 ? '+' : ''}{expandedIndex.change.toFixed(2)} pts today</span>
+                    <span className={`mt-0.5 text-[8px] font-mono tabular-nums font-bold ${expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{expandedIndex.change >= 0 ? '+' : ''}{expandedIndex.change.toFixed(2)}</span>
                   </span>
-                  <span className="text-[9px] font-semibold opacity-55 shrink-0">{expandedIndex.shortName}</span>
                   <span className={`text-[9px] font-mono tabular-nums font-bold shrink-0 ${expandedIndex.changePercent >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>({expandedIndex.changePercent >= 0 ? '+' : ''}{expandedIndex.changePercent.toFixed(2)}%)</span>
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
+                <button type="button" onClick={() => setIndexPanelCollapsed((v) => !v)} aria-label={indexPanelCollapsed ? "Expand index overview" : "Collapse index overview"} title={indexPanelCollapsed ? "Expand" : "Collapse"} className={`w-7 h-7 rounded-md flex items-center justify-center ${isDark ? "hover:bg-white/10" : "hover:bg-black/5"}`}><ChevronDown className={`w-3.5 h-3.5 transition-transform ${indexPanelCollapsed ? "-rotate-90" : "rotate-0"}`} /></button>
                 <button type="button" onClick={() => onOpenInstrument(expandedIndex.id)} className="h-8 px-3 rounded-lg bg-gradient-to-br from-[#0B8D61] to-[#047857] text-white text-[10px] font-extrabold shadow-[0_3px_9px_rgba(5,150,105,0.22)] active:scale-[0.97]">Trade</button>
                 <button type="button" onClick={() => setOptionChainOpen(v => !v)} className={`text-[9px] font-bold whitespace-nowrap ${optionChainOpen ? 'text-emerald-600' : isDark ? 'text-slate-300' : 'text-slate-600'}`}>{optionChainOpen ? 'Hide chain' : 'Option Chain'}</button>
                 <button type="button" onClick={() => { setExpandedIndexId(null); setOptionChainOpen(false); }} className={`text-[9px] font-bold ${isDark ? 'text-slate-300' : 'text-slate-500'}`} aria-label="Close index overview">Close</button>
               </div>
             </div>
           </div>
+          {!indexPanelCollapsed && (
+          <>
           <div className={`mx-3 mt-1 mb-1 rounded-lg px-2.5 py-2 ${isDark ? 'bg-white/[0.04]' : 'bg-[#F8FAFC]'}`}>
             {optionChainOpen ? (
               <div className="flex items-center gap-2 text-[9px] font-extrabold">
@@ -997,7 +1005,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => onOpenInstrument(item.id)}
-                    className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 text-left cursor-pointer transition-colors ${
+                    className={`w-full min-h-[54px] flex items-center justify-between gap-2.5 px-3 py-2.5 text-left cursor-pointer transition-colors border-b ${
                       isDark ? 'hover:bg-white/6' : 'hover:bg-white/80'
                     }`}
                   >
