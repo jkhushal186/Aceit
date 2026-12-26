@@ -3681,6 +3681,6 @@ export const Drawers: React.FC<DrawersProps> = ({
           {renderContent()}
         </div>
       </div>
-    </div>
+    </section>
   );
 };
