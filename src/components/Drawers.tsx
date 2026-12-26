@@ -2233,12 +2233,12 @@ export const Drawers: React.FC<DrawersProps> = ({
                       onSwitchAsset(cls);
                       onClose();
                     }}
-                    className={`h-11 rounded-[15px] text-[12px] font-bold border cursor-pointer transition-all shadow-sm ${
+                    className={`h-11 rounded-[15px] text-[12px] font-bold border cursor-pointer transition-all shadow-sm ${cls === 'Real Estate' ? 'col-span-2 ' : ''}${
                       activeAsset === cls
                         ? isDark
                           ? 'bg-[#4ADE80] text-[#052E16] border-[#4ADE80]'
                           : 'bg-[#0D0E12] text-white border-[#0D0E12]'
-                         : cls === 'Real Estate' ? 'col-span-2 bg-gradient-to-r from-[#FFF7ED] to-[#F5E8D8] text-[#75421F] border-[#E7C9A5] shadow-[0_5px_16px_rgba(120,75,35,0.08)]' : 'bg-white text-[#344054] border-[#E4E7EC] hover:bg-[#F8FAFC]'
+                         : cls === 'Real Estate' ? 'bg-gradient-to-r from-[#FFF7ED] to-[#F5E8D8] text-[#75421F] border-[#E7C9A5] shadow-[0_5px_16px_rgba(120,75,35,0.08)]' : 'bg-white text-[#344054] border-[#E4E7EC] hover:bg-[#F8FAFC]'
                     }`}
                   >
                     {cls}
