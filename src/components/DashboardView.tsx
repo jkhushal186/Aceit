@@ -70,6 +70,7 @@ interface DashboardViewProps {
   onToggleFan: (open: boolean) => void;
   onOpenInstrument: (instrumentId: string) => void;
   onToggleWatch: (instrumentId: string) => void;
+  watchlistIds?: string[];
   onQuickTrade: (instrumentId: string, side: 'BUY' | 'SELL', qty: number) => void;
   onOpenStory?: (instrumentId: string) => void;
   onOpenDrawer: (drawer: DrawerType) => void;
@@ -332,6 +333,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onToggleFan,
   onOpenInstrument,
   onToggleWatch,
+  watchlistIds = [],
   onQuickTrade,
   onOpenDrawer,
   onGoToAssets,
@@ -1035,7 +1037,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </div>
                     {idxSortKey !== 'marketCap' && <div className="flex-[0_1_13%] min-w-0 text-right text-[8px] font-semibold opacity-65 whitespace-nowrap">{item.volume || '—'}</div>}
                     <button type="button" onClick={(event) => { event.stopPropagation(); onToggleWatch(item.id); }} className="w-4 h-6 flex items-center justify-center shrink-0" aria-label="Toggle watchlist">
-                      <Star className="w-3 h-3 text-[#9CA3AF]" />
+                      <Star className={`w-3 h-3 ${watchlistIds.includes(item.id) ? "fill-[#B0A024] text-[#B0A024]" : "text-[#9CA3AF]"}`} />
                     </button>
                     <ChevronRight className="w-3 h-3 opacity-40 shrink-0" />
                   </button>
