@@ -152,7 +152,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
     <div className="w-full h-full bg-[#FAF9F5] text-[#1C1917] flex flex-col overflow-hidden">
       {/* Simple, Clean Sticky Top Header */}
       <header className="shrink-0 bg-[#FAF9F5]/95 backdrop-blur-md border-b border-[#E7E5E0] px-4 sm:px-6 pt-[max(env(safe-area-inset-top,14px),14px)] pb-3">
-        <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
+        <div className="max-w-4xl mx-auto flex flex-col gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -174,10 +174,18 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
             </div>
           </div>
 
+          <div className="grid grid-cols-2 gap-2 w-full">
+          <button
+            type="button"
+            onClick={onBack}
+            className="h-11 px-4 rounded-2xl bg-white border border-[#E5E7EB] text-[#344054] shadow-[0_5px_16px_rgba(15,23,42,0.06),inset_0_1px_0_white] inline-flex items-center justify-center gap-2 text-[12.5px] font-bold cursor-pointer active:scale-[0.98] transition-all"
+          >
+            <ArrowLeft className="w-4 h-4" /> Assets
+          </button>
           <button
             type="button"
             onClick={() => setShowSavedOnly((s) => !s)}
-            className={`h-10 px-4 rounded-xl text-[12.5px] font-bold inline-flex items-center gap-1.5 border cursor-pointer transition-all shrink-0 shadow-[0_7px_18px_rgba(41,37,30,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] ${
+            className={`h-11 px-4 rounded-2xl text-[12.5px] font-bold inline-flex items-center justify-center gap-2 border cursor-pointer transition-all shadow-[0_7px_18px_rgba(41,37,30,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] ${
               showSavedOnly
                 ? 'bg-gradient-to-br from-[#6B4C2A] via-[#8B6840] to-[#4D3824] text-white border-[#A78B65]'
                 : 'bg-[linear-gradient(145deg,#FFFFFF,#E9E5D9_55%,#FFFFFF)] text-[#29251E] border-white hover:brightness-105'
@@ -186,6 +194,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
             <Bookmark className={`w-4 h-4 ${showSavedOnly ? 'fill-white' : ''}`} />
             <span className="tabular-nums">Watchlist ({savedIds.length})</span>
           </button>
+          </div>
         </div>
       </header>
 
@@ -363,9 +372,9 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
             </div>
           )}
             </>
-          <section className="mt-7 pt-5 border-t border-[#E7E5E0] space-y-3">
+          <section className="sticky bottom-0 z-20 -mx-4 sm:-mx-6 mt-7 px-4 sm:px-6 pt-4 pb-3 border-t border-[#E7E5E0] bg-[#FAF9F5]/95 backdrop-blur-xl shadow-[0_-10px_26px_rgba(28,25,23,0.06)] space-y-3">
             <div className="flex items-end justify-between gap-3">
-              <div><p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#8A5A35]">Your holdings</p><h2 className="text-[18px] font-bold">Physical Land</h2><p className="text-[11.5px] text-[#78716C]">Add only registration references. Purchase price, date, area and ownership details should come from the authorised registry after verification.</p></div>
+              <div className="min-w-0"><p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#8A5A35]">Your holdings</p><h2 className="text-[17px] font-bold">Physical Land</h2><p className="text-[10.5px] text-[#78716C]">Registration references only · verified details populate from authorised records.</p></div>
               <span className="text-[10px] font-bold text-[#8A5A35] bg-[#F1EADF] rounded-full px-2.5 py-1">{owned.length} saved</span>
             </div>
             <form onSubmit={saveOwned} className="rounded-2xl bg-white border border-[#E5E2DC] p-4 space-y-3 shadow-[0_5px_18px_rgba(41,37,30,0.05)]">
