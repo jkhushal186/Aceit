@@ -2606,7 +2606,7 @@ export const Drawers: React.FC<DrawersProps> = ({
             <div className="flex items-center gap-1 bg-black/5 p-1 rounded-xl">
               {(
                 [
-                  ['all', `All (${indexPool.length})`],
+                  ['all', `All stocks (${indexPool.length})`],
                   ['gainers', 'Gainers'],
                   ['losers', 'Losers'],
                   ['sectors', 'Sectors'],
