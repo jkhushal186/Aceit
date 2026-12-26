@@ -363,19 +363,27 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
             </div>
           )}
             </>
-          <section className="sticky bottom-0 z-20 -mx-4 sm:-mx-6 mt-7 px-4 sm:px-6 pt-4 pb-3 border-t border-[#E7E5E0] bg-[#FAF9F5]/95 backdrop-blur-xl shadow-[0_-10px_26px_rgba(28,25,23,0.06)] space-y-3">
-            <div className="flex items-end justify-between gap-3">
-              <div className="min-w-0"><p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#8A5A35]">Your holdings</p><h2 className="text-[17px] font-bold">Physical Land</h2><p className="text-[10.5px] text-[#78716C]">Registration references only · verified details populate from authorised records.</p></div>
-              <span className="text-[10px] font-bold text-[#8A5A35] bg-[#F1EADF] rounded-full px-2.5 py-1">{owned.length} saved</span>
-            </div>
-            <form onSubmit={saveOwned} className="rounded-2xl bg-white border border-[#E5E2DC] p-4 space-y-3 shadow-[0_5px_18px_rgba(41,37,30,0.05)]">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="text-[11px] font-semibold text-[#57534E]">Registration No.<input required value={propertyReference.registrationNo} onChange={(e)=>setPropertyReference((v)=>({...v,registrationNo:e.target.value}))} placeholder="Enter registration / deed no." className="mt-1 w-full h-10 rounded-lg border border-[#E5E2DC] px-3 text-[13px] outline-none focus:border-[#9A6B45]" /></label>
-                <label className="text-[11px] font-semibold text-[#57534E]">RERA No.<input required value={propertyReference.reraNo} onChange={(e)=>setPropertyReference((v)=>({...v,reraNo:e.target.value}))} placeholder="Enter RERA registration no." className="mt-1 w-full h-10 rounded-lg border border-[#E5E2DC] px-3 text-[13px] outline-none focus:border-[#9A6B45]" /></label>
+          <section className="sticky bottom-0 z-30 -mx-4 sm:-mx-6 mt-6 px-4 sm:px-6 pt-3 pb-3 border-t border-[#E7E5E0] bg-[#FAF9F5]/96 backdrop-blur-2xl shadow-[0_-12px_30px_rgba(28,25,23,0.09)]">
+            <div className="flex items-center justify-between gap-3 mb-2">
+              <div className="min-w-0 flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[#EEE6DA] text-[#795333] flex items-center justify-center"><Landmark className="w-4 h-4" /></div>
+                <div className="min-w-0"><p className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#8A5A35]">Portfolio holdings</p><h2 className="text-[14px] font-bold leading-tight text-[#29231D]">My Real Estate <span className="text-[10px] font-semibold text-[#9A8065]">· {owned.length}</span></h2></div>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[10.5px] text-[#8A8175]">OTP and auto-fetch activate after state registry + SMS provider integration.</p><button type="submit" className="h-10 px-5 rounded-xl bg-gradient-to-br from-[#6B4C2A] via-[#8B6840] to-[#4D3824] text-white text-[12px] font-bold shadow-[0_5px_14px_rgba(107,76,42,0.2)]">Add land reference</button></div>
-            </form>
-            {owned.length ? <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{owned.map((p)=><article key={p.id} className="rounded-2xl bg-white border border-[#E5E2DC] p-4 space-y-2"><div className="flex items-center justify-between"><span className="text-[10px] font-extrabold uppercase tracking-wider text-[#8A5A35]">Physical land</span><span className="text-[9px] font-bold rounded-full bg-amber-50 text-amber-700 px-2 py-1">Verification pending</span></div><div className="text-[11px] text-[#A8A29E]">Registration No.</div><div className="text-[13px] font-bold break-all">{p.registrationNo}</div><div className="text-[11px] text-[#A8A29E]">RERA No.</div><div className="text-[13px] font-semibold break-all">{p.reraNo}</div><p className="text-[10px] text-[#8A8175] pt-2 border-t border-[#F0EDE8]">Property details will populate after official verification is connected.</p></article>)}</div> : <div className="rounded-2xl border border-dashed border-[#D6D0C7] p-6 text-center text-[12px] text-[#78716C]">Your physical land references will appear here.</div>}
+              <span className="text-[9px] font-semibold text-[#8A8175] whitespace-nowrap">Saved properties</span>
+            </div>
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              {owned.length ? owned.map((p)=><article key={p.id} className="shrink-0 min-w-[210px] max-w-[260px] rounded-xl bg-white border border-[#E5E2DC] px-3 py-2 shadow-[0_2px_8px_rgba(41,37,30,0.04)]">
+                <div className="flex items-center justify-between gap-2"><span className="text-[9px] font-extrabold uppercase tracking-wider text-[#8A5A35]">Physical land</span><span className="text-[8px] font-bold rounded-full bg-amber-50 text-amber-700 px-2 py-0.5">Pending</span></div>
+                <div className="mt-1 text-[10px] text-[#9A9288]">Registration No.</div><div className="text-[11px] font-bold text-[#29231D] truncate">{p.registrationNo}</div>
+                <div className="mt-1 text-[10px] text-[#9A9288]">RERA No. · <span className="font-semibold text-[#57534E]">{p.reraNo}</span></div>
+              </article>) : <div className="shrink-0 rounded-xl border border-dashed border-[#D6D0C7] px-4 py-3 text-[10px] text-[#78716C]">Your saved land holdings will appear here.</div>}
+              <form onSubmit={saveOwned} className="shrink-0 flex items-center gap-2 rounded-xl bg-white border border-[#E5E2DC] p-1.5">
+                <input required value={propertyReference.registrationNo} onChange={(e)=>setPropertyReference((v)=>({...v,registrationNo:e.target.value}))} placeholder="Registration No." aria-label="Registration number" className="w-[130px] h-8 rounded-lg bg-[#FAF9F5] px-2 text-[10px] outline-none focus:ring-1 focus:ring-[#9A6B45]" />
+                <input required value={propertyReference.reraNo} onChange={(e)=>setPropertyReference((v)=>({...v,reraNo:e.target.value}))} placeholder="RERA No." aria-label="RERA number" className="w-[105px] h-8 rounded-lg bg-[#FAF9F5] px-2 text-[10px] outline-none focus:ring-1 focus:ring-[#9A6B45]" />
+                <button type="submit" className="h-8 px-3 rounded-lg bg-[#6B4C2A] text-white text-[10px] font-bold whitespace-nowrap">+ Add</button>
+              </form>
+            </div>
+            <p className="mt-1 text-[9px] text-[#A1988C]">Official property details appear after state registry and OTP verification integration.</p>
           </section>
         </div>
       </div>
