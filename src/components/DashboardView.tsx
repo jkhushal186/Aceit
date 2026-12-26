@@ -393,7 +393,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const isStocksAsset = activeAsset !== 'Real Estate';
   const avatarUrl = getProfileAvatarUrl(userProfile);
   const initials = getProfileInitials(userProfile);
-  const currencyGlyph = activeAsset === 'Crypto' || activeAsset === 'US Stocks' ? '
+  const currencyGlyph = activeAsset === 'Crypto' || activeAsset === 'US Stocks' ? '$' : String.fromCharCode(0x20B9);
   const cryptoCircleIds = ['cry-btc', 'cry-eth', 'cry-sol', 'cry-xrp', 'cry-usdt'];
   const cryptoCircleInstruments = cryptoCircleIds.map((id) => assetInstruments?.find((item) => item.id === id)).filter((item): item is Instrument => Boolean(item));
 
