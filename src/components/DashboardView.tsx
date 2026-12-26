@@ -564,12 +564,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div
-      className={`relative w-full h-full min-h-0 flex flex-col justify-start overflow-x-hidden overflow-y-auto animate-screen-enter transition-colors duration-300 ${
-        isDark ? 'bg-[#0B0E14] text-slate-100' : 'bg-[#EDEFD9] text-[#0D0E12]'
+      className={`relative w-full h-full min-h-0 flex flex-col ${expandedIndex ? "justify-start overflow-y-auto" : "justify-between overflow-hidden"} animate-screen-enter transition-colors duration-300 ${
+        isDark ? 'bg-[#0B0E14] text-slate-100' : expandedIndex ? 'bg-white text-[#0D0E12]' : 'bg-[#EDEFD9] text-[#0D0E12]'
       }`}
     >
       {/* Subtle Smooth Background Artwork */}
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+      <div className={`pointer-events-none absolute inset-0 z-0 overflow-hidden ${expandedIndex ? 'hidden' : ''}`} aria-hidden="true">
         {isDark ? (
           <>
             <img
@@ -767,10 +767,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Full-screen Index Constituents Panel (Stocks ONLY) */}
       {expandedIndex && (
         <div
-          className={`relative z-10 mx-2.5 mt-1 mb-2 w-[calc(100%-20px)] min-h-0 flex flex-col rounded-2xl border shadow-sm overflow-visible animate-fade-in backdrop-blur-md ${
+          className={`absolute z-20 left-2.5 right-2.5 top-[178px] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-y-auto overflow-x-hidden animate-fade-in backdrop-blur-md ${
             isDark
-              ? 'bg-[#0F1522]/95 border-white/12 text-slate-100'
-              : 'bg-white/95 border-[#E8EAF0] text-[#101828]'
+              ? 'bg-[#0F1522] border-white/12 text-slate-100'
+              : 'bg-white border-[#E8EAF0] text-[#101828]'
           }`}
         >
           <div className={`sticky top-0 z-30 px-3 pt-2 pb-2 border-b shrink-0 ${isDark ? 'bg-[#0F1522] border-white/10' : 'bg-white border-[#E8EAF0]'}`}>
@@ -1014,7 +1014,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       )}
       <>
           {/* Middle Zone: Events Pill (left) + Neutral White Watchlist Pill (right) + Rotating Rocket */}
-          <div className={`relative z-10 flex-1 flex flex-col justify-end min-h-[192px] pt-1 pb-0 `}>
+          <div className={`relative z-10 flex-1 flex flex-col justify-end min-h-[192px] pt-1 pb-0 ${expandedIndex ? "hidden" : ""}`}>
         {/* Enhanced Glossy Events Edge Pill (left) with miniature live calendar date */}
         <button
           type="button"
