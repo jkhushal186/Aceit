@@ -852,6 +852,10 @@ export default function App() {
         {screen === 'assets' && (
           <AssetSelectView
             selectedAsset={activeAsset}
+            marketHeatmap={[...indices, ...usIndices, ...instruments]
+              .filter((item) => item.isLive && Number.isFinite(item.changePercent))
+              .sort((a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent))
+              .map((item) => ({ symbol: item.symbol, changePercent: item.changePercent }))}
             onSelectAsset={(asset) => {
               setActiveAsset(asset);
               setFanOpen(false);
