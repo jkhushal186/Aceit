@@ -459,7 +459,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const expandedIndex = useMemo(
     () =>
-      isStocksAsset && expandedIndexId
+      expandedIndexId
         ? indices.find((i) => i.id === expandedIndexId) ?? null
         : null,
     [isStocksAsset, expandedIndexId, indices],
@@ -467,13 +467,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const rawExpandedConstituents = useMemo(() => {
     if (!expandedIndex) return [];
-    const suppliedStocks = assetInstruments.filter((item) => item.assetClass === 'Stocks');
-    const universe = suppliedStocks.length > 0
-      ? suppliedStocks
-      : INITIAL_INSTRUMENTS.filter((item) => item.assetClass === 'Stocks');
+    const suppliedAssets = assetInstruments.filter((item) => item.assetClass === activeAsset);
+    const universe = suppliedAssets.length > 0
+      ? suppliedAssets
+      : INITIAL_INSTRUMENTS.filter((item) => item.assetClass === activeAsset);
     const members = getIndexConstituents(expandedIndex, universe);
     return members.length > 0 ? members : universe;
-  }, [expandedIndex, assetInstruments]);
+  }, [expandedIndex, assetInstruments, activeAsset]);
 
   useEffect(() => {
     if (!expandedIndex) {
@@ -726,19 +726,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="relative z-10 flex items-start gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory no-scrollbar px-1 pt-3 pb-2 touch-pan-x">
               {[...indices].sort((a, b) => ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(a.id) - ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(b.id)).map((idx) => {
                 const isUp = idx.change >= 0;
-                const isExpanded = isStocksAsset && expandedIndexId === idx.id;
+                const isExpanded = expandedIndexId === idx.id;
                 return (
                   <div key={idx.id} className="w-[82px] shrink-0 snap-center flex flex-col items-center gap-1">
                     <button
                       type="button"
                       onClick={() => {
-                        if (isStocksAsset) {
-                          // Toggle the connected constituents panel directly below the index circles.
-                          setExpandedIndexId((current) => current === idx.id ? null : idx.id);
-                          setIdxFilter('all');
-                        } else {
-                          onOpenInstrument(idx.id);
-                        }
+                        setExpandedIndexId((current) => current === idx.id ? null : idx.id);
+                        setOptionChainOpen(false);
+                        setIdxFilter('all');
                       }}
                       className={`relative w-full max-w-[76px] aspect-square rounded-full p-[3px] cursor-pointer active:scale-95 transition-all duration-200 ${isExpanded
                         ? isUp
@@ -748,7 +744,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         ? 'bg-gradient-to-br from-[#22C55E] via-[#16A34A] to-[#15803D] shadow-[0_3px_10px_rgba(22,163,74,0.24)]'
                         : 'bg-gradient-to-br from-[#F43F5E] via-[#DC2626] to-[#B91C1C] shadow-[0_3px_10px_rgba(220,38,38,0.22)]'
                       }`}
-                      aria-label={isStocksAsset ? `Show ${idx.shortName} constituents` : `Open ${idx.shortName} chart`}
+                      aria-label={`Show ${idx.shortName} market overview`}
                       aria-pressed={isExpanded}
                     >
                       <div className="w-full h-full rounded-full overflow-hidden bg-white shadow-inner">
@@ -765,8 +761,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
-      {/* Full-Screen Index Constituents Panel (Stocks ONLY — leaves header & index rings intact above) */}
-      {isStocksAsset && expandedIndex && (
+      {/* Expandable market overview for every asset class */}
+      {expandedIndex && (
         <div
           className={`absolute z-20 left-2.5 right-2.5 top-[178px] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-y-auto overflow-x-hidden animate-fade-in backdrop-blur-md ${
             isDark
@@ -781,13 +777,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <div className="mt-0.5 flex items-baseline gap-2"><span className="text-[16px] font-extrabold font-mono tabular-nums tracking-tight">{expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span><span className="text-[10px] font-semibold opacity-55">{expandedIndex.shortName}</span></div>
               </div>
               <div className="flex items-center gap-3 shrink-0">
-                <button type="button" onClick={() => onOpenInstrument(expandedIndex.id)} className="text-[10px] font-bold text-emerald-600">Trade</button>
+                <button type="button" onClick={() => onOpenInstrument(expandedIndex.id)} className="h-9 min-w-[104px] px-5 rounded-xl bg-gradient-to-br from-[#0B7A55] via-[#079669] to-[#045B43] text-white text-[12px] font-extrabold tracking-wide shadow-[0_7px_18px_rgba(5,150,105,0.28),inset_0_1px_0_rgba(255,255,255,0.38)] ring-1 ring-emerald-300/40 hover:brightness-110 active:scale-[0.97]">Trade Now</button>
                 <button type="button" onClick={() => setOptionChainOpen(v => !v)} className={`text-[10px] font-bold ${optionChainOpen ? 'text-emerald-600' : isDark ? 'text-slate-300' : 'text-slate-600'}`}>{optionChainOpen ? 'Hide chain' : 'Option Chain'}</button>
                 <button type="button" onClick={() => { setExpandedIndexId(null); setOptionChainOpen(false); }} className={`text-[10px] font-bold ${isDark ? 'text-slate-300' : 'text-slate-500'}`} aria-label="Close index overview">Close</button>
               </div>
             </div>
           </div>
-          <div className="min-w-0 shrink-0 px-3 pt-2 pb-1">
+          {!optionChainOpen && <div className="min-w-0 shrink-0 px-3 pt-2 pb-1">
             <div className="w-full mb-1.5 flex items-center justify-between gap-2">
               <div className="min-w-0 flex items-center gap-2.5 whitespace-nowrap">
                 {(['1m', '5m', '15m', '1H', '1D'] as const).map(tf => <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)} className={`shrink-0 py-1 text-[10px] font-bold border-b-2 ${indexChartTimeframe === tf ? 'text-[#111827] border-[#111827] dark:text-white dark:border-white' : isDark ? 'text-slate-400 border-transparent' : 'text-[#667085] border-transparent'}`}>{tf}</button>)}
@@ -798,7 +794,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
             </div>
             {liveIndexCandles.length >= 2 ? <LiveChart candles={liveIndexCandles} mode={indexChartMode} isPositive={expandedIndex.change >= 0} currency={expandedIndex.currency} sessionHigh={expandedIndex.high} sessionLow={expandedIndex.low} isDark={isDark} height={190} compactPriceScale hideSessionHighLow /> : <div className="h-[190px] flex items-center justify-center text-center px-2"><span className="text-[10px] font-semibold opacity-50">{indexChartLoading ? 'Loading…' : 'Live chart unavailable'}</span></div>}
-          </div>
+          </div>}
           {optionChainOpen && <section className={`mx-3 mb-2 rounded-xl border overflow-hidden shrink-0 ${isDark ? 'border-white/10 bg-[#141C2B]' : 'border-[#E6E8EE] bg-white'}`}>
             <div className="px-3 py-2 flex items-center justify-between border-b border-black/5"><span className="text-[11px] font-extrabold">Option Chain · {expandedIndex.shortName}</span><span className="text-[9px] opacity-55">CALL / PUT</span></div>
             <div className="grid grid-cols-[0.8fr_1fr_0.9fr_1fr_0.8fr] text-[9px] font-bold opacity-65 px-1.5 py-2 text-center"><span>CALL OI</span><span className="text-emerald-600">CALL LTP</span><span>STRIKE</span><span className="text-rose-600">PUT LTP</span><span>PUT OI</span></div>
@@ -889,11 +885,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           >
             {(
               [
-                { key: 'marketCap', label: 'Mkt Cap' },
-                { key: 'changePercent', label: '% Chg' },
-                { key: 'price', label: 'Price' },
-                { key: 'volume', label: 'Vol' },
                 { key: 'name', label: 'Name' },
+                { key: 'price', label: 'Price' },
+                { key: 'changePercent', label: '% Chg' },
+                { key: 'volume', label: 'Volume' },
+                { key: 'marketCap', label: 'Mkt Cap' },
               ] as { key: SortKey; label: string }[]
             ).map((s) => {
               const active = idxSortKey === s.key;
@@ -981,9 +977,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      {sparkValues.length > 1 && <svg viewBox="0 0 48 20" className="w-10 h-4 shrink-0" aria-label={`${item.symbol} recent price trend`}><polyline points={sparkPoints} fill="none" stroke={up ? '#16A34A' : '#E11D48'} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>}
-                      <div className="text-right font-mono tabular-nums">
+                    <div className="grid grid-cols-[minmax(70px,1fr)_minmax(66px,auto)_minmax(52px,auto)] items-center gap-2 shrink-0 text-right font-mono tabular-nums">
+                      <div className="text-[10px] font-semibold opacity-65">{item.volume || '—'}</div>
+                      <div className="text-right">
                         <div className="text-[12px] font-bold">
                           {item.currency}
                           {item.price.toLocaleString('en-IN', {
@@ -1050,15 +1046,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <button
           type="button"
           onClick={() => onOpenDrawer('watchlist')}
-          className={`absolute right-0 top-[14px] z-20 h-[44px] flex items-center gap-2 rounded-l-full pl-2 pr-3 backdrop-blur-md border border-r-0 hover:-translate-x-1 active:scale-96 transition-all duration-200 cursor-pointer overflow-hidden group ${
+          className={`absolute right-0 top-[14px] z-20 h-[48px] flex items-center gap-2 rounded-l-[18px] pl-2.5 pr-4 backdrop-blur-xl border border-r-0 hover:-translate-x-1 active:scale-96 transition-all duration-200 cursor-pointer overflow-hidden group ${
             isDark
               ? 'bg-[#151C2A]/90 border-white/12 shadow-[0_8px_22px_rgba(0,0,0,0.45)] hover:bg-[#1B2436]'
-              : 'bg-white/86 border-white/95 shadow-[0_8px_22px_rgba(13,14,18,0.11),0_2px_6px_rgba(13,14,18,0.05),inset_0_1px_0_rgba(255,255,255,1)] hover:bg-white'
+              : 'bg-[linear-gradient(145deg,rgba(255,255,255,0.98),rgba(232,229,218,0.88)_48%,rgba(255,255,255,0.96))] border-white shadow-[0_10px_26px_rgba(13,14,18,0.16),inset_0_1.5px_0_rgba(255,255,255,1),inset_0_-2px_4px_rgba(120,113,98,0.16)] hover:brightness-105'
           }`}
           aria-label="Open watchlist"
         >
           {!isDark && (
-            <span className="pointer-events-none absolute inset-x-0 top-0 h-[46%] bg-gradient-to-b from-white/90 to-transparent" />
+            <span className="pointer-events-none absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-white/95 via-white/35 to-transparent" />
+            <span className="pointer-events-none absolute -top-4 left-5 h-8 w-20 rotate-[-24deg] rounded-full bg-white/55 blur-lg" />
           )}
           <span
             className={`relative z-10 w-[28px] h-[28px] rounded-full flex items-center justify-center shadow-[0_3px_8px_rgba(13,14,18,0.22)] group-hover:scale-106 transition-transform shrink-0 ${
@@ -1240,7 +1237,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenDrawer('positions')}
-                className={`justify-self-start relative h-[34px] px-2.5 rounded-full flex items-center gap-1.5 text-[11px] font-bold hover:brightness-99 active:scale-95 transition-all cursor-pointer overflow-hidden whitespace-nowrap ${
+                className={`justify-self-start relative h-[40px] min-w-[112px] px-4 rounded-2xl flex items-center gap-2 text-[11.5px] font-extrabold hover:brightness-99 active:scale-95 transition-all cursor-pointer overflow-hidden whitespace-nowrap ${
                   isDark
                     ? positionsCount === 0
                       ? 'bg-[#151C2A] border border-white/12 text-slate-100 shadow-[0_6px_16px_rgba(0,0,0,0.4)]'
@@ -1409,7 +1406,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         }
                       : undefined
                   }
-                  className={`relative w-[46px] h-[46px] rounded-[16px] active:scale-92 border backdrop-blur-xl flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none shadow-[0_8px_20px_rgba(13,14,18,0.16),inset_0_1px_0_rgba(255,255,255,0.78)] ${
+                  className={`relative w-[54px] h-[50px] rounded-[17px] active:scale-92 border backdrop-blur-2xl flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none shadow-[0_8px_20px_rgba(13,14,18,0.16),inset_0_1px_0_rgba(255,255,255,0.78)] ${
                     gridBtnColor
                       ? 'border-white/55'
                       : isDark
@@ -1443,7 +1440,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenDrawer('orders')}
-                className={`justify-self-end relative h-[34px] px-2.5 rounded-full border flex items-center gap-1.5 text-[11px] font-bold hover:brightness-99 active:scale-95 transition-all cursor-pointer overflow-hidden whitespace-nowrap ${
+                className={`justify-self-end relative h-[40px] min-w-[104px] px-4 rounded-2xl border flex items-center gap-2 text-[11.5px] font-extrabold hover:brightness-99 active:scale-95 transition-all cursor-pointer overflow-hidden whitespace-nowrap ${
                   isDark
                     ? 'bg-[#151C2A] border-white/12 text-slate-100 shadow-[0_6px_16px_rgba(0,0,0,0.4)]'
                     : 'bg-gradient-to-b from-white via-[#FAFBF6] to-[#EBECE1] border-white text-[#111216] shadow-[0_4px_12px_rgba(13,14,18,0.1),inset_0_1.5px_0.5px_rgba(255,255,255,0.95),inset_0_-1.5px_3px_rgba(0,0,0,0.05)]'
