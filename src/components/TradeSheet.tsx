@@ -1425,6 +1425,6 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
           onClose={() => setFullScreenOpen(false)}
         />
       )}
-    </div>
+    </section>
   );
 };
