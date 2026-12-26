@@ -178,7 +178,7 @@ const ASSET_ROWS: {
     label: 'Real Estate',
     sub: 'REITs · Property · Land',
     renderIcon: () => (
-      <span className="w-10 h-10 rounded-[13px] bg-gradient-to-br from-[#9A5A27] to-[#6B3518] text-[#FFF7ED] border border-[#D6A16E]/45 flex items-center justify-center shrink-0">
+      <span className="w-10 h-10 rounded-xl bg-[#0D0E12]/[0.05] text-[#18181B] flex items-center justify-center shrink-0">
         <Building2 className="w-5 h-5 stroke-[2.1]" />
       </span>
     ),
@@ -464,11 +464,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                     whileTap={{ scale: 0.985 }}
                     disabled={Boolean(launching)}
                     onClick={(e) => handleLaunchAsset(row.id, e)}
-                    className={`w-full flex items-center justify-between gap-3 text-left cursor-pointer transition-colors group ${
-                      row.id === 'Real Estate'
-                        ? 'my-0.5 rounded-xl border border-[#E7C9A5]/70 bg-[#FFF7EC] hover:bg-[#FFF0DF] active:bg-[#FCE7CF] px-3 py-2'
-                        : 'py-2 px-3 rounded-xl hover:bg-[#FAFBF4] active:bg-[#F1F3E6]'
-                    }`}
+                    className="w-full flex items-center justify-between gap-3 text-left cursor-pointer transition-colors group py-2 px-3 rounded-xl hover:bg-[#FAFBF4] active:bg-[#F1F3E6]"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="transition-transform duration-200 group-hover:scale-105">
@@ -481,23 +477,18 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                           }`}>
                             {row.label}
                           </span>
-                          {row.id === 'Real Estate' && (
-                            <span className="text-[9px] font-extrabold tracking-[0.08em] text-[#8A4B1F] bg-[#F5DFC7] border border-[#E9C49E] rounded-full px-1.5 py-0.5 shrink-0">
-                              REITs
-                            </span>
-                          )}
                           {isSelected && (
                             <span className="text-[11px] font-semibold text-[#15803D] shrink-0">
                               Active
                             </span>
                           )}
                         </div>
-                        <div className={`text-[11px] mt-0.5 truncate ${row.id === 'Real Estate' ? 'text-[#805B3D]' : 'text-[#6B7280]'}`}>
+                        <div className="text-[11px] mt-0.5 truncate text-[#6B7280]">
                           {row.sub}
                         </div>
                       </div>
                     </div>
-                    <ChevronRight className={`w-5 h-5 stroke-[1.8] shrink-0 group-hover:translate-x-1 transition-transform ${row.id === 'Real Estate' ? 'text-[#8A4B1F]' : 'text-[#111216]/75'}`} />
+                    <ChevronRight className="w-5 h-5 stroke-[1.8] shrink-0 text-[#111216]/75 group-hover:translate-x-1 transition-transform" />
                   </motion.button>
                 );
               })}
@@ -626,18 +617,18 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
 
               {/* Clean typographic title & unboxed metadata */}
               <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
-                className="relative z-10 mt-6 text-center px-6"
+                initial={{ opacity: 0, x: -90, y: 14 }}
+                animate={{ opacity: 1, x: 0, y: 0 }}
+                transition={{ delay: 0.2, duration: 0.52, ease: [0.16, 1, 0.3, 1] }}
+                className="relative z-10 mt-6 w-full text-right pr-6 pl-10 flex flex-col items-end"
               >
-                <div className="text-[9px] font-bold uppercase text-white/55 tracking-[0.32em] mb-2">
+                <div className="text-[9px] font-bold uppercase text-white/55 tracking-[0.32em] mb-2 text-right">
                   MARKET DESK · INITIALISING
                 </div>
-                <div className="text-[30px] font-semibold text-white tracking-[-0.04em] leading-tight">
+                <div className="text-[30px] font-semibold text-white tracking-[-0.04em] leading-tight text-right">
                   {launchTheme.label}
                 </div>
-                <div className="text-[11px] font-medium text-white/60 mt-2 tracking-[0.13em] uppercase">
+                <div className="text-[11px] font-medium text-white/60 mt-2 tracking-[0.13em] uppercase text-right">
                   {launchTheme.meta}
                 </div>
               </motion.div>
