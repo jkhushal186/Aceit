@@ -1042,7 +1042,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <Star className={`w-3 h-3 ${watchlistIds.includes(item.id) ? "fill-[#B0A024] text-[#B0A024]" : "text-[#9CA3AF]"}`} />
                     </button>
                     <ChevronRight className="w-3 h-3 opacity-40 shrink-0" />
-                  </button>
+                  </div>
                 );
               })
             )}
@@ -2283,11 +2283,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 const sparkMax = sparkValues.length ? Math.max(...sparkValues) : 0;
                 const sparkPoints = sparkValues.map((value, index) => `${(index / Math.max(1, sparkValues.length - 1)) * 48},${18 - (sparkMax === sparkMin ? 0.5 : (value - sparkMin) / (sparkMax - sparkMin)) * 16}`).join(' ');
                 return (
-                  <button
+                  <div
                     key={item.id}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => onOpenInstrument(item.id)}
-                    className={`w-full min-h-[54px] flex items-center justify-between gap-2.5 px-3 py-2.5 text-left cursor-pointer transition-colors border-b ${
+                    onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') onOpenInstrument(item.id); }}
+                    className={`w-full min-h-[54px] flex items-center gap-1.5 px-3 py-2.5 text-left cursor-pointer transition-colors border-b ${
                       isDark ? 'hover:bg-white/6' : 'hover:bg-white/80'
                     }`}
                   >
