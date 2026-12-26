@@ -2635,88 +2635,7 @@ export const Drawers: React.FC<DrawersProps> = ({
                   {label}
                 </button>
               ))}
-              {activeAsset === 'Stocks' && (
-                <button
-                  type="button"
-                  onClick={() => { setScreenerTab('bse'); setScreenerSectorId(null); }}
-                  className={`flex-1 py-1.5 rounded-lg text-[10.5px] font-bold cursor-pointer whitespace-nowrap px-1 ${screenerTab === 'bse' ? 'bg-white text-[#0D0E12] shadow-sm' : 'text-[#6B7280]'}`}
-                >
-                  BSE ({bseTotal ? bseTotal.toLocaleString('en-IN') : '5,500+'})
-                </button>
-              )}
-            </div>
-
-            {screenerTab === 'bse' ? (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-[10px] font-bold text-[#6B7280]">
-                  <span>Active BSE equity directory</span>
-                  <span>{bseFilteredTotal.toLocaleString('en-IN')} listed results</span>
-                </div>
-                <input
-                  value={bseQuery}
-                  onChange={(e) => setBseQuery(e.target.value)}
-                  placeholder="Search BSE company, symbol, scrip code or ISIN"
-                  className="w-full h-9 px-3 rounded-xl bg-white border border-black/10 text-[12px] outline-none focus:border-[#0F766E]"
-                />
-                {bseLoading && bseItems.length === 0 ? (
-                  <div className="py-8 text-center text-[12px] text-[#6B7280]">Loading BSE equity master…</div>
-                ) : bseError && bseItems.length === 0 ? (
-                  <div className="py-8 text-center text-[12px] text-rose-600">{bseError}</div>
-                ) : (
-                  <div className="divide-y divide-black/5 rounded-xl overflow-hidden bg-white">
-                    {bseItems.map((entry) => (
-                      <button
-                        key={entry.isin || entry.scripCode}
-                        type="button"
-                        onClick={async () => {
-                          if (!onOpenRemoteInstrument || openingBseSymbol) return;
-                          setOpeningBseSymbol(entry.yahooSymbol);
-                          try {
-                            const quotes = await fetchLiveQuotes([entry.yahooSymbol]);
-                            const inst = buildInstrumentFromSearch({
-                              yahooSymbol: entry.yahooSymbol,
-                              symbol: entry.symbol,
-                              name: entry.name,
-                              exchange: 'BSE',
-                              quoteType: 'EQUITY',
-                            }, quotes[entry.yahooSymbol] ?? null);
-                            onClose();
-                            onOpenRemoteInstrument({ ...inst, assetClass: 'Stocks', currency: '₹', exchange: 'BSE' });
-                          } finally {
-                            setOpeningBseSymbol(null);
-                          }
-                        }}
-                        disabled={Boolean(openingBseSymbol)}
-                        className="w-full min-h-[54px] flex items-center justify-between gap-2.5 px-3 py-2.5 text-left hover:bg-[#F8FAF6] disabled:opacity-60"
-                      >
-                        <span className="min-w-0 flex items-center gap-2">
-                          <StockCircleBadge badgeKey={entry.symbol.toLowerCase()} symbol={entry.symbol} size="sm" isPositive />
-                          <span className="min-w-0">
-                            <span className="block text-[11px] font-extrabold truncate">{entry.symbol}</span>
-                            <span className="block text-[9.5px] text-[#667085] truncate">{entry.name} · {entry.scripCode}</span>
-                          </span>
-                        </span>
-                        <ChevronRight className="w-4 h-4 shrink-0 text-[#667085]" />
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {bseItems.length < bseFilteredTotal && (
-                  <button type="button" disabled={bseLoadingMore} onClick={() => {
-                    if (bseLoadingMore) return;
-                    setBseLoadingMore(true);
-                    fetchBseDirectory({ q: bseQuery, group: bseGroup, offset: bseItems.length, limit: 60 })
-                      .then((res) => setBseItems((prev) => {
-                        const seen = new Set(prev.map((x) => x.isin || x.scripCode));
-                        return [...prev, ...res.items.filter((x) => !seen.has(x.isin || x.scripCode))];
-                      }))
-                      .finally(() => setBseLoadingMore(false));
-                  }} className="w-full py-2.5 rounded-xl bg-[#0D0E12] text-white text-[11px] font-bold">
-                    {bseLoadingMore ? 'Loading…' : `Load more · ${Math.max(0, bseFilteredTotal - bseItems.length).toLocaleString('en-IN')} remaining`}
-                  </button>
-                )}
-              </div>
-            ) : screenerTab === 'sectors' ? (
+            {screenerTab === 'sectors' ? (
               drilledSector ? (() => {
                 const tag = SECTOR_ID_TO_TAG[drilledSector.id];
                 const members = indexPool.filter((i) => (tag ? i.sector === tag : false));
@@ -2843,7 +2762,15 @@ export const Drawers: React.FC<DrawersProps> = ({
                 )}
                 <div className="space-y-2">
                   {sortedList.map((item) => renderInstrumentRow(item, true))}
-                  {sortedList.length === 0 && <p className="text-[12px] text-[#6B7280] text-center py-8">No constituents available for this index in the current market data.</p>}
+                  {sortedList.length === 0 && <p className="text-[12px] text-[#6B7280] text-center py-8">No {activeAsset} instruments available in the current market data.</p>}
+                  {activeAsset === 'Stocks' && (
+                    <div className="space-y-2.5 pt-2">
+                      <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-bold text-[#6B7280]">BSE-listed equities</span><span className="text-[10px] text-[#6B7280]">{bseFilteredTotal.toLocaleString('en-IN')} results</span></div>
+                      <input value={bseQuery} onChange={(e) => setBseQuery(e.target.value)} placeholder="Search BSE company, symbol, scrip code or ISIN" className="w-full h-9 px-3 rounded-xl bg-white border border-black/10 text-[12px] outline-none focus:border-[#0F766E]" />
+                      {bseLoading && bseItems.length === 0 ? <div className="py-4 text-center text-[11px] text-[#6B7280]">Loading BSE equity master…</div> : bseError && bseItems.length === 0 ? <div className="py-4 text-center text-[11px] text-rose-600">{bseError}</div> : <div className="space-y-2">{bseItems.map((entry) => <button key={entry.isin || entry.scripCode} type="button" onClick={async () => { if (!onOpenRemoteInstrument || openingBseSymbol) return; setOpeningBseSymbol(entry.yahooSymbol); try { const quotes = await fetchLiveQuotes([entry.yahooSymbol]); const inst = buildInstrumentFromSearch({ yahooSymbol: entry.yahooSymbol, symbol: entry.symbol, name: entry.name, exchange: 'BSE', quoteType: 'EQUITY' }, quotes[entry.yahooSymbol] ?? null); onClose(); onOpenRemoteInstrument({ ...inst, assetClass: 'Stocks', currency: '₹', exchange: 'BSE' }); } finally { setOpeningBseSymbol(null); } }} disabled={Boolean(openingBseSymbol)} className="w-full min-h-[54px] flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-black/[0.06] bg-white text-left hover:bg-[#F8FAF6] disabled:opacity-60"><span className="min-w-0 flex items-center gap-2"><StockCircleBadge badgeKey={entry.symbol.toLowerCase()} symbol={entry.symbol} size="sm" isPositive /><span className="min-w-0"><span className="block text-[11px] font-extrabold truncate">{entry.symbol}</span><span className="block text-[9.5px] text-[#667085] truncate">{entry.name} · {entry.scripCode}</span></span></span><ChevronRight className="w-4 h-4 shrink-0 text-[#667085]" /></button>)}</div>}
+                      {bseItems.length < bseFilteredTotal && <button type="button" disabled={bseLoadingMore} onClick={() => { if (bseLoadingMore) return; setBseLoadingMore(true); fetchBseDirectory({ q: bseQuery, group: bseGroup, offset: bseItems.length, limit: 60 }).then((res) => setBseItems((prev) => { const seen = new Set(prev.map((x) => x.isin || x.scripCode)); return [...prev, ...res.items.filter((x) => !seen.has(x.isin || x.scripCode))]; })).finally(() => setBseLoadingMore(false)); }} className="w-full py-2.5 rounded-xl bg-[#0D0E12] text-white text-[11px] font-bold">{bseLoadingMore ? 'Loading…' : `Show more BSE stocks · ${Math.max(0, bseFilteredTotal - bseItems.length).toLocaleString('en-IN')} remaining`}</button>}
+                    </div>
+                  )}
                 </div>
               </>
             )}
