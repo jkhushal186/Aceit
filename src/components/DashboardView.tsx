@@ -773,7 +773,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         >
           <div className={`relative z-30 h-9 shrink-0 flex items-center justify-between px-3 border-b ${isDark ? 'border-white/8' : 'border-slate-100'}`}>
             <span className={`text-[9px] font-extrabold tracking-[0.14em] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>MARKET INDEX</span>
-            <button type="button" onClick={() => setExpandedIndexId(null)} className={`relative z-40 min-w-[52px] h-7 rounded-lg px-2.5 text-[10px] font-bold tracking-wide transition-colors border ${isDark ? 'border-white/10 bg-white/8 text-slate-300 hover:bg-white/15' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 shadow-sm'}`} aria-label="Close index overview">Close</button>
+            <button type="button" onClick={() => setExpandedIndexId(null)} className={`relative z-40 px-1 py-1 text-[10px] font-bold tracking-wide transition-colors ${isDark ? 'text-slate-300 hover:text-white' : 'text-slate-500 hover:text-slate-900'}`} aria-label="Close index overview">Close</button>
           </div>
           <div
             aria-hidden="true"
@@ -825,17 +825,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
 
             <div className="min-w-0 pt-1.5">
-              <div className="w-full mb-1.5 space-y-1">
-                <div className="grid grid-cols-5 gap-1 w-full">
+              <div className="w-full mb-1.5 flex items-center justify-between gap-2">
+                <div className="min-w-0 flex items-center gap-2.5 whitespace-nowrap">
                   {(['1m', '5m', '15m', '1H', '1D'] as const).map((tf) => (
                     <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)}
-                      className={`min-w-0 h-7 rounded-md text-[9px] font-extrabold cursor-pointer transition-colors ${indexChartTimeframe === tf ? 'bg-[#111827] text-white shadow-sm' : isDark ? 'text-slate-400 bg-white/[0.04] hover:bg-white/10' : 'text-[#667085] bg-slate-100 hover:bg-slate-200'}`}>
+                      className={`shrink-0 py-1 text-[10px] font-bold cursor-pointer transition-colors border-b-2 ${indexChartTimeframe === tf ? 'text-[#111827] border-[#111827] dark:text-white dark:border-white' : isDark ? 'text-slate-400 border-transparent hover:text-slate-200' : 'text-[#667085] border-transparent hover:text-[#344054]'}`}>
                       {tf}
                     </button>
                   ))}
                 </div>
-                <div className="flex justify-end">
-                  <div className={`shrink-0 flex items-center gap-0.5 rounded-md p-0.5 border ${isDark ? 'border-white/10 bg-white/5' : 'border-slate-200 bg-slate-50'}`}>
+                <div className={`shrink-0 flex items-center gap-1`}>
                     <button type="button" onClick={() => setIndexChartMode('line')} aria-label="Line chart" title="Line chart"
                       className={`w-6 h-6 flex items-center justify-center rounded ${indexChartMode === 'line' ? 'bg-[#111827] text-white shadow-sm' : isDark ? 'text-slate-400 hover:bg-white/10' : 'text-slate-500 hover:bg-black/5'}`}>
                       <ChartLine className="w-3.5 h-3.5" />
