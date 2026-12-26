@@ -2780,7 +2780,7 @@ export const Drawers: React.FC<DrawersProps> = ({
                   setAllStocksSortDir,
                 )}
                 <div className="space-y-2">
-                  {sorted.map((item) => renderInstrumentRow(item, true))}
+                  {sorted.map((item) => renderInstrumentRow(item, true, undefined, undefined, false, allStocksSortKey === 'marketCap'))}
                 </div>
               </>
             ) : (
