@@ -240,27 +240,24 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
     dragStartX.current = null;
     setDragAngleOffset(0);
 
-    // Reverse the current mapping: right swipe -> weak sectors, left swipe -> top sectors.
+    // Match the physical swipe direction to the sector group:
+    // swipe right -> top performing; swipe left -> underperforming.
     if (dx > 36) {
+      if (topCount === 0) return;
+      const nextTopIdx =
+        activeSlide.kind === 'sector' && activeSlide.group === 'top'
+          ? safeActiveIdx >= topCount ? 1 : safeActiveIdx + 1
+          : 1;
+      rotateToSlot(nextTopIdx, 1);
+    } else if (dx < -36) {
       if (weakCount === 0) return;
       const weakStart = topCount + 1;
       const weakEnd = topCount + weakCount;
       const nextWeakIdx =
         activeSlide.kind === 'sector' && activeSlide.group === 'weak'
-          ? safeActiveIdx === weakEnd
-            ? 0
-            : safeActiveIdx + 1
+          ? safeActiveIdx >= weakEnd ? weakStart : safeActiveIdx + 1
           : weakStart;
-      rotateToSlot(nextWeakIdx, 1);
-    } else if (dx < -36) {
-      if (topCount === 0) return;
-      const nextTopIdx =
-        activeSlide.kind === 'sector' && activeSlide.group === 'top'
-          ? safeActiveIdx === topCount
-            ? 0
-            : safeActiveIdx + 1
-          : 1;
-      rotateToSlot(nextTopIdx, -1);
+      rotateToSlot(nextWeakIdx, -1);
     }
   };
 
@@ -1033,7 +1030,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           />
         )}
 
-        <div className="animate-rocket-hover relative h-full flex items-end justify-center pb-0">
+        <div className="animate-rocket-hover relative h-full flex items-end justify-center pb-0 -mb-10">
           {/* Volumetric billowing smoke plume directly below triangle base (pure cool mist, NO fire) */}
           <div
             className={`pointer-events-none absolute left-1/2 bottom-1 -translate-x-1/2 w-44 h-20 z-0 transition-transform duration-300 ${
@@ -1110,7 +1107,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
 
           <div
             className={`rocket-3d-stage relative z-10 h-full aspect-[320/356] ${
-              compact ? 'max-h-[312px] max-w-[280px]' : 'max-h-[420px] max-w-[378px]'
+              compact ? 'max-h-[343px] max-w-[308px]' : 'max-h-[462px] max-w-[416px]'
             }`}
             style={{
               transform: `rotateY(${rotationDeg + dragAngleOffset}deg)`,
