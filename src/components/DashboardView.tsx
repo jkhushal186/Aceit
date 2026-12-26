@@ -30,7 +30,7 @@ import type {
 } from '../types/trading';
 import { getProfileAvatarUrl, getProfileInitials } from '../lib/avatar';
 import { fetchLiveChart, getYahooSymbol } from '../lib/liveMarket';
-import { INITIAL_INSTRUMENTS } from '../data/marketData';
+import { buildOptionChain, INITIAL_INSTRUMENTS } from '../data/marketData';
 import { LiveChart } from './LiveChart';
 import { isFiveXEligible } from '../lib/margin';
 import {
@@ -68,6 +68,7 @@ interface DashboardViewProps {
   fanOpen: boolean;
   onToggleFan: (open: boolean) => void;
   onOpenInstrument: (instrumentId: string) => void;
+  onQuickTrade: (instrumentId: string, side: 'BUY' | 'SELL', qty: number) => void;
   onOpenStory?: (instrumentId: string) => void;
   onOpenDrawer: (drawer: DrawerType) => void;
   onGoToAssets: () => void;
@@ -327,6 +328,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   fanOpen,
   onToggleFan,
   onOpenInstrument,
+  onQuickTrade,
   onOpenDrawer,
   onGoToAssets,
   boostFire,
@@ -360,6 +362,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [selectedFanId, setSelectedFanId] = useState<Exclude<DrawerType, null> | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [expandedIndexId, setExpandedIndexId] = useState<string | null>(null);
+  const [optionChainOpen, setOptionChainOpen] = useState(false);
   const [idxSortKey, setIdxSortKey] = useState<SortKey>('marketCap');
   const [idxSortDir, setIdxSortDir] = useState<SortDir>('desc');
   const [idxFilter, setIdxFilter] = useState<'all' | 'gainers' | 'losers' | '5x' | 'volume' | 'active'>('all');
@@ -765,110 +768,46 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Full-Screen Index Constituents Panel (Stocks ONLY — leaves header & index rings intact above) */}
       {isStocksAsset && expandedIndex && (
         <div
-          className={`absolute z-20 left-2.5 right-2.5 top-[178px] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-hidden animate-fade-in backdrop-blur-md ${
+          className={`absolute z-20 left-2.5 right-2.5 top-[178px] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-y-auto overflow-x-hidden animate-fade-in backdrop-blur-md ${
             isDark
               ? 'bg-[#0F1522] border-white/12 text-slate-100'
               : 'bg-white border-[#E8EAF0] text-[#101828]'
           }`}
         >
-          <div className={`relative z-30 h-9 shrink-0 flex items-center justify-between px-3 border-b ${isDark ? 'border-white/8' : 'border-slate-100'}`}>
-            <span className={`text-[9px] font-extrabold tracking-[0.14em] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>MARKET INDEX</span>
-            <button type="button" onClick={() => setExpandedIndexId(null)} className={`relative z-40 px-1 py-1 text-[10px] font-bold tracking-wide transition-colors ${isDark ? 'text-slate-300 hover:text-white' : 'text-slate-500 hover:text-slate-900'}`} aria-label="Close index overview">Close</button>
-          </div>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-[30px] h-[30px] w-px"
-            style={{
-              left: `calc(${10 + Math.max(0, ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(expandedIndexId ?? 'idx-nifty50')) * 20}%)`,
-              boxShadow: isDark
-                ? '0 0 13px 5px rgba(0,0,0,0.42)'
-                : '0 0 13px 5px rgba(15,23,42,0.18)',
-              opacity: 0.8,
-            }}
-          />
-          {/* Index overview and compact half-width chart */}
-          <div className="grid grid-cols-[0.9fr_1.1fr] gap-2.5 px-3 py-2 border-b shrink-0 items-center">
-            <div className="min-w-0 flex flex-col justify-between gap-3">
-              <div className="min-w-0 text-left">
-                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-[0.12em] opacity-75"><span className="h-1.5 w-1.5 rounded-full bg-rose-500 shadow-[0_0_0_3px_rgba(244,63,94,0.12)]" />INDEX OVERVIEW</span>
-                  <span className={`text-[10px] font-mono tabular-nums font-bold ${expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-                    {expandedIndex.change >= 0 ? '+' : ''}{expandedIndex.change.toFixed(2)} pts ({expandedIndex.changePercent >= 0 ? '+' : ''}{expandedIndex.changePercent.toFixed(2)}%)
-                  </span>
-                </div>
-                <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <span className="text-[15px] font-extrabold font-mono tabular-nums tracking-tight">
-                    {expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-                  </span>
-                </div>
+          <div className={`sticky top-0 z-30 px-3 pt-2 pb-2 border-b shrink-0 ${isDark ? 'bg-[#0F1522] border-white/10' : 'bg-white border-[#E8EAF0]'}`}>
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap"><span className="text-[10px] font-extrabold tracking-[0.12em] opacity-65">INDEX OVERVIEW</span><span className={`text-[10px] font-mono tabular-nums font-bold ${expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{expandedIndex.change >= 0 ? '+' : ''}{expandedIndex.change.toFixed(2)} pts ({expandedIndex.changePercent >= 0 ? '+' : ''}{expandedIndex.changePercent.toFixed(2)}%)</span></div>
+                <div className="mt-0.5 flex items-baseline gap-2"><span className="text-[16px] font-extrabold font-mono tabular-nums tracking-tight">{expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span><span className="text-[10px] font-semibold opacity-55">{expandedIndex.shortName}</span></div>
               </div>
-
-              <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => onOpenInstrument(expandedIndex.id)}
-                  className="h-9 min-w-0 px-1.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-[11px] font-extrabold flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer active:scale-[0.97] transition-all"
-                  aria-label={`Open ${expandedIndex.shortName} chart and trading`}
-                >
-                  <span>Trade</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenDrawer('options')}
-                  className={`h-9 min-w-0 px-1 rounded-xl border text-[9px] font-bold whitespace-nowrap cursor-pointer active:scale-[0.97] transition-all ${isDark ? 'border-white/15 bg-white/5 text-slate-200' : 'border-[#D9E1EA] bg-white text-[#344054]'}`}
-                  aria-label="Open option chain"
-                >
-                  Option Chain
-                </button>
+              <div className="flex items-center gap-3 shrink-0">
+                <button type="button" onClick={() => onOpenInstrument(expandedIndex.id)} className="text-[10px] font-bold text-emerald-600">Trade</button>
+                <button type="button" onClick={() => setOptionChainOpen(v => !v)} className={`text-[10px] font-bold ${optionChainOpen ? 'text-emerald-600' : isDark ? 'text-slate-300' : 'text-slate-600'}`}>{optionChainOpen ? 'Hide chain' : 'Option Chain'}</button>
+                <button type="button" onClick={() => { setExpandedIndexId(null); setOptionChainOpen(false); }} className={`text-[10px] font-bold ${isDark ? 'text-slate-300' : 'text-slate-500'}`} aria-label="Close index overview">Close</button>
               </div>
             </div>
-
-            <div className="min-w-0 pt-1.5">
-              <div className="w-full mb-1.5 flex items-center justify-between gap-2">
-                <div className="min-w-0 flex items-center gap-2.5 whitespace-nowrap">
-                  {(['1m', '5m', '15m', '1H', '1D'] as const).map((tf) => (
-                    <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)}
-                      className={`shrink-0 py-1 text-[10px] font-bold cursor-pointer transition-colors border-b-2 ${indexChartTimeframe === tf ? 'text-[#111827] border-[#111827] dark:text-white dark:border-white' : isDark ? 'text-slate-400 border-transparent hover:text-slate-200' : 'text-[#667085] border-transparent hover:text-[#344054]'}`}>
-                      {tf}
-                    </button>
-                  ))}
-                </div>
-                <div className={`shrink-0 flex items-center gap-1`}>
-                    <button type="button" onClick={() => setIndexChartMode('line')} aria-label="Line chart" title="Line chart"
-                      className={`w-6 h-6 flex items-center justify-center rounded ${indexChartMode === 'line' ? 'bg-[#111827] text-white shadow-sm' : isDark ? 'text-slate-400 hover:bg-white/10' : 'text-slate-500 hover:bg-black/5'}`}>
-                      <ChartLine className="w-3.5 h-3.5" />
-                    </button>
-                    <button type="button" onClick={() => setIndexChartMode('candle')} aria-label="Candlestick chart" title="Candlestick chart"
-                      className={`w-6 h-6 flex items-center justify-center rounded ${indexChartMode === 'candle' ? 'bg-[#111827] text-white shadow-sm' : isDark ? 'text-slate-400 hover:bg-white/10' : 'text-slate-500 hover:bg-black/5'}`}>
-                      <CandlestickChart className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-              </div>
-              {liveIndexCandles.length >= 2 ? (
-                <LiveChart
-                  candles={liveIndexCandles}
-                  mode={indexChartMode}
-                  isPositive={expandedIndex.change >= 0}
-                  currency={expandedIndex.currency}
-                  sessionHigh={expandedIndex.high}
-                  sessionLow={expandedIndex.low}
-                  isDark={isDark}
-                  height={132}
-                  compactPriceScale
-                  hideSessionHighLow
-                />
-              ) : (
-                <div className="h-[132px] flex items-center justify-center text-center px-2">
-                  <span className="text-[10px] font-semibold opacity-50">{indexChartLoading ? 'Loading…' : 'Live chart unavailable'}</span>
-                </div>
-              )}
-            </div>
           </div>
-
-          <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
-            {/* Full-width products / constituents list fills the remaining screen */}
-            <div className="flex flex-col flex-1 min-h-0 min-w-0 overflow-hidden">
+          <div className="min-w-0 shrink-0 px-3 pt-2 pb-1">
+            <div className="w-full mb-1.5 flex items-center justify-between gap-2">
+              <div className="min-w-0 flex items-center gap-2.5 whitespace-nowrap">
+                {(['1m', '5m', '15m', '1H', '1D'] as const).map(tf => <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)} className={`shrink-0 py-1 text-[10px] font-bold border-b-2 ${indexChartTimeframe === tf ? 'text-[#111827] border-[#111827] dark:text-white dark:border-white' : isDark ? 'text-slate-400 border-transparent' : 'text-[#667085] border-transparent'}`}>{tf}</button>)}
+              </div>
+              <div className="shrink-0 flex items-center gap-1">
+                <button type="button" onClick={() => setIndexChartMode('line')} aria-label="Line chart" className={`w-6 h-6 flex items-center justify-center rounded ${indexChartMode === 'line' ? 'bg-[#111827] text-white' : 'opacity-60'}`}><ChartLine className="w-3.5 h-3.5" /></button>
+                <button type="button" onClick={() => setIndexChartMode('candle')} aria-label="Candlestick chart" className={`w-6 h-6 flex items-center justify-center rounded ${indexChartMode === 'candle' ? 'bg-[#111827] text-white' : 'opacity-60'}`}><CandlestickChart className="w-3.5 h-3.5" /></button>
+              </div>
+            </div>
+            {liveIndexCandles.length >= 2 ? <LiveChart candles={liveIndexCandles} mode={indexChartMode} isPositive={expandedIndex.change >= 0} currency={expandedIndex.currency} sessionHigh={expandedIndex.high} sessionLow={expandedIndex.low} isDark={isDark} height={190} compactPriceScale hideSessionHighLow /> : <div className="h-[190px] flex items-center justify-center text-center px-2"><span className="text-[10px] font-semibold opacity-50">{indexChartLoading ? 'Loading…' : 'Live chart unavailable'}</span></div>}
+          </div>
+          {optionChainOpen && <section className={`mx-3 mb-2 rounded-xl border overflow-hidden shrink-0 ${isDark ? 'border-white/10 bg-[#141C2B]' : 'border-[#E6E8EE] bg-white'}`}>
+            <div className="px-3 py-2 flex items-center justify-between border-b border-black/5"><span className="text-[11px] font-extrabold">Option Chain · {expandedIndex.shortName}</span><span className="text-[9px] opacity-55">CALL / PUT</span></div>
+            <div className="grid grid-cols-[0.8fr_1fr_0.9fr_1fr_0.8fr] text-[9px] font-bold opacity-65 px-1.5 py-2 text-center"><span>CALL OI</span><span className="text-emerald-600">CALL LTP</span><span>STRIKE</span><span className="text-rose-600">PUT LTP</span><span>PUT OI</span></div>
+            {buildOptionChain(expandedIndex.price).map(row => <div key={row.strike} className={`grid grid-cols-[0.8fr_1fr_0.9fr_1fr_0.8fr] items-center text-[9.5px] font-mono px-1.5 py-2 text-center border-t ${isDark ? 'border-white/6' : 'border-black/5'}`}>
+              <span className="opacity-65">{row.callOi}</span><div className="flex flex-col items-center gap-1"><b className="text-emerald-600">{expandedIndex.currency}{row.callLtp.toFixed(1)}</b><div className="flex gap-1"><button onClick={() => onQuickTrade(expandedIndex.id,'BUY',25)} className="rounded bg-emerald-600 px-1.5 py-0.5 text-[8px] text-white">Buy</button><button onClick={() => onQuickTrade(expandedIndex.id,'SELL',25)} className="rounded bg-rose-600 px-1.5 py-0.5 text-[8px] text-white">Sell</button></div></div><b>{row.strike}</b><div className="flex flex-col items-center gap-1"><b className="text-rose-600">{expandedIndex.currency}{row.putLtp.toFixed(1)}</b><div className="flex gap-1"><button onClick={() => onQuickTrade(expandedIndex.id,'BUY',25)} className="rounded bg-emerald-600 px-1.5 py-0.5 text-[8px] text-white">Buy</button><button onClick={() => onQuickTrade(expandedIndex.id,'SELL',25)} className="rounded bg-rose-600 px-1.5 py-0.5 text-[8px] text-white">Sell</button></div></div><span className="opacity-65">{row.putOi}</span>
+            </div>)}
+          </section>}
+          <div className="flex flex-col min-w-0 shrink-0 overflow-visible">
+            <div className="flex flex-col min-w-0 overflow-visible">
           {/* Live Market Breadth + Filter Chips (no search field) */}
           <div
             className={`px-3 pt-2 pb-1.5 space-y-1.5 border-b shrink-0 ${
@@ -989,7 +928,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
           {/* Full-Height Scrollable Constituent List with Ultra-Thin 4px Scrollbar */}
           <div
-            className={`flex-1 min-h-0 overflow-y-auto divide-y pr-0.5 ${
+            className={`flex-none overflow-visible divide-y pr-0.5 ${
               isDark
                 ? 'thin-scrollbar-dark divide-white/6'
                 : 'thin-scrollbar divide-black/[0.05]'
@@ -1194,15 +1133,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       Volume shockers
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onOpenDrawer('screener')}
-                    className={`text-[11px] font-medium cursor-pointer ${
-                      isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'
-                    }`}
-                  >
-                    Screener
-                  </button>
+                  <button type="button" onClick={() => onOpenDrawer('allstocks')} className={`text-[11px] font-medium cursor-pointer ${isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'}`}>All</button>
                 </div>
                 <div className="px-3.5 py-0.5 overflow-x-auto no-scrollbar">
                   <div className="flex items-center gap-2 w-max">
