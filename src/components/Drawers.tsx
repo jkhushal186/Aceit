@@ -568,12 +568,12 @@ export const Drawers: React.FC<DrawersProps> = ({
           type="button"
           onClick={openItem}
           disabled={!canOpen}
-          className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer disabled:cursor-not-allowed"
+          className="flex items-start gap-3 min-w-0 flex-1 text-left cursor-pointer disabled:cursor-not-allowed"
         >
           <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={isUp} />
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className={`text-[12.5px] leading-tight font-extrabold ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>
+            <div className="flex items-start gap-1.5 min-w-0">
+              <span className={`block min-w-0 whitespace-normal break-words [overflow-wrap:anywhere] text-[12.5px] leading-snug font-extrabold ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>
                 {item.name || item.shortName || item.symbol}
               </span>
               {isFiveXEligible(item) && (
@@ -1045,9 +1045,9 @@ export const Drawers: React.FC<DrawersProps> = ({
                         onClick={() => onToggleWatchInList(activeList.id, item.id)}
                         className="w-full flex items-center justify-between gap-2 py-2 px-1.5 text-left hover:bg-black/[0.03] cursor-pointer"
                       >
-                        <div className="min-w-0">
-                          <div className="text-[11.5px] font-bold text-[#0D0E12] truncate">{item.symbol}</div>
-                          <div className="text-[9.5px] text-[#6B7280] truncate">{item.name} · {formatMarketCap(item)}</div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[11.5px] font-bold text-[#0D0E12]">{item.symbol}</div>
+                          <div className="text-[9.5px] text-[#6B7280] whitespace-normal break-words [overflow-wrap:anywhere]">{item.name} · {formatMarketCap(item)}</div>
                         </div>
                         <span
                           className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${
