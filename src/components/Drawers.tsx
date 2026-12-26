@@ -591,7 +591,7 @@ export const Drawers: React.FC<DrawersProps> = ({
             type="button"
             onClick={openItem}
             disabled={!canOpen}
-            className="text-right cursor-pointer min-w-[92px] disabled:cursor-not-allowed"
+            className="text-right cursor-pointer min-w-[76px] disabled:cursor-not-allowed"
           >
             {canOpen ? (
               <>
@@ -606,7 +606,7 @@ export const Drawers: React.FC<DrawersProps> = ({
             ) : <span className="text-[9.5px] font-semibold text-[#9CA3AF]">Quote unavailable</span>}
           </button>
           {chartValues.length > 1 && (
-            <svg viewBox="0 0 56 22" className="w-[54px] h-[25px] shrink-0" aria-label={`${item.name || item.symbol} recent price trend`}>
+            <svg viewBox="0 0 56 22" className="w-[42px] h-[22px] shrink-0" aria-label={`${item.name || item.symbol} recent price trend`}>
               <polyline points={chartPoints} fill="none" stroke={isUp ? '#16A34A' : '#DC2626'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           )}
