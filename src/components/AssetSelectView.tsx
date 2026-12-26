@@ -241,14 +241,14 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           <img
             src="/assets/aistudio/image_d58afaf8.png"
             alt=""
-            className="w-full h-full object-cover object-center opacity-[0.18] mix-blend-multiply scale-[1.08]"
+            className="w-full h-full object-cover object-center opacity-[0.045] mix-blend-multiply scale-[1.08]"
           />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(237,239,217,0.72)_0%,rgba(237,239,217,0.28)_34%,rgba(237,239,217,0.65)_60%,rgba(237,239,217,0.92)_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(237,239,217,0.10)_0%,rgba(237,239,217,0.06)_34%,rgba(237,239,217,0.16)_60%,rgba(237,239,217,0.82)_100%)]" />
         </div>
 
         {/* Premium square-tile market mosaic across the full upper backdrop */}
         <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden" aria-hidden="true">
-          <div className="absolute inset-0 flex flex-wrap content-start justify-center gap-[5px] p-2 sm:gap-2 sm:p-3 opacity-[0.88]">
+          <div className="absolute inset-0 flex flex-wrap content-center items-center justify-center gap-[5px] p-2 sm:gap-2 sm:p-3 opacity-100">
             {marketHeatmap.slice(0, 44).map((item) => {
               const move = Math.abs(item.changePercent);
               const tileSize = move >= 5 ? 3 : move >= 2.5 ? 2 : 1;
@@ -284,8 +284,8 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
               );
             })}
           </div>
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_34%,rgba(237,239,217,0.10)_0%,rgba(237,239,217,0.34)_55%,rgba(237,239,217,0.78)_100%)]" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0B1B17]/[0.04] via-[#EDEFD9]/[0.12] to-[#EDEFD9]/[0.74]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_38%,rgba(237,239,217,0.06)_0%,rgba(237,239,217,0.10)_55%,rgba(237,239,217,0.24)_100%)]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#EDEFD9]/[0.04] to-[#EDEFD9]/[0.58]" />
           {marketHeatmap.length === 0 && (
             <div className="absolute top-3 right-3 text-[8px] font-bold tracking-[0.12em] text-[#647067]">LIVE MARKET DATA CONNECTING</div>
           )}
