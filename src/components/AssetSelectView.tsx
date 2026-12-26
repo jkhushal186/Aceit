@@ -248,7 +248,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
 
         {/* Premium square-tile market mosaic across the full upper backdrop */}
         <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden" aria-hidden="true">
-          <div className="absolute inset-0 flex flex-wrap content-center items-center justify-center gap-px p-px opacity-100">
+          <div className="absolute inset-0 flex flex-wrap content-center items-center justify-center gap-0 p-0 opacity-100">
             {marketHeatmap.slice(0, 60).map((item) => {
               const move = Math.abs(item.changePercent);
               const tileSize = move >= 5 ? 3 : move >= 2.5 ? 2 : 1;
@@ -257,13 +257,13 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
               return (
                 <div
                   key={item.symbol}
-                  className="relative flex shrink-0 flex-col items-center justify-center overflow-hidden rounded-[5px] border border-white/25 shadow-[0_2px_9px_rgba(15,23,42,0.10)] backdrop-blur-[3px]"
+                  className="relative flex shrink-0 flex-col items-center justify-center overflow-hidden rounded-[3px] border border-white/15 shadow-[0_1px_4px_rgba(15,23,42,0.08)] backdrop-blur-[1px]"
                   style={{
                     width: tileSize === 1
                       ? "clamp(48px, 12vw, 66px)"
                       : tileSize === 2
-                        ? "calc(clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + 5px)"
-                        : "calc(clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + 10px)",
+                        ? "calc(clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + 1px)"
+                        : "calc(clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + 2px)",
                     height: tileSize === 1
                       ? "clamp(48px, 12vw, 66px)"
                       : tileSize === 2
@@ -277,9 +277,34 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                       : "inset 0 1px 0 rgba(255,255,255,.30), inset 0 -8px 16px rgba(0,0,0,.10), 0 3px 10px rgba(225,29,72,.16)",
                   }}
                 >
-                  <span className="text-[8px] sm:text-[9px] font-extrabold tracking-[-0.02em] text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,.45)] truncate max-w-full px-1">{item.symbol}</span>
-                  <span className="text-[9px] sm:text-[10px] font-black tabular-nums text-white drop-shadow-[0_1px_2px_rgba(0,0,0,.5)] whitespace-nowrap">{item.changePercent > 0 ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
-                  <div className="absolute inset-x-2 top-1 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent" />
+                  <motion.div
+                    className="absolute inset-x-0 bottom-0 z-0 overflow-hidden"
+                    style={{
+                      height: '80%',
+                      background: positive
+                        ? 'linear-gradient(180deg, rgba(110,231,183,.94) 0%, rgba(16,185,129,.98) 34%, rgba(4,120,87,1) 100%)'
+                        : 'linear-gradient(180deg, rgba(253,164,175,.94) 0%, rgba(244,63,94,.98) 34%, rgba(159,18,57,1) 100%)',
+                      borderRadius: '48% 52% 0 0 / 9% 11% 0 0',
+                      boxShadow: positive
+                        ? 'inset 0 5px 12px rgba(255,255,255,.28), inset 0 -8px 14px rgba(0,0,0,.12)'
+                        : 'inset 0 5px 12px rgba(255,255,255,.28), inset 0 -8px 14px rgba(0,0,0,.12)',
+                    }}
+                    animate={{ height: ['78%', '82%', '80%'] }}
+                    transition={{ duration: 4.8 + (move % 2), repeat: Infinity, ease: 'easeInOut' }}
+                  >
+                    <motion.div
+                      className="absolute -top-[5px] left-[-15%] h-[11px] w-[130%] rounded-[50%]"
+                      style={{ background: positive ? 'rgba(209,250,229,.62)' : 'rgba(255,228,230,.66)' }}
+                      animate={{ x: ['-3%', '3%', '-3%'], scaleY: [1, 0.78, 1] }}
+                      transition={{ duration: 3.6 + (move % 1.5), repeat: Infinity, ease: 'easeInOut' }}
+                    />
+                    <div className="absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-white/20 to-transparent" />
+                  </motion.div>
+                  <div className="relative z-10 flex flex-col items-center">
+                    <span className="text-[8px] sm:text-[9px] font-extrabold tracking-[-0.02em] text-white drop-shadow-[0_1px_3px_rgba(0,0,0,.75)] truncate max-w-full px-1">{item.symbol}</span>
+                    <span className="text-[9px] sm:text-[10px] font-black tabular-nums text-white drop-shadow-[0_1px_3px_rgba(0,0,0,.8)] whitespace-nowrap">{item.changePercent > 0 ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
+                  </div>
+                  <div className="absolute inset-x-1 top-1 h-px z-10 bg-gradient-to-r from-transparent via-white/70 to-transparent" />
                 </div>
               );
             })}
