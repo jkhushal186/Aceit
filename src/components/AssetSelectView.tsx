@@ -158,7 +158,7 @@ const ASSET_ROWS: {
     label: 'Stocks',
     sub: 'NSE · BSE · F&O',
     renderIcon: () => (
-      <span className="w-9 h-9 rounded-xl bg-[#0D0E12]/[0.05] flex items-center justify-center shrink-0">
+      <span className="w-10 h-10 rounded-xl bg-[#0D0E12]/[0.05] flex items-center justify-center shrink-0">
         <TrendingUp className="w-5 h-5 text-[#18181B] stroke-[2.4]" />
       </span>
     ),
@@ -168,7 +168,7 @@ const ASSET_ROWS: {
     label: "MF's, Etf's & Bonds",
     sub: 'SIPs · Sovereign & Corp Bonds',
     renderIcon: () => (
-      <span className="w-9 h-9 rounded-xl bg-[#064E3B] text-white flex items-center justify-center shrink-0">
+      <span className="w-10 h-10 rounded-xl bg-[#064E3B] text-white flex items-center justify-center shrink-0">
         <Briefcase className="w-4.5 h-4.5 stroke-[2.2]" />
       </span>
     ),
@@ -188,7 +188,7 @@ const ASSET_ROWS: {
     label: 'Crypto',
     sub: 'Spot · Perpetuals · Options',
     renderIcon: () => (
-      <span className="w-9 h-9 rounded-xl bg-[#F7931A] text-white flex items-center justify-center font-black text-[18px] leading-none shrink-0">
+      <span className="w-10 h-10 rounded-xl bg-[#F7931A] text-white flex items-center justify-center font-black text-[18px] leading-none shrink-0">
         ₿
       </span>
     ),
@@ -198,7 +198,7 @@ const ASSET_ROWS: {
     label: 'Us Stocks',
     sub: 'NASDAQ · NYSE · ETFs',
     renderIcon: () => (
-      <span className="w-9 h-9 rounded-xl bg-[#111216] text-white flex items-center justify-center font-extrabold text-[16px] leading-none shrink-0">
+      <span className="w-10 h-10 rounded-xl bg-[#111216] text-white flex items-center justify-center font-extrabold text-[16px] leading-none shrink-0">
         $
       </span>
     ),
@@ -294,7 +294,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
         </div>
 
         {/* Full-bleed proportional market treemap; liquid fill reflects each move */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[45%] z-[1] overflow-hidden" aria-hidden="true">
+        <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden" aria-hidden="true">
           {buildHeatmapLayout(marketHeatmap).map((tile, index) => {
             const move = Math.abs(tile.changePercent);
             const maxMove = Math.max(0.01, ...marketHeatmap.slice(0, 60).map((item) => Math.abs(item.changePercent)));
@@ -345,7 +345,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 h-[45%] min-h-0 shrink-0 flex flex-col items-center justify-center px-6 pt-[max(env(safe-area-inset-top,8px),10px)] pb-3 overflow-hidden"
+          className="relative z-10 h-[55%] min-h-0 shrink-0 flex flex-col items-center justify-center px-6 pt-[max(env(safe-area-inset-top,8px),10px)] pb-3 overflow-hidden"
         >
           <div className="relative z-[2] flex flex-col items-center">
           <AceCrest
@@ -364,10 +364,10 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           initial={{ y: 28, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 h-[55%] min-h-0 shrink-0 w-full max-w-[560px] mx-auto bg-white rounded-t-[30px] px-4 sm:px-6 pt-3 pb-[max(env(safe-area-inset-bottom,10px),12px)] shadow-[0_-10px_36px_rgba(13,14,18,0.07)] flex flex-col"
+          className="relative z-10 h-[45%] min-h-0 shrink-0 w-full max-w-[560px] mx-auto bg-white rounded-t-[30px] px-4 sm:px-6 pt-3 pb-[max(env(safe-area-inset-bottom,10px),12px)] shadow-[0_-10px_36px_rgba(13,14,18,0.07)] flex flex-col"
         >
           {/* Two Centered Circular Toggles: ASSETS & LIABILITIES */}
-          <div className="flex items-center justify-center gap-8 pb-3 shrink-0">
+          <div className="flex items-center justify-center gap-8 pb-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setTab('assets')}
@@ -376,7 +376,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
             >
               <motion.div
                 whileTap={{ scale: 0.94 }}
-                className={`w-[58px] h-[58px] rounded-full flex flex-col items-center justify-center transition-all duration-200 ${
+                className={`w-[62px] h-[62px] rounded-full flex flex-col items-center justify-center transition-all duration-200 ${
                   tab === 'assets'
                     ? 'bg-gradient-to-b from-[#FBBF24] to-[#F59E0B] text-[#111216] shadow-[0_8px_20px_rgba(245,158,11,0.32)] ring-2 ring-[#F59E0B]/40 scale-105'
                     : 'bg-[#F4F6FA] text-[#374151] hover:bg-[#ECEFF5]'
@@ -450,32 +450,32 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                     className={`w-full flex items-center justify-between gap-3 text-left cursor-pointer transition-colors group ${
                       row.id === 'Real Estate'
                         ? 'my-0.5 rounded-xl border border-[#E7C9A5]/70 bg-[#FFF7EC] hover:bg-[#FFF0DF] active:bg-[#FCE7CF] px-3 py-2'
-                        : 'py-2.5 px-3 rounded-xl hover:bg-[#FAFBF4] active:bg-[#F1F3E6]'
+                        : 'py-2 px-3 rounded-xl hover:bg-[#FAFBF4] active:bg-[#F1F3E6]'
                     }`}
                   >
-                    <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="flex items-center gap-3 min-w-0">
                       <div className="transition-transform duration-200 group-hover:scale-105">
                         {row.renderIcon()}
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <span className={`font-semibold text-[#0D0E12] tracking-[-0.015em] truncate ${
-                            row.id === 'Real Estate' ? 'text-[15px] sm:text-[16px]' : 'text-[15px] sm:text-[16px]'
+                            row.id === 'Real Estate' ? 'text-[17px] sm:text-[18px]' : 'text-[17px] sm:text-[18px]'
                           }`}>
                             {row.label}
                           </span>
                           {row.id === 'Real Estate' && (
-                            <span className="text-[8.5px] font-extrabold tracking-[0.08em] text-[#8A4B1F] bg-[#F5DFC7] border border-[#E9C49E] rounded-full px-1.5 py-0.5 shrink-0">
+                            <span className="text-[9px] font-extrabold tracking-[0.08em] text-[#8A4B1F] bg-[#F5DFC7] border border-[#E9C49E] rounded-full px-1.5 py-0.5 shrink-0">
                               REITs
                             </span>
                           )}
                           {isSelected && (
-                            <span className="text-[10.5px] font-semibold text-[#15803D] shrink-0">
+                            <span className="text-[11px] font-semibold text-[#15803D] shrink-0">
                               Active
                             </span>
                           )}
                         </div>
-                        <div className={`text-[10px] mt-0.5 truncate ${row.id === 'Real Estate' ? 'text-[#805B3D]' : 'text-[#6B7280]'}`}>
+                        <div className={`text-[11px] mt-0.5 truncate ${row.id === 'Real Estate' ? 'text-[#805B3D]' : 'text-[#6B7280]'}`}>
                           {row.sub}
                         </div>
                       </div>
@@ -501,10 +501,10 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                           <Icon className="w-4.5 h-4.5 stroke-[2.1]" />
                         </span>
                         <div className="min-w-0">
-                          <div className="text-[18px] sm:text-[20px] font-semibold text-[#0D0E12] tracking-[-0.015em] truncate">
+                          <div className="text-[17px] sm:text-[19px] font-semibold text-[#0D0E12] tracking-[-0.015em] truncate">
                             {label}
                           </div>
-                          <div className="text-[11.5px] text-[#6B7280] mt-0.5 truncate">{sub}</div>
+                          <div className="text-[11px] text-[#6B7280] mt-0.5 truncate">{sub}</div>
                         </div>
                       </div>
                       <ChevronRight
