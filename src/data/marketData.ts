@@ -1127,7 +1127,16 @@ export const INITIAL_INSTRUMENTS: Instrument[] = [
     id: 'cry-xrp', symbol: 'XRP/USDT', name: 'XRP (Ripple)', shortName: 'XRP',
     exchange: 'CRYPTO', assetClass: 'Crypto', price: 2.34, open: 2.28, high: 2.39, low: 2.26,
     prevClose: 2.29, change: 0.05, changePercent: 2.18, sector: 'Payments', volume: '$3.4B',
-    currency: '
+    currency: '$', badgeKey: 'xrp', lotSize: 1, yahooSymbol: 'XRP-USD',
+    history: generateCandles(2.34, 0.022, 42, 107),
+  },
+  {
+    id: 'cry-usdt', symbol: 'USDT/USD', name: 'Tether USD', shortName: 'Tether',
+    exchange: 'CRYPTO', assetClass: 'Crypto', price: 1.00, open: 1.00, high: 1.001, low: 0.999,
+    prevClose: 1.00, change: 0, changePercent: 0, sector: 'Stablecoin', volume: '$65.0B',
+    currency: '$', badgeKey: 'usdt', lotSize: 1, yahooSymbol: 'USDT-USD',
+    history: generateCandles(1.00, 0.0004, 42, 130),
+  },
   {
     id: 'cry-doge', symbol: 'DOGE/USDT', name: 'Dogecoin', shortName: 'DOGE',
     exchange: 'CRYPTO', assetClass: 'Crypto', price: 0.34, open: 0.35, high: 0.36, low: 0.33,
