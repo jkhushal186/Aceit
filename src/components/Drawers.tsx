@@ -569,7 +569,7 @@ export const Drawers: React.FC<DrawersProps> = ({
         <button type="button" onClick={openItem} disabled={!canOpen} className="min-w-0 flex-[0_1_24%] text-right font-mono tabular-nums disabled:opacity-60">
           <span className={`block text-[9px] font-bold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{canOpen ? `${item.currency}${item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</span>
           {showMarketCap ? (
-            <span className="block mt-0.5 text-[8px] font-semibold whitespace-nowrap opacity-70">{item.marketCap ? (item.assetClass === 'US Stocks' || item.assetClass === 'Crypto' ? `${item.marketCap.toLocaleString('en-US', { maximumFractionDigits: 1 })}B` : `₹${item.marketCap.toLocaleString('en-IN', { maximumFractionDigits: 0 })} Cr`) : '—'}</span>
+            <span className="block mt-0.5 text-[8px] font-semibold whitespace-nowrap opacity-70">{formatMarketCap(item)}</span>
           ) : (
             <span className={`block mt-0.5 text-[8px] font-extrabold whitespace-nowrap ${isUp ? 'text-emerald-600' : 'text-rose-600'}`}>{isUp ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
           )}
