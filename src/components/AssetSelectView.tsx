@@ -246,6 +246,40 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(237,239,217,0.72)_0%,rgba(237,239,217,0.28)_34%,rgba(237,239,217,0.65)_60%,rgba(237,239,217,0.92)_100%)]" />
         </div>
 
+        {/* Daily-performance treemap fills the entire backdrop behind and below the logo */}
+        <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden" aria-hidden="true">
+          <div className="absolute inset-0 grid grid-cols-12 grid-rows-8 gap-[2px] p-[2px] opacity-45">
+            {marketHeatmap.slice(0, 36).map((item, index) => {
+              const move = Math.abs(item.changePercent);
+              const positive = item.changePercent >= 0;
+              const colSpan = Math.min(5, Math.max(2, 2 + Math.floor(Math.min(move, 8) / 2)));
+              const rowSpan = Math.min(4, Math.max(1, 1 + Math.floor(Math.min(move, 9) / 3)));
+              const intensity = Math.min(0.88, 0.24 + move * 0.14);
+              return (
+                <div
+                  key={item.symbol}
+                  className="relative flex min-w-0 flex-col items-center justify-center overflow-hidden rounded-[2px]"
+                  style={{
+                    gridColumn: `span ${colSpan}`,
+                    gridRow: `span ${rowSpan}`,
+                    backgroundColor: positive
+                      ? `rgba(5,150,105,${intensity})`
+                      : `rgba(225,29,72,${intensity})`,
+                    opacity: 0.58 + Math.min(0.42, move * 0.08),
+                  }}
+                >
+                  <span className="text-[8px] sm:text-[9px] font-black tracking-tight text-[#102018] truncate max-w-full px-1">{item.symbol}</span>
+                  <span className="text-[7px] sm:text-[8px] font-extrabold text-[#102018] whitespace-nowrap">{item.changePercent > 0 ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(237,239,217,0.16)_0%,rgba(237,239,217,0.32)_38%,rgba(237,239,217,0.78)_100%)]" />
+          {marketHeatmap.length === 0 && (
+            <div className="absolute top-3 right-3 text-[8px] font-bold tracking-[0.12em] text-[#647067]">LIVE MARKET DATA CONNECTING</div>
+          )}
+        </div>
+
         {/* Top Brand Stage */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -253,39 +287,6 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
           className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 pt-[max(env(safe-area-inset-top,20px),28px)] pb-6 min-h-[240px] overflow-hidden"
         >
-          {/* Live daily market heatmap — deliberately confined to this top brand area */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[78%] flex flex-col gap-[2px] opacity-[0.24]" aria-hidden="true">
-            {[0, 1, 2].map((rowIndex) => {
-              const rowItems = marketHeatmap.slice(rowIndex * 6, rowIndex * 6 + 6);
-              return (
-                <div key={rowIndex} className="flex flex-1 min-h-0 gap-[2px]">
-                  {rowItems.map((item) => {
-                    const move = Math.abs(item.changePercent);
-                    const areaWeight = Math.max(0.55, move);
-                    const positive = item.changePercent >= 0;
-                    const intensity = Math.min(0.82, 0.22 + move * 0.12);
-                    return (
-                      <div
-                        key={item.symbol}
-                        className="relative flex min-w-0 flex-col items-center justify-center overflow-hidden"
-                        style={{
-                          flex: `${areaWeight} 1 0%`,
-                          backgroundColor: positive ? `rgba(16,185,129,${intensity})` : `rgba(225,29,72,${intensity})`,
-                        }}
-                      >
-                        <span className="text-[8px] font-black tracking-tight text-[#111827] truncate max-w-full px-1">{item.symbol}</span>
-                        <span className="text-[7px] font-bold text-[#111827] whitespace-nowrap">{item.changePercent > 0 ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })}
-          </div>
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[85%] bg-gradient-to-b from-[#EDEFD9]/10 via-[#EDEFD9]/25 to-[#EDEFD9] z-[1]" />
-          {marketHeatmap.length === 0 && (
-            <div className="absolute top-3 right-3 z-[2] text-[8px] font-bold tracking-[0.12em] text-[#647067]">LIVE MARKET DATA CONNECTING</div>
-          )}
           <div className="relative z-[2] flex flex-col items-center">
           <AceCrest
             className="w-[72px] h-[90px] drop-shadow-[0_6px_14px_rgba(13,14,18,0.08)]"
