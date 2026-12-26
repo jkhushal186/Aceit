@@ -558,114 +558,85 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           )}
         </motion.section>
 
-        {/* Framer Motion Shared-Origin Aperture Launch Sequence */}
+        {/* Minimal white asset launch: selected asset mark with rotating orbit loader */}
         <AnimatePresence>
           {launchTheme && launching && (
             <motion.div
               key={launching.asset}
               className="fixed inset-0 z-[95] flex flex-col items-center justify-center overflow-hidden"
-              style={{ background: launchTheme.bg }}
-              initial={{
-                clipPath: `circle(0% at ${launching.originX} ${launching.originY})`,
-              }}
-              animate={{
-                clipPath: `circle(155% at ${launching.originX} ${launching.originY})`,
-              }}
-              transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
+              style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F8F9F3 100%)' }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.24, ease: 'easeOut' }}
               aria-live="polite"
             >
-              {/* Subtle precision reticle rings */}
-              <motion.svg
-                viewBox="0 0 320 320"
-                className="absolute w-[320px] h-[320px] sm:w-[410px] sm:h-[410px] pointer-events-none"
-                initial={{ opacity: 0, scale: 0.58, rotate: -34 }}
-                animate={{ opacity: 1, scale: 1.08, rotate: 24 }}
-                transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <circle
-                  cx="160"
-                  cy="160"
-                  r="118"
-                  fill="none"
-                  stroke={launchTheme.ringStroke}
-                  strokeWidth="1"
-                  strokeDasharray="4 8"
-                />
-                <circle
-                  cx="160"
-                  cy="160"
-                  r="146"
-                  fill="none"
-                  stroke="rgba(255,255,255,0.16)"
-                  strokeWidth="1"
-                  strokeDasharray="1 7"
-                />
-                <circle
-                  cx="160"
-                  cy="160"
-                  r="92"
-                  fill="none"
-                  stroke={launchTheme.accent}
-                  strokeOpacity="0.22"
-                  strokeWidth="1"
-                />
-                <line x1="160" y1="22" x2="160" y2="38" stroke={launchTheme.accent} strokeWidth="1.5" strokeOpacity="0.7" />
-                <line x1="160" y1="282" x2="160" y2="298" stroke={launchTheme.accent} strokeWidth="1.5" strokeOpacity="0.7" />
-                <line x1="22" y1="160" x2="38" y2="160" stroke={launchTheme.accent} strokeWidth="1.5" strokeOpacity="0.7" />
-                <line x1="282" y1="160" x2="298" y2="160" stroke={launchTheme.accent} strokeWidth="1.5" strokeOpacity="0.7" />
-              </motion.svg>
+              {/* Soft landing-page tone, kept almost white */}
+              <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_50%_43%,rgba(237,239,217,0.48)_0%,rgba(255,255,255,0)_58%)]" />
 
-              {/* Ambient glow cushion behind emblem */}
-              <motion.div
-                className="absolute w-44 h-44 rounded-full blur-3xl pointer-events-none"
-                style={{ backgroundColor: launchTheme.accentSoft }}
-                initial={{ scale: 0.4, opacity: 0 }}
-                animate={{ scale: 1.25, opacity: 1 }}
-                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              />
+              {/* Orbiting loader rings */}
+              <div className="relative z-10 w-[190px] h-[190px] sm:w-[220px] sm:h-[220px] flex items-center justify-center">
+                <motion.svg
+                  viewBox="0 0 220 220"
+                  className="absolute inset-0 w-full h-full"
+                  initial={{ opacity: 0, rotate: -70, scale: 0.82 }}
+                  animate={{ opacity: 1, rotate: 290, scale: 1 }}
+                  transition={{ opacity: { duration: 0.35 }, rotate: { duration: 3.8, repeat: Infinity, ease: 'linear' }, scale: { duration: 0.55, ease: [0.16, 1, 0.3, 1] } }}
+                >
+                  <circle cx="110" cy="110" r="88" fill="none" stroke="#E5E7EB" strokeWidth="1.5" />
+                  <circle cx="110" cy="110" r="88" fill="none" stroke={launchTheme.accent} strokeWidth="2.5" strokeLinecap="round" strokeDasharray="42 512" />
+                  <circle cx="110" cy="22" r="4" fill={launchTheme.accent} />
+                </motion.svg>
+                <motion.svg
+                  viewBox="0 0 220 220"
+                  className="absolute inset-0 w-full h-full"
+                  initial={{ opacity: 0, rotate: 35, scale: 0.9 }}
+                  animate={{ opacity: 1, rotate: -325, scale: 1 }}
+                  transition={{ opacity: { duration: 0.45, delay: 0.1 }, rotate: { duration: 5.2, repeat: Infinity, ease: 'linear' }, scale: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } }}
+                >
+                  <circle cx="110" cy="110" r="73" fill="none" stroke="#DDE2D8" strokeWidth="1" strokeDasharray="2 7" />
+                  <circle cx="110" cy="37" r="2.5" fill="#A3A3A3" />
+                </motion.svg>
 
-              {/* Spring-settled asset mark */}
-              <motion.div
-                initial={{ scale: 0.42, opacity: 0, y: 28, rotate: -12, filter: 'blur(12px)' }}
-                animate={{ scale: 1, opacity: 1, y: 0, rotate: 0, filter: 'blur(0px)' }}
-                transition={{
-                  delay: 0.08,
-                  type: 'spring',
-                  stiffness: 260,
-                  damping: 22,
-                  mass: 0.72,
-                }}
-                className="relative z-10"
-              >
-                {launchTheme.renderEmblem()}
-              </motion.div>
+                {/* Selected asset becomes the only central mark */}
+                <motion.div
+                  initial={{ scale: 0.72, opacity: 0, y: 8, filter: 'blur(5px)' }}
+                  animate={{ scale: 1, opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{ delay: 0.08, type: 'spring', stiffness: 240, damping: 23 }}
+                  className="relative z-10 w-[76px] h-[76px] rounded-[24px] bg-white border border-[#E7E9E1] shadow-[0_12px_36px_rgba(15,23,42,0.10)] flex items-center justify-center"
+                >
+                  {launching.asset === 'Stocks' && <TrendingUp className="w-9 h-9" style={{ color: launchTheme.accent }} strokeWidth={2.2} />}
+                  {launching.asset === 'MF/ETF' && <Briefcase className="w-9 h-9" style={{ color: launchTheme.accent }} strokeWidth={2.1} />}
+                  {launching.asset === 'Real Estate' && <Building2 className="w-9 h-9" style={{ color: launchTheme.accent }} strokeWidth={2.1} />}
+                  {launching.asset === 'Crypto' && <span className="text-[38px] font-black leading-none" style={{ color: launchTheme.accent }}>₿</span>}
+                  {launching.asset === 'US Stocks' && <span className="text-[36px] font-extrabold leading-none" style={{ color: launchTheme.accent }}>$</span>}
+                </motion.div>
+              </div>
 
-              {/* Clean typographic title & unboxed metadata */}
               <motion.div
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-                className="relative z-10 mt-6 w-full text-right pr-6 pl-10 flex flex-col items-end"
+                transition={{ delay: 0.22, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                className="relative z-10 mt-7 flex flex-col items-center text-center px-6"
               >
-                <div className="text-[9px] font-bold uppercase text-white/55 tracking-[0.32em] mb-2 text-right">
-                  MARKET DESK · INITIALISING
+                <div className="text-[9px] font-bold uppercase tracking-[0.28em] text-[#92988F] mb-2">
+                  ACE IT · MARKET DESK
                 </div>
-                <div className="text-[30px] font-semibold text-white tracking-[-0.04em] leading-tight text-right">
+                <div className="text-[26px] sm:text-[30px] font-semibold text-[#171B18] tracking-[-0.04em] leading-tight">
                   {launchTheme.label}
                 </div>
-                <div className="text-[11px] font-medium text-white/60 mt-2 tracking-[0.13em] uppercase text-right">
+                <div className="text-[10px] sm:text-[11px] font-medium text-[#81877F] mt-2 tracking-[0.12em] uppercase">
                   {launchTheme.meta}
                 </div>
               </motion.div>
 
-              {/* Hairline progress rule */}
-              <div className="relative z-10 mt-7 w-28 h-[2px] rounded-full bg-white/15 overflow-hidden">
+              <div className="relative z-10 mt-8 w-[112px] h-[2px] rounded-full bg-[#E8EBE4] overflow-hidden">
                 <motion.div
                   className="h-full origin-left rounded-full"
                   style={{ backgroundColor: launchTheme.accent }}
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
-                  transition={{ delay: 0.12, duration: 0.64, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ delay: 0.12, duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
                 />
               </div>
             </motion.div>
