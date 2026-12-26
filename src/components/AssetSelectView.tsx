@@ -301,15 +301,15 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
             const fill = Math.max(12, Math.min(88, 12 + (move / maxMove) * 76));
             const positive = tile.changePercent >= 0;
             const liquid = positive
-              ? 'linear-gradient(180deg, rgba(110,231,183,.94) 0%, rgba(16,185,129,.98) 42%, rgba(4,120,87,1) 100%)'
-              : 'linear-gradient(180deg, rgba(253,164,175,.94) 0%, rgba(244,63,94,.98) 42%, rgba(159,18,57,1) 100%)';
+              ? 'linear-gradient(180deg, #35FF78 0%, #00E85D 48%, #00C853 100%)'
+              : 'linear-gradient(180deg, #FF5268 0%, #FF1744 48%, #E6002E 100%)';
             return (
               <div
                 key={tile.symbol}
                 className="absolute overflow-hidden border-[0.5px] border-[#EDEFD9]/65"
                 style={{
                   left: `${tile.x}%`, top: `${tile.y}%`, width: `${tile.width}%`, height: `${tile.height}%`,
-                  background: positive ? 'rgba(16,185,129,.045)' : 'rgba(244,63,94,.045)',
+                  background: positive ? 'rgba(0,200,83,.055)' : 'rgba(255,23,68,.055)',
                   boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.10)',
                 }}
               >
@@ -544,10 +544,10 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
               {/* Subtle precision reticle rings */}
               <motion.svg
                 viewBox="0 0 320 320"
-                className="absolute w-[300px] h-[300px] sm:w-[360px] sm:h-[360px] pointer-events-none"
-                initial={{ opacity: 0, scale: 0.72, rotate: -18 }}
-                animate={{ opacity: 1, scale: 1.04, rotate: 16 }}
-                transition={{ duration: 0.82, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute w-[320px] h-[320px] sm:w-[410px] sm:h-[410px] pointer-events-none"
+                initial={{ opacity: 0, scale: 0.58, rotate: -34 }}
+                animate={{ opacity: 1, scale: 1.08, rotate: 24 }}
+                transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
               >
                 <circle
                   cx="160"
@@ -563,7 +563,17 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                   cy="160"
                   r="146"
                   fill="none"
-                  stroke="rgba(255,255,255,0.12)"
+                  stroke="rgba(255,255,255,0.16)"
+                  strokeWidth="1"
+                  strokeDasharray="1 7"
+                />
+                <circle
+                  cx="160"
+                  cy="160"
+                  r="92"
+                  fill="none"
+                  stroke={launchTheme.accent}
+                  strokeOpacity="0.22"
                   strokeWidth="1"
                 />
                 <line x1="160" y1="22" x2="160" y2="38" stroke={launchTheme.accent} strokeWidth="1.5" strokeOpacity="0.7" />
@@ -581,30 +591,16 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                 transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
               />
 
-              {/* Micro Ace crest */}
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 0.85, y: 0 }}
-                transition={{ delay: 0.14, duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-                className="relative mb-6"
-              >
-                <AceCrest
-                  className="w-7 h-9 opacity-90"
-                  leftRayColor={launchTheme.accent}
-                  rightRayColor="#FFFFFF"
-                />
-              </motion.div>
-
               {/* Spring-settled asset mark */}
               <motion.div
-                initial={{ scale: 0.55, opacity: 0, y: 18 }}
-                animate={{ scale: 1, opacity: 1, y: 0 }}
+                initial={{ scale: 0.42, opacity: 0, y: 28, rotate: -12, filter: 'blur(12px)' }}
+                animate={{ scale: 1, opacity: 1, y: 0, rotate: 0, filter: 'blur(0px)' }}
                 transition={{
-                  delay: 0.1,
+                  delay: 0.08,
                   type: 'spring',
-                  stiffness: 340,
-                  damping: 26,
-                  mass: 0.8,
+                  stiffness: 260,
+                  damping: 22,
+                  mass: 0.72,
                 }}
                 className="relative z-10"
               >
@@ -618,10 +614,13 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                 transition={{ delay: 0.2, duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
                 className="relative z-10 mt-6 text-center px-6"
               >
-                <div className="text-[26px] font-bold text-white tracking-[-0.025em] leading-tight">
+                <div className="text-[9px] font-bold uppercase text-white/55 tracking-[0.32em] mb-2">
+                  MARKET DESK · INITIALISING
+                </div>
+                <div className="text-[30px] font-semibold text-white tracking-[-0.04em] leading-tight">
                   {launchTheme.label}
                 </div>
-                <div className="text-[12.5px] font-medium text-white/65 mt-1.5 tracking-[0.01em]">
+                <div className="text-[11px] font-medium text-white/60 mt-2 tracking-[0.13em] uppercase">
                   {launchTheme.meta}
                 </div>
               </motion.div>
