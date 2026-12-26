@@ -568,12 +568,12 @@ export const Drawers: React.FC<DrawersProps> = ({
           type="button"
           onClick={openItem}
           disabled={!canOpen}
-          className="flex items-start gap-3 min-w-0 flex-1 text-left cursor-pointer disabled:cursor-not-allowed"
+          className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer disabled:cursor-not-allowed"
         >
           <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={isUp} />
           <div className="min-w-0 flex-1">
-            <div className="flex items-start gap-1.5 min-w-0">
-              <span className={`block min-w-0 whitespace-normal break-words [overflow-wrap:anywhere] text-[12.5px] leading-snug font-extrabold ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className={`block min-w-0 flex-1 whitespace-nowrap text-[clamp(8px,2.65vw,12.5px)] leading-tight font-extrabold tracking-[-0.025em] ${isDark ? 'text-slate-100' : 'text-[#111827]'}`} title={item.name || item.shortName || item.symbol}>
                 {item.name || item.shortName || item.symbol}
               </span>
               {isFiveXEligible(item) && (
