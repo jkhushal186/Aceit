@@ -4867,7 +4867,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <Star className={`w-3 h-3 ${watchlistIds.includes(item.id) ? "fill-[#B0A024] text-[#B0A024]" : "text-[#9CA3AF]"}`} />
                     </button>
                     <ChevronRight className="w-3 h-3 opacity-40 shrink-0" />
-                  </button>
+                  </div>
                 );
               })
             )}
