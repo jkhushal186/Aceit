@@ -20,19 +20,18 @@ interface RealEstateViewProps {
   onNotify?: (message: string) => void;
 }
 
-const CATEGORIES: ('All' | 'Owned' | RealEstateCategory)[] = [
+const CATEGORIES: ('All' | RealEstateCategory)[] = [
   'All',
   'REITs',
   'Commercial',
   'Residential',
   'Plots',
   'Fractional',
-  'Owned',
 ];
 
 type RealEstateSort = 'yield' | 'roi' | 'priceLow' | 'priceHigh' | 'name';
 
-interface OwnedProperty { id: string; name: string; type: string; address: string; registrationNo: string; reraNo: string; purchaseDate: string; purchasePrice: string; area: string; ownership: string; }
+interface OwnedProperty { id: string; registrationNo: string; reraNo: string; }
 
 const SAVED_KEY = 'ace_it_real_estate_saved_v1';
 
@@ -69,11 +68,16 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
     return [];
   });
   const [inquiredIds, setInquiredIds] = useState<string[]>([]);
-  const [owned, setOwned] = useState<OwnedProperty[]>(() => { try { const v = JSON.parse(localStorage.getItem('ace_it_owned_v1') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } });
-  const [form, setForm] = useState({ name: '', type: 'Apartment', address: '', registrationNo: '', reraNo: '', purchaseDate: '', purchasePrice: '', area: '', ownership: 'Sole' });
-  const [editingId, setEditingId] = useState<string | null>(null);
-  useEffect(() => { try { localStorage.setItem('ace_it_owned_v1', JSON.stringify(owned)); } catch { onNotify?.('Could not save owned property details'); } }, [owned]);
-  const saveOwned = (e: React.FormEvent<HTMLFormElement>) => { e.preventDefault(); const item = { ...form, id: editingId || `owned-${Date.now()}` }; setOwned((prev) => editingId ? prev.map((p) => p.id === editingId ? item : p) : [item, ...prev]); setForm({ name: '', type: 'Apartment', address: '', registrationNo: '', reraNo: '', purchaseDate: '', purchasePrice: '', area: '', ownership: 'Sole' }); setEditingId(null); onNotify?.('Owned property saved'); };
+  const [owned, setOwned] = useState<OwnedProperty[]>(() => { try { const v = JSON.parse(localStorage.getItem('ace_it_owned_v1') || '[]'); return Array.isArray(v) ? v.map((p: any) => ({ id: String(p.id || `owned-${Date.now()}`), registrationNo: String(p.registrationNo || ''), reraNo: String(p.reraNo || '') })) : []; } catch { return []; } });
+  const [propertyReference, setPropertyReference] = useState({ registrationNo: '', reraNo: '' });
+  useEffect(() => { try { localStorage.setItem('ace_it_owned_v1', JSON.stringify(owned)); } catch { onNotify?.('Could not save property references'); } }, [owned]);
+  const saveOwned = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!propertyReference.registrationNo.trim() || !propertyReference.reraNo.trim()) return;
+    setOwned((prev) => [{ ...propertyReference, id: `land-${Date.now()}` }, ...prev]);
+    setPropertyReference({ registrationNo: '', reraNo: '' });
+    onNotify?.('Property reference saved. Official registry and OTP verification are not connected yet.');
+  };
 
   useEffect(() => {
     try {
@@ -88,7 +92,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
     setSavedIds((prev) => {
       const exists = prev.includes(id);
       const next = exists ? prev.filter((x) => x !== id) : [...prev, id];
-      onNotify?.(exists ? 'Removed from saved properties' : 'Saved property');
+      onNotify?.(exists ? 'Removed from watchlist' : 'Watchlist property');
       return next;
     });
   };
@@ -103,7 +107,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = REAL_ESTATE_LISTINGS.filter((item) => {
-      if (category === 'Owned') return false;
+      
       if (showSavedOnly && !savedIds.includes(item.id)) return false;
       if (category !== 'All' && item.category !== category) return false;
       if (!q) return true;
@@ -153,7 +157,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
             <button
               type="button"
               onClick={onBack}
-              className="h-10 px-3 rounded-xl bg-white border border-[#E5E2DC] text-[#1C1917] hover:bg-[#F5F2EB] active:scale-[0.98] inline-flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer transition-all shrink-0"
+              className="h-10 px-4 rounded-xl bg-[linear-gradient(145deg,#FFFFFF,#E9E5D9_52%,#FFFFFF)] border border-white text-[#29251E] shadow-[0_7px_18px_rgba(41,37,30,0.12),inset_0_1px_0_rgba(255,255,255,1),inset_0_-2px_3px_rgba(120,113,98,0.14)] hover:brightness-105 active:scale-[0.98] inline-flex items-center gap-1.5 text-[13px] font-bold cursor-pointer transition-all shrink-0"
               aria-label="Back to assets"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -173,14 +177,14 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
           <button
             type="button"
             onClick={() => setShowSavedOnly((s) => !s)}
-            className={`h-10 px-3.5 rounded-xl text-[12.5px] font-semibold inline-flex items-center gap-1.5 border cursor-pointer transition-colors shrink-0 ${
+            className={`h-10 px-4 rounded-xl text-[12.5px] font-bold inline-flex items-center gap-1.5 border cursor-pointer transition-all shrink-0 shadow-[0_7px_18px_rgba(41,37,30,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] ${
               showSavedOnly
-                ? 'bg-[#78350F] text-white border-[#78350F]'
-                : 'bg-white text-[#1C1917] border-[#E5E2DC] hover:bg-[#F5F2EB]'
+                ? 'bg-gradient-to-br from-[#6B4C2A] via-[#8B6840] to-[#4D3824] text-white border-[#A78B65]'
+                : 'bg-[linear-gradient(145deg,#FFFFFF,#E9E5D9_55%,#FFFFFF)] text-[#29251E] border-white hover:brightness-105'
             }`}
           >
             <Bookmark className={`w-4 h-4 ${showSavedOnly ? 'fill-white' : ''}`} />
-            <span className="tabular-nums">Saved ({savedIds.length})</span>
+            <span className="tabular-nums">Watchlist ({savedIds.length})</span>
           </button>
         </div>
       </header>
@@ -231,22 +235,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
             })}
           </div>
 
-          {category === 'Owned' ? (
-            <section className="space-y-4">
-              <div><h2 className="text-[18px] font-bold">My owned properties</h2><p className="text-[12px] text-[#78716C]">Enter your purchase and registration details here. No separate section is needed.</p></div>
-              <form onSubmit={saveOwned} className="rounded-2xl bg-white border border-[#E5E2DC] p-4 space-y-3">
-                <h3 className="text-[14px] font-bold">{editingId ? 'Edit property' : 'Add purchased property'}</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {([['name','Property name','text'],['address','Full property address','text'],['registrationNo','Registration / deed number','text'],['reraNo','RERA number (if applicable)','text'],['purchaseDate','Purchase date','date'],['purchasePrice','Purchase price (₹)','number'],['area','Area (sq. ft.)','text']] as const).map(([key,label,type]) => <label key={key} className="text-[11px] font-semibold text-[#57534E]">{label}<input type={type} required={key==='name'||key==='address'||key==='registrationNo'} value={form[key]} onChange={(e)=>setForm((f)=>({...f,[key]:e.target.value}))} className="mt-1 w-full h-10 rounded-lg border border-[#E5E2DC] px-3 text-[13px] outline-none focus:border-[#9A6B45]" /></label>)}
-                  <label className="text-[11px] font-semibold text-[#57534E]">Property type<select value={form.type} onChange={(e)=>setForm((f)=>({...f,type:e.target.value}))} className="mt-1 w-full h-10 rounded-lg border border-[#E5E2DC] px-3 bg-white text-[13px]"><option>Apartment</option><option>Independent house</option><option>Plot / Land</option><option>Commercial</option><option>Other</option></select></label>
-                  <label className="text-[11px] font-semibold text-[#57534E]">Ownership<select value={form.ownership} onChange={(e)=>setForm((f)=>({...f,ownership:e.target.value}))} className="mt-1 w-full h-10 rounded-lg border border-[#E5E2DC] px-3 bg-white text-[13px]"><option>Sole</option><option>Joint</option><option>Co-owned</option></select></label>
-                </div>
-                <div className="flex justify-end"><button type="submit" className="h-10 px-5 rounded-xl bg-[#78350F] text-white text-[12px] font-bold">{editingId ? 'Save changes' : 'Add to Owned'}</button></div>
-              </form>
-              {owned.length ? <div className="space-y-3">{owned.map((p)=><article key={p.id} className="rounded-2xl bg-white border border-[#E5E2DC] p-4 space-y-2"><div className="flex justify-between gap-2"><div><div className="text-[10px] font-bold uppercase tracking-wider text-[#8A5A35]">{p.type} · {p.ownership}</div><h3 className="font-bold text-[15px] mt-1">{p.name}</h3><p className="text-[11.5px] text-[#78716C]">{p.address}</p></div><button type="button" onClick={()=>{setForm({name:p.name,type:p.type,address:p.address,registrationNo:p.registrationNo,reraNo:p.reraNo,purchaseDate:p.purchaseDate,purchasePrice:p.purchasePrice,area:p.area,ownership:p.ownership});setEditingId(p.id);}} className="text-[11px] font-bold text-[#8A5A35]">Edit</button></div><div className="grid grid-cols-2 sm:grid-cols-3 gap-2 border-t border-[#F0EDE8] pt-3 text-[11px]"><div><span className="text-[#A8A29E]">Registration no.</span><div className="font-semibold break-all">{p.registrationNo}</div></div><div><span className="text-[#A8A29E]">RERA no.</span><div className="font-semibold break-all">{p.reraNo||'—'}</div></div><div><span className="text-[#A8A29E]">Purchase date</span><div className="font-semibold">{p.purchaseDate||'—'}</div></div><div><span className="text-[#A8A29E]">Purchase price</span><div className="font-semibold">{p.purchasePrice ? `₹${Number(p.purchasePrice).toLocaleString('en-IN')}` : '—'}</div></div><div><span className="text-[#A8A29E]">Area</span><div className="font-semibold">{p.area ? `${p.area} sq. ft.` : '—'}</div></div></div></article>)}</div> : <div className="rounded-2xl border border-dashed border-[#D6D0C7] p-8 text-center text-[12px] text-[#78716C]">No owned properties added yet.</div>}
-            </section>
-          ) : (
-            <>
+          <>
           {/* Count + Sort Row */}
           <div className="flex items-center justify-between gap-2">
             <span className="text-[12.5px] text-[#78716C] font-medium tabular-nums">
@@ -374,7 +363,20 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
             </div>
           )}
             </>
-          )}
+          <section className="mt-7 pt-5 border-t border-[#E7E5E0] space-y-3">
+            <div className="flex items-end justify-between gap-3">
+              <div><p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#8A5A35]">Your holdings</p><h2 className="text-[18px] font-bold">Physical Land</h2><p className="text-[11.5px] text-[#78716C]">Add only registration references. Purchase price, date, area and ownership details should come from the authorised registry after verification.</p></div>
+              <span className="text-[10px] font-bold text-[#8A5A35] bg-[#F1EADF] rounded-full px-2.5 py-1">{owned.length} saved</span>
+            </div>
+            <form onSubmit={saveOwned} className="rounded-2xl bg-white border border-[#E5E2DC] p-4 space-y-3 shadow-[0_5px_18px_rgba(41,37,30,0.05)]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="text-[11px] font-semibold text-[#57534E]">Registration No.<input required value={propertyReference.registrationNo} onChange={(e)=>setPropertyReference((v)=>({...v,registrationNo:e.target.value}))} placeholder="Enter registration / deed no." className="mt-1 w-full h-10 rounded-lg border border-[#E5E2DC] px-3 text-[13px] outline-none focus:border-[#9A6B45]" /></label>
+                <label className="text-[11px] font-semibold text-[#57534E]">RERA No.<input required value={propertyReference.reraNo} onChange={(e)=>setPropertyReference((v)=>({...v,reraNo:e.target.value}))} placeholder="Enter RERA registration no." className="mt-1 w-full h-10 rounded-lg border border-[#E5E2DC] px-3 text-[13px] outline-none focus:border-[#9A6B45]" /></label>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[10.5px] text-[#8A8175]">OTP and auto-fetch activate after state registry + SMS provider integration.</p><button type="submit" className="h-10 px-5 rounded-xl bg-gradient-to-br from-[#6B4C2A] via-[#8B6840] to-[#4D3824] text-white text-[12px] font-bold shadow-[0_5px_14px_rgba(107,76,42,0.2)]">Add land reference</button></div>
+            </form>
+            {owned.length ? <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{owned.map((p)=><article key={p.id} className="rounded-2xl bg-white border border-[#E5E2DC] p-4 space-y-2"><div className="flex items-center justify-between"><span className="text-[10px] font-extrabold uppercase tracking-wider text-[#8A5A35]">Physical land</span><span className="text-[9px] font-bold rounded-full bg-amber-50 text-amber-700 px-2 py-1">Verification pending</span></div><div className="text-[11px] text-[#A8A29E]">Registration No.</div><div className="text-[13px] font-bold break-all">{p.registrationNo}</div><div className="text-[11px] text-[#A8A29E]">RERA No.</div><div className="text-[13px] font-semibold break-all">{p.reraNo}</div><p className="text-[10px] text-[#8A8175] pt-2 border-t border-[#F0EDE8]">Property details will populate after official verification is connected.</p></article>)}</div> : <div className="rounded-2xl border border-dashed border-[#D6D0C7] p-6 text-center text-[12px] text-[#78716C]">Your physical land references will appear here.</div>}
+          </section>
         </div>
       </div>
 
