@@ -805,15 +805,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <span className="font-mono tabular-nums font-extrabold shrink-0">Bullish</span>
           </div>
           <div className="min-w-0 shrink-0 px-3 pt-1 pb-1">
-            <div className="w-full mb-1.5 flex items-center justify-between gap-2">
-              <div className="min-w-0 flex items-center gap-2.5 whitespace-nowrap">
-                {(['1m', '5m', '15m', '1H', '1D'] as const).map(tf => <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)} className={`shrink-0 py-1 text-[10px] font-bold border-b-2 ${indexChartTimeframe === tf ? 'text-[#111827] border-[#111827] dark:text-white dark:border-white' : isDark ? 'text-slate-400 border-transparent' : 'text-[#667085] border-transparent'}`}>{tf}</button>)}
+            {!optionChainOpen && (
+              <div className="w-full mb-1.5 flex items-center justify-between gap-2">
+                <div className="min-w-0 flex items-center gap-2.5 whitespace-nowrap">
+                  {(['1m', '5m', '15m', '1H', '1D'] as const).map(tf => <button key={tf} type="button" onClick={() => setIndexChartTimeframe(tf)} className={`shrink-0 py-1 text-[10px] font-bold border-b-2 ${indexChartTimeframe === tf ? 'text-[#111827] border-[#111827] dark:text-white dark:border-white' : isDark ? 'text-slate-400 border-transparent' : 'text-[#667085] border-transparent'}`}>{tf}</button>)}
+                </div>
+                <div className="shrink-0 flex items-center gap-1">
+                  <button type="button" onClick={() => setIndexChartMode('line')} aria-label="Line chart" className={`w-6 h-6 flex items-center justify-center rounded ${indexChartMode === 'line' ? 'bg-[#111827] text-white' : 'opacity-60'}`}><ChartLine className="w-3.5 h-3.5" /></button>
+                  <button type="button" onClick={() => setIndexChartMode('candle')} aria-label="Candlestick chart" className={`w-6 h-6 flex items-center justify-center rounded ${indexChartMode === 'candle' ? 'bg-[#111827] text-white' : 'opacity-60'}`}><CandlestickChart className="w-3.5 h-3.5" /></button>
+                </div>
               </div>
-              <div className="shrink-0 flex items-center gap-1">
-                <button type="button" onClick={() => setIndexChartMode('line')} aria-label="Line chart" className={`w-6 h-6 flex items-center justify-center rounded ${indexChartMode === 'line' ? 'bg-[#111827] text-white' : 'opacity-60'}`}><ChartLine className="w-3.5 h-3.5" /></button>
-                <button type="button" onClick={() => setIndexChartMode('candle')} aria-label="Candlestick chart" className={`w-6 h-6 flex items-center justify-center rounded ${indexChartMode === 'candle' ? 'bg-[#111827] text-white' : 'opacity-60'}`}><CandlestickChart className="w-3.5 h-3.5" /></button>
-              </div>
-            </div>
+            )}
             {!optionChainOpen && (liveIndexCandles.length >= 2 ? <LiveChart candles={liveIndexCandles} mode={indexChartMode} isPositive={expandedIndex.change >= 0} currency={expandedIndex.currency} sessionHigh={expandedIndex.high} sessionLow={expandedIndex.low} isDark={isDark} height={190} hideSessionHighLow /> : <div className="h-[190px] flex items-center justify-center text-center px-2"><span className="text-[10px] font-semibold opacity-50">{indexChartLoading ? 'Loading…' : 'Live chart unavailable'}</span></div>)}
           </div>
           {optionChainOpen && <section className={`mx-3 mb-2 rounded-xl border overflow-hidden shrink-0 ${isDark ? 'border-white/10 bg-[#141C2B]' : 'border-[#E6E8EE] bg-white'}`}>
