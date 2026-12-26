@@ -14,6 +14,7 @@ import {
   Moon,
   Palette,
   RotateCcw,
+  Star,
   Sun,
   User,
   X,
@@ -77,6 +78,8 @@ interface DashboardViewProps {
   positionsCount: number;
   openOrdersCount: number;
   watchlistCount: number;
+  watchlistIds?: string[];
+  onToggleWatch?: (instrumentId: string) => void;
   totalGain: number;
   totalGainPercent: number;
   onOpenSector: (sector: SectorInfo) => void;
@@ -336,6 +339,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   positionsCount,
   openOrdersCount,
   watchlistCount,
+  watchlistIds = [],
+  onToggleWatch,
   totalGain,
   totalGainPercent,
   onOpenSector,
@@ -731,10 +736,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </header>
 
-        {/* Crypto goes straight to its market screen; no constituent/index selector. */}
-        {activeAsset !== 'Crypto' && (
-        <>
-        {/* Connected index selector — circle taps switch the panel below */}
+        {/* Stocks use index circles; Crypto uses only the five selected coin circles. */}
+        {/* Circle taps open the selected market; only stock indices expand constituents. */}
         <div className="w-full pt-3 pb-1.5">
           <div className="relative w-full max-w-[390px] mx-auto px-2">
             <div className="relative z-10 flex items-start gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory no-scrollbar px-1 pt-3 pb-2 touch-pan-x">
@@ -780,8 +783,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
         </div>
-        </>
-        )}
       </div>
 
       {actionContent}
@@ -994,54 +995,75 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
             ) : (
               expandedConstituents.map((item) => {
-                const up = item.change >= 0;
+                const up = item.changePercent >= 0;
                 const mcap = formatMarketCap(item);
                 const sparkValues = (item.history ?? []).slice(-16).map((candle) => candle.close).filter((value) => Number.isFinite(value));
                 const sparkMin = sparkValues.length ? Math.min(...sparkValues) : 0;
                 const sparkMax = sparkValues.length ? Math.max(...sparkValues) : 0;
-                const sparkPoints = sparkValues.map((value, index) => `${(index / Math.max(1, sparkValues.length - 1)) * 48},${18 - (sparkMax === sparkMin ? 0.5 : (value - sparkMin) / (sparkMax - sparkMin)) * 16}`).join(' ');
+                const sparkPoints = sparkValues.map((value, index) => `${(index / Math.max(1, sparkValues.length - 1)) * 36},${14 - (sparkMax === sparkMin ? 0.5 : (value - sparkMin) / (sparkMax - sparkMin)) * 12}`).join(' ');
+                const isWatched = watchlistIds.includes(item.id);
+                const openItem = () => onOpenInstrument(item.id);
                 return (
-                  <button
+                  <div
                     key={item.id}
-                    type="button"
-                    onClick={() => onOpenInstrument(item.id)}
-                    className={`w-full min-h-[54px] flex items-center justify-between gap-2.5 px-3 py-2.5 text-left cursor-pointer transition-colors border-b ${
-                      isDark ? 'hover:bg-white/6' : 'hover:bg-white/80'
-                    }`}
+                    className={`w-full min-h-[54px] flex items-center gap-1.5 px-3 py-2.5 border-b ${isDark ? 'border-white/[0.06]' : 'border-black/[0.05]'}`}
                   >
-                    <div className="flex flex-[1_1_55%] items-center gap-1.5 min-w-0 pr-1">
-                      <StockCircleBadge
-                        badgeKey={item.badgeKey}
-                        symbol={item.symbol}
-                        size="sm"
-                        isPositive={up}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1 min-w-0">
-                          <span className="text-[11px] leading-none font-extrabold whitespace-nowrap">{item.symbol}</span>
-                          {isFiveXEligible(item) && (
-                            <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>
-                          )}
+                    <button
+                      type="button"
+                      onClick={openItem}
+                      className="flex flex-1 min-w-0 items-center gap-2 text-left cursor-pointer"
+                    >
+                      <div className="flex flex-[1_1_55%] min-w-0 items-center gap-1.5 pr-1">
+                        <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={up} />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1 min-w-0">
+                            <span className="text-[11px] leading-none font-extrabold whitespace-nowrap">{item.symbol}</span>
+                            {isFiveXEligible(item) && <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>}
+                          </div>
+                          <div
+                            className="mt-1 leading-none opacity-65 whitespace-nowrap tracking-[-0.045em] truncate"
+                            style={{ fontSize: `${Math.max(6, Math.min(9, 145 / Math.max(item.name.length, 18) / 0.55))}px` }}
+                            title={item.name}
+                          >
+                            {item.name}
+                          </div>
                         </div>
-                        <div
-                          className="leading-none opacity-65 whitespace-nowrap tracking-[-0.045em]"
-                          style={{ fontSize: `${Math.max(6, Math.min(9, 145 / Math.max(item.name.length, 18) / 0.55))}px` }}
-                          title={item.name}
-                        >
-                          {item.name}{item.sector && item.name.length < 24 ? ` · ${item.sector}` : ''}
-                        </div>
+                        <svg className="w-9 h-4 shrink-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
+                          {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={up ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
+                        </svg>
                       </div>
-                    </div>
-
-                    <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_10px] items-center gap-x-1 sm:gap-x-1.5 shrink-0 w-[45%] sm:w-auto sm:grid-cols-[minmax(72px,auto)_minmax(44px,auto)_minmax(40px,auto)_14px] text-right font-mono tabular-nums">
-                      <div className="text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap">
-                        {item.currency}{item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      <div className="flex flex-[0_1_45%] min-w-0 flex-col items-end text-right font-mono tabular-nums">
+                        <span className="text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap">
+                          {item.currency}{item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                        {idxSortKey === 'marketCap' ? (
+                          <span className="mt-0.5 text-[8px] sm:text-[9px] font-semibold opacity-65 whitespace-nowrap">Mkt Cap {mcap}</span>
+                        ) : (
+                          <span className="mt-0.5 flex items-center justify-end gap-1.5 whitespace-nowrap">
+                            <span className={`text-[8px] sm:text-[10px] font-extrabold ${up ? 'text-emerald-600' : 'text-rose-600'}`}>{up ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
+                            <span className="text-[8px] sm:text-[9px] font-semibold opacity-65">Vol {item.volume || '—'}</span>
+                          </span>
+                        )}
                       </div>
-                      <div className={`text-[8px] sm:text-[10px] font-extrabold whitespace-nowrap ${up ? 'text-emerald-600' : 'text-rose-600'}`}>{up ? '+' : ''}{item.changePercent.toFixed(2)}%</div>
-                      <div className="text-[8px] sm:text-[10px] font-semibold opacity-65 whitespace-nowrap">{item.volume || '—'}</div>
-                      <ChevronRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 opacity-40 shrink-0" />
-                    </div>
-                  </button>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onToggleWatch?.(item.id)}
+                      className="w-6 h-7 flex items-center justify-center rounded-md shrink-0 cursor-pointer"
+                      aria-label={isWatched ? `Remove ${item.name} from watchlist` : `Add ${item.name} to watchlist`}
+                      title={isWatched ? 'Remove from watchlist' : 'Add to watchlist'}
+                    >
+                      <Star className={`w-3.5 h-3.5 ${isWatched ? 'fill-[#B0A024] text-[#B0A024]' : 'text-[#9CA3AF]'}`} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={openItem}
+                      className="w-5 h-7 flex items-center justify-center shrink-0 cursor-pointer"
+                      aria-label={`Open ${item.name}`}
+                    >
+                      <ChevronRight className="w-3.5 h-3.5 opacity-55" />
+                    </button>
+                  </div>
                 );
               })
             )}
