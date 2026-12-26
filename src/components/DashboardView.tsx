@@ -396,6 +396,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const currencyGlyph = activeAsset === 'Crypto' || activeAsset === 'US Stocks' ? '$' : 'INR ';
   const cryptoCircleIds = ['cry-btc', 'cry-eth', 'cry-sol', 'cry-xrp', 'cry-usdt'];
   const cryptoCircleInstruments = cryptoCircleIds.map((id) => assetInstruments?.find((item) => item.id === id)).filter((item): item is Instrument => Boolean(item));
+
+  const getContrastColor = (hex: string): string => {
     const clean = hex.replace('#', '');
     if (clean.length !== 6) return '#111216';
     const r = parseInt(clean.slice(0, 2), 16) / 255;
@@ -2315,7 +2317,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <Star className={`w-3 h-3 ${watchlistIds.includes(item.id) ? "fill-[#B0A024] text-[#B0A024]" : "text-[#9CA3AF]"}`} />
                     </button>
                     <ChevronRight className="w-3 h-3 opacity-40 shrink-0" />
-                  </button>
+                  </div>
                 );
               })
             )}
