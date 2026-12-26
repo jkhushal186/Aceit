@@ -259,8 +259,16 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                   key={item.symbol}
                   className="relative flex shrink-0 flex-col items-center justify-center overflow-hidden rounded-[9px] border border-white/55 shadow-[0_5px_18px_rgba(15,23,42,0.10)] backdrop-blur-[2px]"
                   style={{
-                    width: `calc(${tileSize} * (clamp(48px, 12vw, 66px)) + ${(tileSize - 1) * 5}px)`,
-                    height: `calc(${tileSize} * (clamp(48px, 12vw, 66px)) + ${(tileSize - 1) * 5}px)`,
+                    width: tileSize === 1
+                      ? "clamp(48px, 12vw, 66px)"
+                      : tileSize === 2
+                        ? "calc(clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + 5px)"
+                        : "calc(clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + 10px)",
+                    height: tileSize === 1
+                      ? "clamp(48px, 12vw, 66px)"
+                      : tileSize === 2
+                        ? "calc(clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + 5px)"
+                        : "calc(clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + clamp(48px, 12vw, 66px) + 10px)",
                     background: positive
                       ? `linear-gradient(145deg, rgba(5,150,105,${intensity}), rgba(6,78,59,${Math.max(0.22, intensity * 0.68)}))`
                       : `linear-gradient(145deg, rgba(225,29,72,${intensity}), rgba(136,19,55,${Math.max(0.22, intensity * 0.68)}))`,
