@@ -252,6 +252,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
     originX: string;
     originY: string;
   } | null>(null);
+  const [swipingAsset, setSwipingAsset] = useState<AssetClass | null>(null);
   const launchTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -268,14 +269,20 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
     const rect = e.currentTarget.getBoundingClientRect();
     const ox = Math.round(((rect.left + 32) / (window.innerWidth || 1)) * 100);
     const oy = Math.round(((rect.top + rect.height / 2) / (window.innerHeight || 1)) * 100);
-    setLaunching({
+    const launchOrigin = {
       asset,
       originX: `${ox}%`,
       originY: `${oy}%`,
-    });
+    };
+    // Swipe the selected asset across its row before revealing its desk.
+    setSwipingAsset(asset);
     launchTimerRef.current = window.setTimeout(() => {
-      onSelectAsset(asset);
-    }, LAUNCH_DELAY_MS);
+      setSwipingAsset(null);
+      setLaunching(launchOrigin);
+      launchTimerRef.current = window.setTimeout(() => {
+        onSelectAsset(asset);
+      }, LAUNCH_DELAY_MS);
+    }, 420);
   };
 
   const launchTheme = launching ? LAUNCH_THEMES[launching.asset] : null;
@@ -466,7 +473,11 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                     onClick={(e) => handleLaunchAsset(row.id, e)}
                     className="w-full flex items-center justify-between gap-3 text-left cursor-pointer transition-colors group py-2 px-3 rounded-xl hover:bg-[#FAFBF4] active:bg-[#F1F3E6]"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <motion.div
+                      className="flex items-center gap-3 min-w-0"
+                      animate={{ x: swipingAsset === row.id ? 190 : 0 }}
+                      transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                    >
                       <div className="transition-transform duration-200 group-hover:scale-105">
                         {row.renderIcon()}
                       </div>
@@ -487,8 +498,13 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                           {row.sub}
                         </div>
                       </div>
-                    </div>
-                    <ChevronRight className="w-5 h-5 stroke-[1.8] shrink-0 text-[#111216]/75 group-hover:translate-x-1 transition-transform" />
+                    </motion.div>
+                    <motion.div
+                      animate={{ opacity: swipingAsset === row.id ? 0 : 1 }}
+                      transition={{ duration: 0.18 }}
+                    >
+                      <ChevronRight className="w-5 h-5 stroke-[1.8] shrink-0 text-[#111216]/75 group-hover:translate-x-1 transition-transform" />
+                    </motion.div>
                   </motion.button>
                 );
               })}
@@ -617,9 +633,9 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
 
               {/* Clean typographic title & unboxed metadata */}
               <motion.div
-                initial={{ opacity: 0, x: -90, y: 14 }}
-                animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.52, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2, duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
                 className="relative z-10 mt-6 w-full text-right pr-6 pl-10 flex flex-col items-end"
               >
                 <div className="text-[9px] font-bold uppercase text-white/55 tracking-[0.32em] mb-2 text-right">
