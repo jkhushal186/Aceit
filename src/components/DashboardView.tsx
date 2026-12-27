@@ -14,6 +14,7 @@ import {
   Moon,
   Palette,
   RotateCcw,
+  Star,
   Sun,
   User,
   X,
@@ -77,6 +78,8 @@ interface DashboardViewProps {
   positionsCount: number;
   openOrdersCount: number;
   watchlistCount: number;
+  watchlistIds?: string[];
+  onToggleWatch?: (instrumentId: string) => void;
   totalGain: number;
   totalGainPercent: number;
   onOpenSector: (sector: SectorInfo) => void;
@@ -336,6 +339,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   positionsCount,
   openOrdersCount,
   watchlistCount,
+  watchlistIds = [],
+  onToggleWatch,
   totalGain,
   totalGainPercent,
   onOpenSector,
@@ -364,6 +369,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [selectedFanId, setSelectedFanId] = useState<Exclude<DrawerType, null> | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [expandedIndexId, setExpandedIndexId] = useState<string | null>(null);
+  const [indexPanelCollapsed, setIndexPanelCollapsed] = useState(false);
   const [optionChainOpen, setOptionChainOpen] = useState(false);
   const [idxSortKey, setIdxSortKey] = useState<SortKey>('marketCap');
   const [idxSortDir, setIdxSortDir] = useState<SortDir>('desc');
@@ -446,6 +452,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   useEffect(() => {
     setExpandedIndexId(null);
+    setIndexPanelCollapsed(false);
     setIdxFilter('all');
   }, [activeAsset]);
 
@@ -469,13 +476,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const rawExpandedConstituents = useMemo(() => {
     if (!expandedIndex) return [];
-    const suppliedStocks = assetInstruments.filter((item) => item.assetClass === 'Stocks');
-    const universe = suppliedStocks.length > 0
-      ? suppliedStocks
-      : INITIAL_INSTRUMENTS.filter((item) => item.assetClass === 'Stocks');
-    const members = getIndexConstituents(expandedIndex, universe);
-    return members.length > 0 ? members : universe;
-  }, [expandedIndex, assetInstruments]);
+    const universe = assetInstruments.filter((item) => item.assetClass === activeAsset);
+    if (universe.length === 0) return [];
+    return getIndexConstituents(expandedIndex, universe);
+  }, [expandedIndex, assetInstruments, activeAsset]);
 
   useEffect(() => {
     if (!expandedIndex) {
@@ -532,6 +536,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       decPct: (dec / total) * 100,
     };
   }, [rawExpandedConstituents]);
+
+  const optionChainRows = useMemo(
+    () => expandedIndex ? buildOptionChain(expandedIndex.price) : [],
+    [expandedIndex?.id, expandedIndex?.price],
+  );
+  const optionChainPcr = useMemo(() => {
+    const callOi = optionChainRows.reduce((sum, row) => sum + (Number.parseFloat(row.callOi) || 0), 0);
+    const putOi = optionChainRows.reduce((sum, row) => sum + (Number.parseFloat(row.putOi) || 0), 0);
+    return { ratio: callOi > 0 ? putOi / callOi : 0, putShare: putOi + callOi > 0 ? (putOi / (putOi + callOi)) * 100 : 50 };
+  }, [optionChainRows]);
 
   const expandedConstituents = useMemo(() => {
     if (!expandedIndex) return [];
@@ -722,7 +736,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </header>
 
-        {/* Connected index selector — circle taps switch the panel below */}
+        {/* Stocks use index circles; Crypto uses only the five selected coin circles. */}
+        {/* Circle taps open the selected market; only stock indices expand constituents. */}
         <div className="w-full pt-3 pb-1.5">
           <div className="relative w-full max-w-[390px] mx-auto px-2">
             <div className="relative z-10 flex items-start gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory no-scrollbar px-1 pt-3 pb-2 touch-pan-x">
@@ -735,7 +750,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       type="button"
                       onClick={() => {
                         if (isStocksAsset) {
-                          setExpandedIndexId((current) => current === idx.id ? null : idx.id);
+                          setExpandedIndexId((current) => {
+                            const next = current === idx.id ? null : idx.id;
+                            setIndexPanelCollapsed(false);
+                            return next;
+                          });
                           setIdxFilter('all');
                         } else {
                           onOpenInstrument(idx.id);
@@ -777,16 +796,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               : 'bg-white border-[#E8EAF0] text-[#101828]'
           }`}
         >
+          <button type="button" onClick={() => setIndexPanelCollapsed((v) => !v)} aria-label={indexPanelCollapsed ? "Expand index overview" : "Collapse index overview"} title={indexPanelCollapsed ? "Expand panel" : "Collapse panel"} className={`sticky top-0 z-40 self-center -mb-2 w-9 h-4 rounded-b-lg flex items-center justify-center border border-t-0 ${isDark ? 'bg-[#0F1522] border-white/15 text-slate-300' : 'bg-white border-[#E8EAF0] text-slate-500'}`}><ChevronDown className={`w-3 h-3 transition-transform ${indexPanelCollapsed ? "rotate-180" : "rotate-0"}`} /></button>
           <div className={`sticky top-0 z-30 px-3 pt-2 pb-2 border-b shrink-0 ${isDark ? 'bg-[#0F1522] border-white/10' : 'bg-white border-[#E8EAF0]'}`}>
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-x-2.5 gap-y-0.5 whitespace-nowrap overflow-hidden">
-                  <span className="text-[9px] font-extrabold tracking-[0.1em] opacity-60 shrink-0">INDEX OVERVIEW</span>
+                  <span className="inline-flex items-center gap-1.5 text-[12px] font-extrabold tracking-[0.08em] opacity-90 shrink-0"><span className="w-2 h-2 rounded-full bg-rose-600 shadow-[0_0_0_2px_rgba(220,38,38,0.12)]" />INDEX OVERVIEW</span>
                   <span className="inline-flex flex-col items-start leading-none shrink-0">
                     <span className="text-[10.5px] font-extrabold font-mono tabular-nums">{expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
-                    <span className={`mt-0.5 text-[8px] font-mono tabular-nums font-bold ${expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{expandedIndex.change >= 0 ? '+' : ''}{expandedIndex.change.toFixed(2)} pts today</span>
+                    <span className={`mt-0.5 text-[8px] font-mono tabular-nums font-bold ${expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{expandedIndex.change >= 0 ? '+' : ''}{expandedIndex.change.toFixed(2)}</span>
                   </span>
-                  <span className="text-[9px] font-semibold opacity-55 shrink-0">{expandedIndex.shortName}</span>
                   <span className={`text-[9px] font-mono tabular-nums font-bold shrink-0 ${expandedIndex.changePercent >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>({expandedIndex.changePercent >= 0 ? '+' : ''}{expandedIndex.changePercent.toFixed(2)}%)</span>
                 </div>
               </div>
@@ -797,12 +816,29 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
             </div>
           </div>
-          <div className={`mx-3 mt-1 mb-1 flex items-center gap-2 text-[9px] font-bold ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-            <span className="uppercase tracking-[0.12em] opacity-60 shrink-0">Momentum</span>
-            <div className={`h-[3px] flex-1 rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-black/8'}`}>
-              <div className={`h-full rounded-full ${expandedBreadth.advPct >= expandedBreadth.decPct ? 'bg-gradient-to-r from-emerald-400 to-emerald-600' : 'bg-gradient-to-r from-rose-400 to-rose-600'}`} style={{ width: `${Math.max(5, Math.min(100, expandedBreadth.advPct))}%` }} />
-            </div>
-            <span className="font-mono tabular-nums font-extrabold shrink-0">Bullish</span>
+          {!indexPanelCollapsed && (
+          <>
+          <div className={`mx-3 mt-1 mb-1 rounded-lg px-2.5 py-2 ${isDark ? 'bg-white/[0.04]' : 'bg-[#F8FAFC]'}`}>
+            {optionChainOpen ? (
+              <div className="flex items-center gap-2 text-[9px] font-extrabold">
+                <span className="text-rose-600 shrink-0">PUT</span>
+                <div className="h-1.5 flex-1 rounded-full overflow-hidden bg-emerald-100 flex">
+                  <div className="h-full bg-rose-500" style={{ width: `${optionChainPcr.putShare}%` }} />
+                  <div className="h-full bg-emerald-500 flex-1" />
+                </div>
+                <span className="text-emerald-600 shrink-0">CALL</span>
+                <span className="font-mono tabular-nums text-slate-500 shrink-0">P/C {optionChainPcr.ratio.toFixed(2)}</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 text-[9px] font-extrabold">
+                <span className="text-rose-600 shrink-0">BEARISH</span>
+                <div className="h-1.5 flex-1 rounded-full overflow-hidden bg-rose-100 flex">
+                  <div className="h-full bg-rose-600 flex-1" />
+                  <div className="h-full bg-emerald-500 flex-1" />
+                </div>
+                <span className="text-emerald-600 shrink-0">BULLISH</span>
+              </div>
+            )}
           </div>
           <div className="min-w-0 shrink-0 px-3 pt-1 pb-1">
             {!optionChainOpen && (
@@ -821,7 +857,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {optionChainOpen && <section className={`mx-3 mb-2 rounded-xl border overflow-hidden shrink-0 ${isDark ? 'border-white/10 bg-[#141C2B]' : 'border-[#E6E8EE] bg-white'}`}>
             <div className="px-3 py-2 flex items-center justify-between border-b border-black/5"><span className="text-[11px] font-extrabold">Option Chain · {expandedIndex.shortName}</span><span className="text-[9px] opacity-55">CALL / PUT</span></div>
             <div className="grid grid-cols-[0.8fr_1fr_0.9fr_1fr_0.8fr] text-[9px] font-bold opacity-65 px-1.5 py-2 text-center"><span>CALL OI</span><span className="text-emerald-600">CALL LTP</span><span>STRIKE</span><span className="text-rose-600">PUT LTP</span><span>PUT OI</span></div>
-            {buildOptionChain(expandedIndex.price).map(row => <div key={row.strike} className={`grid grid-cols-[0.8fr_1fr_0.9fr_1fr_0.8fr] items-center text-[9.5px] font-mono px-1.5 py-2 text-center border-t ${isDark ? 'border-white/6' : 'border-black/5'}`}>
+            {optionChainRows.map(row => <div key={row.strike} className={`grid grid-cols-[0.8fr_1fr_0.9fr_1fr_0.8fr] items-center text-[9.5px] font-mono px-1.5 py-2 text-center border-t ${isDark ? 'border-white/6' : 'border-black/5'}`}>
               <span className="opacity-65">{row.callOi}</span><div className="flex flex-col items-center gap-1"><b className="text-emerald-600">{expandedIndex.currency}{row.callLtp.toFixed(1)}</b><div className="flex gap-1"><button onClick={() => onQuickTrade(expandedIndex.id,'BUY',25)} className="rounded bg-emerald-600 px-1.5 py-0.5 text-[8px] text-white">Buy</button><button onClick={() => onQuickTrade(expandedIndex.id,'SELL',25)} className="rounded bg-rose-600 px-1.5 py-0.5 text-[8px] text-white">Sell</button></div></div><b>{row.strike}</b><div className="flex flex-col items-center gap-1"><b className="text-rose-600">{expandedIndex.currency}{row.putLtp.toFixed(1)}</b><div className="flex gap-1"><button onClick={() => onQuickTrade(expandedIndex.id,'BUY',25)} className="rounded bg-emerald-600 px-1.5 py-0.5 text-[8px] text-white">Buy</button><button onClick={() => onQuickTrade(expandedIndex.id,'SELL',25)} className="rounded bg-rose-600 px-1.5 py-0.5 text-[8px] text-white">Sell</button></div></div><span className="opacity-65">{row.putOi}</span>
             </div>)}
           </section>}
@@ -959,65 +995,88 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
             ) : (
               expandedConstituents.map((item) => {
-                const up = item.change >= 0;
+                const up = item.changePercent >= 0;
                 const mcap = formatMarketCap(item);
                 const sparkValues = (item.history ?? []).slice(-16).map((candle) => candle.close).filter((value) => Number.isFinite(value));
                 const sparkMin = sparkValues.length ? Math.min(...sparkValues) : 0;
                 const sparkMax = sparkValues.length ? Math.max(...sparkValues) : 0;
-                const sparkPoints = sparkValues.map((value, index) => `${(index / Math.max(1, sparkValues.length - 1)) * 48},${18 - (sparkMax === sparkMin ? 0.5 : (value - sparkMin) / (sparkMax - sparkMin)) * 16}`).join(' ');
+                const sparkPoints = sparkValues.map((value, index) => `${(index / Math.max(1, sparkValues.length - 1)) * 36},${14 - (sparkMax === sparkMin ? 0.5 : (value - sparkMin) / (sparkMax - sparkMin)) * 12}`).join(' ');
+                const isWatched = watchlistIds.includes(item.id);
+                const openItem = () => onOpenInstrument(item.id);
                 return (
-                  <button
+                  <div
                     key={item.id}
-                    type="button"
-                    onClick={() => onOpenInstrument(item.id)}
-                    className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 text-left cursor-pointer transition-colors ${
-                      isDark ? 'hover:bg-white/6' : 'hover:bg-white/80'
-                    }`}
+                    className={`w-full min-h-[54px] flex items-center gap-1.5 px-3 py-2.5 border-b ${isDark ? 'border-white/[0.06]' : 'border-black/[0.05]'}`}
                   >
-                    <div className="flex flex-[1_1_55%] items-center gap-1.5 min-w-0 pr-1">
-                      <StockCircleBadge
-                        badgeKey={item.badgeKey}
-                        symbol={item.symbol}
-                        size="sm"
-                        isPositive={up}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1 min-w-0">
-                          <span className="text-[11px] leading-none font-extrabold whitespace-nowrap">{item.symbol}</span>
-                          {isFiveXEligible(item) && (
-                            <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>
-                          )}
+                    <button
+                      type="button"
+                      onClick={openItem}
+                      className="flex flex-1 min-w-0 items-center gap-2 text-left cursor-pointer"
+                    >
+                      <div className="flex flex-[1_1_0%] min-w-0 items-center gap-1 pr-0.5">
+                        <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={up} />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1 min-w-0">
+                            <span className="text-[11px] leading-none font-extrabold whitespace-nowrap">{item.symbol}</span>
+                            {isFiveXEligible(item) && <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>}
+                          </div>
+                          <div
+                            className="mt-1 leading-tight opacity-75 whitespace-normal break-words line-clamp-2 tracking-[-0.045em]"
+                            style={{ fontSize: `${Math.max(6, Math.min(9, 145 / Math.max(item.name.length, 18) / 0.55))}px` }}
+                            title={item.name}
+                          >
+                            {item.name}
+                          </div>
                         </div>
-                        <div
-                          className="leading-none opacity-65 whitespace-nowrap tracking-[-0.045em]"
-                          style={{ fontSize: `${Math.max(6, Math.min(9, 145 / Math.max(item.name.length, 18) / 0.55))}px` }}
-                          title={item.name}
-                        >
-                          {item.name}{item.sector && item.name.length < 24 ? ` · ${item.sector}` : ''}
-                        </div>
+                        <svg className="w-[26px] sm:w-9 h-4 shrink-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
+                          {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={up ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
+                        </svg>
                       </div>
-                    </div>
-
-                    <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_10px] items-center gap-x-1 sm:gap-x-1.5 shrink-0 w-[45%] sm:w-auto sm:grid-cols-[minmax(72px,auto)_minmax(44px,auto)_minmax(40px,auto)_14px] text-right font-mono tabular-nums">
-                      <div className="text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap">
-                        {item.currency}{item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      <div className="flex flex-none w-[38%] min-w-[86px] max-w-[132px] flex-col items-end text-right font-mono tabular-nums">
+                        <span className="text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap">
+                          {item.currency}{item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                        {idxSortKey === 'marketCap' ? (
+                          <span className="mt-0.5 text-[8px] sm:text-[9px] font-semibold opacity-65 whitespace-nowrap">Mkt Cap {mcap}</span>
+                        ) : (
+                          <span className="mt-0.5 flex items-center justify-end gap-1.5 whitespace-nowrap">
+                            <span className={`text-[8px] sm:text-[10px] font-extrabold ${up ? 'text-emerald-600' : 'text-rose-600'}`}>{up ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
+                            <span className="text-[8px] sm:text-[9px] font-semibold opacity-65">Vol {item.volume || '—'}</span>
+                          </span>
+                        )}
                       </div>
-                      <div className={`text-[8px] sm:text-[10px] font-extrabold whitespace-nowrap ${up ? 'text-emerald-600' : 'text-rose-600'}`}>{up ? '+' : ''}{item.changePercent.toFixed(2)}%</div>
-                      <div className="text-[8px] sm:text-[10px] font-semibold opacity-65 whitespace-nowrap">{item.volume || '—'}</div>
-                      <ChevronRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 opacity-40 shrink-0" />
-                    </div>
-                  </button>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onToggleWatch?.(item.id)}
+                      className="w-5 sm:w-6 h-7 flex items-center justify-center rounded-md shrink-0 cursor-pointer"
+                      aria-label={isWatched ? `Remove ${item.name} from watchlist` : `Add ${item.name} to watchlist`}
+                      title={isWatched ? 'Remove from watchlist' : 'Add to watchlist'}
+                    >
+                      <Star className={`w-3.5 h-3.5 ${isWatched ? 'fill-[#B0A024] text-[#B0A024]' : 'text-[#9CA3AF]'}`} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={openItem}
+                      className="w-4 sm:w-5 h-7 flex items-center justify-center shrink-0 cursor-pointer"
+                      aria-label={`Open ${item.name}`}
+                    >
+                      <ChevronRight className="w-3.5 h-3.5 opacity-55" />
+                    </button>
+                  </div>
                 );
               })
             )}
           </div>
           </div>
           </div>
+          </>
+          )}
         </div>
       )}
       <>
           {/* Middle Zone: Events Pill (left) + Neutral White Watchlist Pill (right) + Rotating Rocket */}
-          <div className={`relative z-10 flex-1 flex flex-col justify-end min-h-[192px] pt-1 pb-0 ${expandedIndex ? "hidden" : ""}`}>
+          <div className={`relative z-10 flex-1 flex flex-col justify-end min-h-[clamp(168px,30svh,220px)] pt-1 pb-0 ${expandedIndex ? "hidden" : ""}`}>
         {/* Enhanced Glossy Events Edge Pill (left) with miniature live calendar date */}
         <button
           type="button"
@@ -1140,7 +1199,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       Volume shockers
                     </span>
                   </div>
-                  <button type="button" onClick={() => onOpenDrawer('allstocks')} className={`text-[11px] font-medium cursor-pointer ${isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'}`}>All</button>
+                  <button type="button" onClick={() => onOpenDrawer('allstocks')} className={`text-[11px] font-medium cursor-pointer ${isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'}`}>Show All</button>
                 </div>
                 <div className="px-3.5 py-0.5 overflow-x-auto no-scrollbar">
                   <div className="flex items-center gap-2 w-max">
@@ -1472,9 +1531,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         ) : (
           /* Enhanced Interactive 5-Petal Radial Fan with Single Non-Overlapping Label on Hover */
-          <div className="relative h-[160px] w-full flex flex-col items-center justify-end pb-0.5 select-none">
+          <div className="relative w-full flex flex-col items-center justify-end pb-0.5 select-none" style={{ height: "clamp(116px, 22svh, 160px)" }}>
             <div
-              className="relative w-[348px] h-[156px]"
+              className="relative" style={{ width: "min(348px, calc(100vw - 24px))", aspectRatio: "348 / 156" }}
               onMouseLeave={() => setSelectedFanId(null)}
             >
               {fanItems.map(({ id, label, shortLabel, angle, delayMs, tint, accentRing, Icon }) => {
@@ -1496,17 +1555,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         }`,
                         animationDelay: `${delayMs}ms`,
                         left: '50%',
-                        bottom: '22px',
-                        marginLeft: isSelected ? '-38px' : hasSelection ? '-23px' : '-26px',
+                        bottom: '14.1%',
+                        width: isSelected ? '21.84%' : hasSelection ? '13.22%' : '14.94%',
+                        height: isSelected ? '100%' : hasSelection ? '67.95%' : '80.77%',
+                        marginLeft: isSelected ? '-10.92%' : hasSelection ? '-6.61%' : '-7.47%',
+                        paddingTop: isSelected ? '5.1%' : '2.5%',
                         transformOrigin: '50% 100%',
                       } as React.CSSProperties
                     }
                     className={`fan-petal-item group absolute flex flex-col items-center justify-start cursor-pointer focus:outline-none transition-all duration-300 ease-[cubic-bezier(0.22,1.3,0.36,1)] ${
                       isSelected
-                        ? 'z-30 w-[76px] h-[156px] pt-2 opacity-100'
+                        ? 'z-30 opacity-100'
                         : hasSelection
-                        ? 'z-10 w-[46px] h-[106px] pt-1 opacity-55 hover:opacity-85'
-                        : 'z-10 w-[52px] h-[126px] pt-1.5 opacity-100 hover:h-[136px]'
+                        ? 'z-10 opacity-55 hover:opacity-85'
+                        : 'z-10 opacity-100'
                     }`}
                     aria-label={label}
                     title={label}
@@ -1525,32 +1587,32 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <span
                       className={`absolute top-0 left-0 rounded-full bg-gradient-to-b ${tint} transition-all duration-300 ${
                         isSelected
-                          ? `w-[76px] h-[76px] opacity-100 ring-[3px] ${accentRing} shadow-[0_8px_20px_rgba(13,14,18,0.18)]`
+                          ? `w-full aspect-square opacity-100 ring-[3px] ${accentRing} shadow-[0_8px_20px_rgba(13,14,18,0.18)]`
                           : hasSelection
-                          ? 'w-[46px] h-[46px] opacity-90 shadow-xs'
-                          : 'w-[52px] h-[52px] opacity-95 shadow-xs'
+                          ? 'w-full aspect-square opacity-90 shadow-xs'
+                          : 'w-full aspect-square opacity-95 shadow-xs'
                       }`}
                     />
                     <span
                       style={{ transform: `rotate(${-angle}deg)` }}
                       className={`relative z-10 rounded-full shadow-sm ring-1 ring-black/6 bg-white flex items-center justify-center transition-all duration-300 ${
                         isSelected
-                          ? 'w-[60px] h-[60px] scale-105 shadow-lg'
+                          ? 'w-[79%] aspect-square scale-105 shadow-lg'
                           : hasSelection
-                          ? 'w-[34px] h-[34px]'
-                          : 'w-[38px] h-[38px] group-hover:scale-108 group-active:scale-95'
+                          ? 'w-[74%] aspect-square'
+                          : 'w-[73%] aspect-square group-hover:scale-108 group-active:scale-95'
                       }`}
                     >
-                      <Icon />
+                      <span className="block w-full h-full [&_svg]:w-full [&_svg]:h-full"><Icon /></span>
                     </span>
                     <span
                       style={{ transform: `rotate(${-angle}deg)` }}
                       className={`relative z-20 mt-1 rounded-full whitespace-nowrap leading-none transition-all duration-200 ${
                         isSelected
-                          ? 'bg-[#111216] text-white text-[9.5px] font-extrabold px-2 py-[3px] shadow-md'
+                          ? 'bg-[#111216] text-white text-[clamp(6px,2.4vw,9.5px)] font-extrabold px-1.5 py-[3px] shadow-md max-w-full overflow-hidden text-ellipsis'
                           : hasSelection
                           ? 'opacity-0 pointer-events-none'
-                          : 'bg-white/92 text-[#111216] text-[7.5px] font-bold px-1.5 py-[2px] shadow-[0_1px_3px_rgba(0,0,0,0.08)]'
+                          : 'bg-white/92 text-[#111216] text-[clamp(6px,2vw,7.5px)] font-bold px-1 py-[2px] shadow-[0_1px_3px_rgba(0,0,0,0.08)] max-w-full overflow-hidden text-ellipsis'
                       }`}
                     >
                       {shortLabel}

@@ -482,7 +482,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
         </svg>
 
         {showStack ? (
-          <div className="pointer-events-auto absolute inset-0 flex flex-col items-center justify-end pb-[26%] px-2">
+          <div className="pointer-events-auto absolute inset-0 overflow-hidden flex flex-col items-center justify-end pb-[26%] px-2" style={{ clipPath: "polygon(50% 1%, 3.1% 86.5%, 33.1% 74.2%, 50% 97.8%, 66.9% 74.2%, 96.9% 86.5%)" }}>
             <button
               type="button"
               onClick={() => onSetOnboardingMode(false)}
@@ -494,7 +494,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
             <button
               type="button"
               onClick={() => openStage(4)}
-              className={`w-[34%] min-w-[78px] ${
+              className={`w-[34%] min-w-0 ${
                 compact ? 'h-[22px] mb-1 text-[8px]' : 'h-[28px] mb-1.5 text-[9.5px]'
               } px-1.5 rounded-full flex items-center justify-center gap-1 font-extrabold text-white transition-all cursor-pointer active:scale-95 shadow-md ${
                 completedStage >= 4
@@ -511,7 +511,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
             <button
               type="button"
               onClick={() => openStage(3)}
-              className={`w-[45%] min-w-[104px] ${
+              className={`w-[45%] min-w-0 ${
                 compact ? 'h-[24px] mb-1 text-[8.5px]' : 'h-[31px] mb-1.5 text-[10px]'
               } px-2 rounded-full flex items-center justify-center gap-1 font-bold text-white transition-all cursor-pointer active:scale-95 shadow-md ${
                 completedStage >= 3
@@ -532,7 +532,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
             <button
               type="button"
               onClick={() => openStage(2)}
-              className={`w-[56%] min-w-[128px] ${
+              className={`w-[56%] min-w-0 ${
                 compact ? 'h-[26px] mb-1 text-[8.5px]' : 'h-[34px] mb-1.5 text-[10.5px]'
               } px-2 rounded-full flex items-center justify-center gap-1 font-bold text-white transition-all cursor-pointer active:scale-95 shadow-md ${
                 completedStage >= 2
@@ -582,7 +582,8 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           <button
             type="button"
             onClick={() => !didDragRef.current && rotateToSlot(positionsSlideIdx, 1)}
-            className="pointer-events-auto absolute inset-0 flex flex-col items-center justify-end pb-[24%] px-3 text-center cursor-pointer active:scale-97 transition-transform"
+            className="pointer-events-auto absolute inset-0 overflow-hidden flex flex-col items-center justify-end pb-[24%] px-3 text-center cursor-pointer active:scale-97 transition-transform"
+            style={{ clipPath: "polygon(50% 1%, 3.1% 86.5%, 33.1% 74.2%, 50% 97.8%, 66.9% 74.2%, 96.9% 86.5%)" }}
             aria-label="Flip triangle to inspect open positions row-wise"
           >
             <span className="inline-flex items-center gap-1 px-2.5 py-[2px] rounded-full bg-black/30 backdrop-blur-xs text-white text-[8px] font-extrabold uppercase tracking-wider mb-1">
@@ -681,7 +682,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
         </svg>
 
         {/* Row-wise Positions List tucked cleanly inside the triangle walls */}
-        <div className="pointer-events-auto absolute inset-0 flex flex-col items-center justify-end pb-[24%] px-2 text-center">
+        <div className="pointer-events-auto absolute inset-0 overflow-hidden flex flex-col items-center justify-end pb-[24%] px-2 text-center" style={{ clipPath: "polygon(50% 1%, 3.1% 86.5%, 33.1% 74.2%, 50% 97.8%, 66.9% 74.2%, 96.9% 86.5%)" }}>
           <button
             type="button"
             onClick={() => rotateToSlot(0, -1)}
@@ -780,7 +781,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
     const areaId = `secArea_${faceKey}`;
 
     return (
-      <div className="relative w-full h-full flex items-center justify-center">
+      <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
         <svg
           viewBox="0 0 320 356"
           className="w-full h-full drop-shadow-[0_14px_26px_rgba(13,14,18,0.2)]"
@@ -836,7 +837,8 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
         <button
           type="button"
           onClick={() => !didDragRef.current && onOpenSector(sec)}
-          className="pointer-events-auto absolute inset-0 flex flex-col items-center justify-end pb-[24%] px-3 text-center cursor-pointer active:scale-97 transition-transform"
+          className="pointer-events-auto absolute inset-0 overflow-hidden flex flex-col items-center justify-end pb-[24%] px-[16%] text-center cursor-pointer active:scale-97 transition-transform"
+          style={{ clipPath: "polygon(50% 1%, 3.1% 86.5%, 33.1% 74.2%, 50% 97.8%, 66.9% 74.2%, 96.9% 86.5%)" }}
           aria-label={`Open ${sec.name} stocks sorted by gain`}
         >
           {/* Priority Rank Badge tucked below nose cone */}
@@ -852,13 +854,13 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           </span>
 
           {/* Sector Name */}
-          <div className="text-[13.5px] font-extrabold text-white leading-tight drop-shadow-xs max-w-[122px] truncate">
+          <div className="w-[54%] text-[clamp(8px,3.2vw,13.5px)] font-extrabold text-white leading-tight drop-shadow-xs line-clamp-2 break-words">
             {sec.name.replace('Nifty ', '')}
           </div>
 
           {/* Bold % Change */}
           <div
-            className="text-[20px] font-extrabold font-mono tabular-nums leading-none mt-0.5 drop-shadow-sm"
+            className="text-[clamp(15px,5vw,20px)] font-extrabold font-mono tabular-nums leading-none mt-0.5 drop-shadow-sm"
             style={{ color: palette.line }}
           >
             {pos ? '+' : ''}
@@ -866,7 +868,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           </div>
 
           {/* Area Sparkline inside widest belly of triangle */}
-          <svg viewBox="0 0 136 42" className="w-[116px] h-[30px] mt-1.5 overflow-visible">
+          <svg viewBox="0 0 136 42" className="w-[clamp(78px,34vw,116px)] h-[clamp(22px,8vw,30px)] mt-1.5 overflow-hidden">
             <path d={spark.area} fill={`url(#${areaId})`} />
             <path
               d={spark.line}
@@ -887,6 +889,8 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
             Tap to view stocks
           </div>
         </button>
+        <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleWeakPriority(); }} className="absolute left-[21%] top-[63%] z-20 h-6 w-6 rounded-full border border-white/25 bg-black/35 text-white text-lg leading-none shadow-md backdrop-blur-sm active:scale-90" aria-label="Previous underperforming sector" title="Underperforming sectors">‹</button>
+        <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleTopPriority(); }} className="absolute right-[21%] top-[63%] z-20 h-6 w-6 rounded-full border border-white/25 bg-black/35 text-white text-lg leading-none shadow-md backdrop-blur-sm active:scale-90" aria-label="Next top performing sector" title="Top performing sectors">›</button>
       </div>
     );
   };
@@ -902,122 +906,11 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
     return renderSectorTriangle(slide, faceKey, slotIdx);
   };
 
-  const activeIsWeak = activeSlide.kind === 'sector' && activeSlide.group === 'weak';
-  const activeIsTop = activeSlide.kind === 'sector' && activeSlide.group === 'top';
-
   return (
     <div className="relative w-full h-full flex items-end justify-center select-none min-h-0">
-      {/* Left curved label: Underperforming sectors — cycles Weak #1 -> #N -> Home */}
-      <button
-        type="button"
-        onClick={cycleWeakPriority}
-        className={`absolute left-2.5 z-30 flex flex-col items-start transition-all duration-200 cursor-pointer group min-h-[44px] justify-center ${
-          showArrows ? 'top-[25%]' : 'top-[32%]'
-        } ${activeIsWeak ? 'opacity-100 scale-105' : 'opacity-90 hover:opacity-100'}`}
-        aria-label="Rotate rocket to next underperforming sector"
-      >
-        {showArrows && (
-          <svg
-            viewBox="0 0 86 44"
-            className={`w-[46px] h-[24px] mb-0.5 transition-colors ${
-              isDark
-                ? 'text-slate-400/70 group-hover:text-[#FB7185]'
-                : 'text-[#B4B6C0] group-hover:text-[#E11D48]'
-            }`}
-            fill="none"
-          >
-            <path
-              d="M78 38 C32 42, -2 24, 24 8"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-            />
-            <path
-              d="M14 7 L25 7 L22 18"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        )}
-        <span
-          className={`text-[8.5px] font-bold tracking-tight leading-[1.15] text-left transition-colors ${
-            activeIsWeak
-              ? isDark
-                ? 'text-[#FB7185]'
-                : 'text-[#E11D48]'
-              : isDark
-              ? 'text-[#FB7185]'
-              : 'text-[#DC2626]'
-          }`}
-        >
-          Underperforming
-          <br />
-          sectors
-          {activeIsWeak && activeSlide.kind === 'sector' && (
-            <span className="ml-1 font-mono text-[8px]">#{activeSlide.rank}</span>
-          )}
-        </span>
-      </button>
-
-      {/* Right curved label: Top performing sectors — cycles Top #1 -> #N -> Home */}
-      <button
-        type="button"
-        onClick={cycleTopPriority}
-        className={`absolute right-2.5 z-30 flex flex-col items-end transition-all duration-200 cursor-pointer group min-h-[44px] justify-center ${
-          showArrows ? 'top-[25%]' : 'top-[32%]'
-        } ${activeIsTop ? 'opacity-100 scale-105' : 'opacity-90 hover:opacity-100'}`}
-        aria-label="Rotate rocket to next top performing sector"
-      >
-        {showArrows && (
-          <svg
-            viewBox="0 0 86 44"
-            className={`w-[46px] h-[24px] mb-0.5 transition-colors ${
-              isDark
-                ? 'text-slate-400/70 group-hover:text-[#4ADE80]'
-                : 'text-[#B4B6C0] group-hover:text-[#15803D]'
-            }`}
-            fill="none"
-          >
-            <path
-              d="M8 38 C54 42, 88 24, 62 8"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-            />
-            <path
-              d="M72 7 L61 7 L64 18"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        )}
-        <span
-          className={`text-[8.5px] font-bold tracking-tight leading-[1.15] text-right transition-colors ${
-            activeIsTop
-              ? isDark
-                ? 'text-[#4ADE80]'
-                : 'text-[#15803D]'
-              : isDark
-              ? 'text-[#4ADE80]'
-              : 'text-[#15803D]'
-          }`}
-        >
-          Top performing
-          <br />
-          sectors
-          {activeIsTop && activeSlide.kind === 'sector' && (
-            <span className="ml-1 font-mono text-[8px]">#{activeSlide.rank}</span>
-          )}
-        </span>
-      </button>
-
       {/* Central Continuous 3D Rotating Rocket Triangle Carousel */}
       <div
-        className="rocket-perspective relative w-full h-full flex flex-col items-center justify-end touch-pan-y cursor-grab active:cursor-grabbing min-h-0"
+        className="rocket-perspective relative w-full h-full flex flex-col items-center justify-end touch-pan-y cursor-grab active:cursor-grabbing min-h-0 overflow-hidden"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -1030,7 +923,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           />
         )}
 
-        <div className="animate-rocket-hover relative h-full flex items-end justify-center pb-0 -mb-10">
+        <div className="animate-rocket-hover relative h-full w-full max-w-full flex items-end justify-center pb-0 -mb-4 sm:-mb-6">
           {/* Volumetric billowing smoke plume directly below triangle base (pure cool mist, NO fire) */}
           <div
             className={`pointer-events-none absolute left-1/2 bottom-1 -translate-x-1/2 w-44 h-20 z-0 transition-transform duration-300 ${

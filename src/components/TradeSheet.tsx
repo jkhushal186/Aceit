@@ -14,7 +14,6 @@ import {
   Target,
   TrendingDown,
   TrendingUp,
-  X,
 } from 'lucide-react';
 import type {
   CandlePoint,
@@ -345,9 +344,9 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
   };
 
   return (
-    <section className="relative z-20 w-full py-3 animate-fade-in">
+    <section className="fixed inset-0 z-[80] w-full h-[100dvh] min-h-0 overflow-hidden bg-white animate-fade-in">
       <div
-        className={`w-full max-w-none h-auto max-h-[70dvh] rounded-none border-y border-x-0 shadow-none flex flex-col overflow-hidden ${
+        className={`w-full h-full max-h-none max-w-none rounded-none border-0 shadow-none flex flex-col overflow-hidden ${
           isDark
             ? 'ace-dark-sheet bg-[#0F141E] border-white/10'
             : 'bg-white/70 border-black/8'
@@ -408,7 +407,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
               className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-black/5 cursor-pointer transition-colors"
               aria-label="Close sheet"
             >
-              <X className="w-[19px] h-[19px] text-[#111827]" />
+              <span className="text-[10px] font-extrabold tracking-wide text-[#111827]">Close</span>
             </button>
           </div>
         </div>

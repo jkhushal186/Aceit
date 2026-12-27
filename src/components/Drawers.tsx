@@ -179,7 +179,7 @@ export const Drawers: React.FC<DrawersProps> = ({
   const [remoteSearching, setRemoteSearching] = useState(false);
   const [openingRemoteSymbol, setOpeningRemoteSymbol] = useState<string | null>(null);
   const [orderFilter, setOrderFilter] = useState<'ALL' | OrderStatus>('ALL');
-  const [screenerTab, setScreenerTab] = useState<'all' | 'gainers' | 'losers' | 'sectors'>('all');
+  const [screenerTab, setScreenerTab] = useState<'all' | 'gainers' | 'losers' | 'sectors' | 'bse'>('all');
   const [screenerSortKey, setScreenerSortKey] = useState<SortKey>('marketCap');
   const [screenerSortDir, setScreenerSortDir] = useState<SortDir>('desc');
   const [screenerSectorId, setScreenerSectorId] = useState<string | null>(null);
@@ -333,11 +333,11 @@ export const Drawers: React.FC<DrawersProps> = ({
   }, [activeDrawer, activeAsset, selectedSector?.id]);
 
   useEffect(() => {
-    if (activeDrawer !== 'allstocks' || activeAsset !== 'Stocks') return;
-    if (allStocksTab !== 'bse' && bseTotal > 0) return;
+    if ((activeDrawer !== 'allstocks' && activeDrawer !== 'screener') || activeAsset !== 'Stocks') return;
+    if (activeDrawer === 'allstocks' && allStocksTab !== 'bse' && bseTotal > 0) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      setBseLoading(allStocksTab === 'bse');
+      setBseLoading(activeDrawer === 'screener' || allStocksTab === 'bse');
       setBseError(null);
       fetchBseDirectory(
         { q: bseQuery, group: bseGroup, offset: 0, limit: 60 },
@@ -540,88 +540,83 @@ export const Drawers: React.FC<DrawersProps> = ({
     customStarToggle?: (id: string) => void,
     openRemote = false,
   ) => {
-    const isUp = item.change >= 0;
+    const isUp = item.changePercent >= 0;
     const isWatched = customStarCheck ? customStarCheck(item.id) : watchlistIds.includes(item.id);
-    const mcapLabel = formatMarketCap(item);
     const canOpen = item.price > 0;
-    const chartValues = item.history.slice(-18).map((candle) => candle.close).filter((value) => Number.isFinite(value));
-    const chartMin = chartValues.length ? Math.min(...chartValues) : 0;
-    const chartMax = chartValues.length ? Math.max(...chartValues) : 0;
-    const chartPoints = chartValues.map((value, index) => `${chartValues.length > 1 ? (index / (chartValues.length - 1)) * 56 : 28},${chartMax === chartMin ? 10 : 20 - ((value - chartMin) / (chartMax - chartMin)) * 18}`).join(' ');
     const openItem = () => {
       if (!canOpen) return;
       onClose();
       if (openRemote && onOpenRemoteInstrument) onOpenRemoteInstrument(item);
       else onOpenInstrument(item.id);
     };
+    const rowSortKey: SortKey | null =
+      activeDrawer === 'watchlist' ? wlSortKey
+      : activeDrawer === 'screener' ? screenerSortKey
+      : activeDrawer === 'allstocks' ? allStocksSortKey
+      : activeDrawer === 'sector' ? sectorSortKey
+      : null;
+    const showMarketCap = rowSortKey === 'marketCap';
+    const sparkValues = (item.history ?? []).slice(-14).map((candle) => candle.close).filter((value) => Number.isFinite(value));
+    const sparkMin = sparkValues.length ? Math.min(...sparkValues) : 0;
+    const sparkMax = sparkValues.length ? Math.max(...sparkValues) : 0;
+    const sparkPoints = sparkValues.map((value, index) => `${(index / Math.max(1, sparkValues.length - 1)) * 36},${14 - (sparkMax === sparkMin ? 0.5 : (value - sparkMin) / (sparkMax - sparkMin)) * 12}`).join(' ');
 
     return (
       <div
         key={item.id}
-        className={`flex items-center gap-3 px-3.5 py-3 rounded-2xl border transition-all ${
-          isDark
-            ? 'bg-[#151D2A]/95 border-white/10 hover:bg-[#1C293D]'
-            : 'bg-white border-black/[0.06] hover:border-black/10 shadow-[0_2px_10px_rgba(15,23,42,0.035)]'
-        }`}
+        className={`w-full min-h-[54px] flex items-center gap-1.5 px-3 py-2.5 border-b transition-colors ${isDark ? 'border-white/[0.06] hover:bg-white/[0.06]' : 'border-black/[0.05] hover:bg-white/80'}`}
       >
         <button
           type="button"
           onClick={openItem}
           disabled={!canOpen}
-          className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer disabled:cursor-not-allowed"
+          className="flex flex-1 min-w-0 items-center gap-1.5 text-left cursor-pointer disabled:opacity-60"
         >
-          <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={isUp} />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className={`text-[12.5px] leading-tight font-extrabold ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>
-                {item.name || item.shortName || item.symbol}
+          <div className="flex flex-[1_1_0%] min-w-0 items-center gap-1 pr-0.5">
+            <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={isUp} />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1 min-w-0">
+                <span className={`text-[11px] leading-none font-extrabold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{item.symbol}</span>
+                {isFiveXEligible(item) && <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>}
+              </div>
+              <div className={`mt-1 text-[8px] leading-tight opacity-75 whitespace-normal break-words line-clamp-2 ${isDark ? 'text-slate-300' : 'text-[#667085]'}`} title={item.name}>{item.name}</div>
+            </div>
+            <svg className="w-[26px] sm:w-9 h-4 shrink-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
+              {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={isUp ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
+            </svg>
+          </div>
+          <div className="flex flex-none w-[38%] min-w-[86px] max-w-[132px] flex-col items-end text-right font-mono tabular-nums">
+            <span className={`text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{canOpen ? `${item.currency}${item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</span>
+            {showMarketCap ? (
+              <span className={`mt-0.5 text-[8px] sm:text-[9px] font-semibold whitespace-nowrap ${isDark ? 'text-slate-400' : 'text-[#667085]'}`}>Mkt Cap {formatMarketCap(item)}</span>
+            ) : (
+              <span className="mt-0.5 flex items-center justify-end gap-1.5 whitespace-nowrap">
+                <span className={`text-[8px] sm:text-[10px] font-extrabold ${isUp ? 'text-emerald-600' : 'text-rose-600'}`}>{isUp ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
+                <span className={`text-[8px] sm:text-[9px] font-semibold ${isDark ? 'text-slate-400' : 'text-[#667085]'}`}>Vol {item.volume || '—'}</span>
               </span>
-              {isFiveXEligible(item) && (
-                <span className="px-1.5 py-0.5 rounded-md bg-[#DCFCE7] text-[#15803D] text-[8px] font-extrabold shrink-0">5x</span>
-              )}
-            </div>
-            <div className={`mt-1 text-[9px] font-medium ${isDark ? 'text-slate-400' : 'text-[#8A929F]'}`}>
-              {item.symbol} · {item.exchange}{mcapLabel ? ` · ${mcapLabel}` : ''}
-            </div>
+            )}
           </div>
         </button>
-
-        <div className="flex items-center gap-2 shrink-0">
+        {showStar && !openRemote && (
           <button
             type="button"
-            onClick={openItem}
-            disabled={!canOpen}
-            className="text-right cursor-pointer min-w-[92px] disabled:cursor-not-allowed"
+            onClick={() => customStarToggle ? customStarToggle(item.id) : onToggleWatch(item.id)}
+            className="w-5 sm:w-6 h-7 flex items-center justify-center rounded-md shrink-0 cursor-pointer"
+            aria-label={isWatched ? 'Remove from watchlist' : 'Add to watchlist'}
+            title={isWatched ? 'Remove from watchlist' : 'Add to watchlist'}
           >
-            {canOpen ? (
-              <>
-                <div className={`text-[12px] font-extrabold font-mono tabular-nums ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>
-                  {item.currency}{item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </div>
-                <div className="mt-0.5 flex items-center justify-end gap-1.5 text-[9px] font-semibold font-mono tabular-nums">
-                  <span className={isUp ? 'text-[#16A34A]' : 'text-[#DC2626]'}>{isUp ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
-                  <span className={isDark ? 'text-slate-500' : 'text-[#A0A7B2]'}>· Vol {item.volume || '—'}</span>
-                </div>
-              </>
-            ) : <span className="text-[9.5px] font-semibold text-[#9CA3AF]">Quote unavailable</span>}
+            <Star className={`w-3.5 h-3.5 ${isWatched ? 'fill-[#B0A024] text-[#B0A024]' : 'text-[#9CA3AF]'}`} />
           </button>
-          {chartValues.length > 1 && (
-            <svg viewBox="0 0 56 22" className="w-[54px] h-[25px] shrink-0" aria-label={`${item.name || item.symbol} recent price trend`}>
-              <polyline points={chartPoints} fill="none" stroke={isUp ? '#16A34A' : '#DC2626'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          )}
-
-          {showStar && !openRemote && (
-            <button
-              type="button"
-              onClick={() => (customStarToggle ? customStarToggle(item.id) : onToggleWatch(item.id))}
-              className={`p-1.5 rounded-xl cursor-pointer ${isDark ? 'hover:bg-white/8' : 'hover:bg-black/5'}`}
-              aria-label="Toggle watchlist"
-            >
-              <Star className={`w-4 h-4 ${isWatched ? 'fill-[#B0A024] text-[#B0A024]' : 'text-[#9CA3AF]'}`} />
-            </button>
-          )}
-        </div>
+        )}
+        <button
+          type="button"
+          onClick={openItem}
+          disabled={!canOpen}
+          className="w-4 sm:w-5 h-7 flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40"
+          aria-label={`Open ${item.name}`}
+        >
+          <ChevronRight className="w-3.5 h-3.5 opacity-55" />
+        </button>
       </div>
     );
   };
@@ -875,7 +870,7 @@ export const Drawers: React.FC<DrawersProps> = ({
                     onClick={() => setWlCreateOpen(false)}
                     className="p-1 rounded-lg hover:bg-black/5 cursor-pointer"
                   >
-                    <X className="w-3.5 h-3.5 text-[#6B7280]" />
+                    <span className="text-[10px] font-semibold text-[#6B7280]">Close</span>
                   </button>
                 </div>
                 <input
@@ -2578,195 +2573,57 @@ export const Drawers: React.FC<DrawersProps> = ({
       }
 
       case 'screener': {
-        const drilledSector = screenerSectorId
-          ? allSectors.find((s) => s.id === screenerSectorId) ?? null
-          : null;
-
         const indexPool = instruments;
-        const basePool =
-          screenerTab === 'gainers'
-            ? indexPool.filter((i) => i.changePercent >= 0)
-            : screenerTab === 'losers'
-            ? indexPool.filter((i) => i.changePercent < 0)
-            : indexPool;
-
-        const effectivePool = basePool;
-
-        const sortedList = sortInstruments(effectivePool, screenerSortKey, screenerSortDir);
-
-        const sortedSectors = [...allSectors].sort((a, b) => {
-          if (sectorListSort === 'chgDesc') return b.changePercent - a.changePercent;
-          if (sectorListSort === 'chgAsc') return a.changePercent - b.changePercent;
-          return a.name.localeCompare(b.name);
-        });
-
+        const basePool = screenerTab === 'gainers'
+          ? indexPool.filter((i) => i.changePercent >= 0)
+          : screenerTab === 'losers'
+          ? indexPool.filter((i) => i.changePercent < 0)
+          : indexPool;
+        const sortedList = sortInstruments(basePool, screenerSortKey, screenerSortDir);
+        const drilledSector = screenerSectorId ? allSectors.find((sec) => sec.id === screenerSectorId) ?? null : null;
+        const sectorTag = drilledSector ? SECTOR_ID_TO_TAG[drilledSector.id] : null;
+        const sectorMembers = drilledSector ? sortInstruments(indexPool.filter((item) => sectorTag && item.sector === sectorTag), screenerSortKey, screenerSortDir) : [];
+        const sortedSectors = [...allSectors].sort((a, b) => sectorListSort === 'chgDesc' ? b.changePercent - a.changePercent : sectorListSort === 'chgAsc' ? a.changePercent - b.changePercent : a.name.localeCompare(b.name));
         return (
           <div className="space-y-3">
-            {/* Tabs: All / Gainers / Losers / Sectors */}
             <div className="flex items-center gap-1 bg-black/5 p-1 rounded-xl">
-              {(
-                [
-                  ['all', `All (${indexPool.length})`],
-                  ['gainers', 'Gainers'],
-                  ['losers', 'Losers'],
-                  ['sectors', 'Sectors'],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => {
-                    setScreenerTab(id);
-                    setScreenerSectorId(null);
-                    if (id === 'gainers') {
-                      setScreenerSortKey('changePercent');
-                      setScreenerSortDir('desc');
-                    } else if (id === 'losers') {
-                      setScreenerSortKey('changePercent');
-                      setScreenerSortDir('asc');
-                    }
-                  }}
-                  className={`flex-1 py-1.5 rounded-lg text-[10.5px] font-bold cursor-pointer whitespace-nowrap px-1 ${
-                    screenerTab === id
-                      ? 'bg-white text-[#0D0E12] shadow-sm'
-                      : 'text-[#6B7280]'
-                  }`}
-                >
-                  {label}
-                </button>
+              {([['all', `All stocks (${(indexPool.length + (activeAsset === 'Stocks' ? bseTotal : 0)).toLocaleString('en-IN')})`], ['gainers', 'Gainers'], ['losers', 'Losers'], ['sectors', 'Sectors']] as const).map(([id, label]) => (
+                <button key={id} type="button" onClick={() => { setScreenerTab(id); setScreenerSectorId(null); if (id === 'gainers') { setScreenerSortKey('changePercent'); setScreenerSortDir('desc'); } else if (id === 'losers') { setScreenerSortKey('changePercent'); setScreenerSortDir('asc'); } }} className={`flex-1 py-1.5 rounded-lg text-[10.5px] font-bold cursor-pointer whitespace-nowrap px-1 ${screenerTab === id ? 'bg-white text-[#0D0E12] shadow-sm' : 'text-[#6B7280]'}`}>{label}</button>
               ))}
             </div>
-
             {screenerTab === 'sectors' ? (
-              drilledSector ? (() => {
-                const tag = SECTOR_ID_TO_TAG[drilledSector.id];
-                const members = indexPool.filter((i) => (tag ? i.sector === tag : false));
-                const sortedMembers = sortInstruments(
-                  members,
-                  screenerSortKey,
-                  screenerSortDir,
-                );
-                return (
-                  <div className="space-y-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setScreenerSectorId(null)}
-                      className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#0F766E] cursor-pointer"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                      <span>All Sectors</span>
-                    </button>
-                    <div className="rounded-xl bg-white border border-black/8 px-3 py-2 flex items-center justify-between">
-                      <div>
-                        <div className="text-[13px] font-extrabold text-[#0D0E12]">{drilledSector.name}</div>
-                        <div className="text-[10px] text-[#6B7280]">
-                          {sortedMembers.length} {activeAsset} assets
-                        </div>
-                      </div>
-                      <span
-                        className={`text-[12px] font-mono font-extrabold ${
-                          drilledSector.changePercent >= 0 ? 'text-[#15803D]' : 'text-[#DC2626]'
-                        }`}
-                      >
-                        {drilledSector.changePercent >= 0 ? '+' : ''}
-                        {drilledSector.changePercent.toFixed(2)}%
-                      </span>
-                    </div>
-                    {renderSortBar(
-                      screenerSortKey,
-                      screenerSortDir,
-                      setScreenerSortKey,
-                      setScreenerSortDir,
-                    )}
-                    <div className="space-y-2">
-                      {sortedMembers.map((item) => renderInstrumentRow(item, true))}
-                    </div>
-                  </div>
-                );
-              })() : (
-                <div className="space-y-2.5">
-                  <div className="flex items-center gap-1.5">
-                    {(
-                      [
-                        ['chgDesc', 'Top % ↓'],
-                        ['chgAsc', 'Weak % ↑'],
-                        ['name', 'Name A–Z'],
-                      ] as const
-                    ).map(([id, label]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => setSectorListSort(id)}
-                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer border ${
-                          sectorListSort === id
-                            ? 'bg-[#0F766E] text-white border-[#0F766E]'
-                            : 'bg-white text-[#4B5563] border-black/8'
-                        }`}
-                      >
-                        {label}
+              <div className="space-y-2">
+                {drilledSector ? (
+                  <>
+                    <button type="button" onClick={() => setScreenerSectorId(null)} className="text-[11px] font-bold text-[#0F766E]">‹ All Sectors</button>
+                    <div className="rounded-xl bg-white border border-black/8 px-3 py-2 text-[12px] font-extrabold">{drilledSector.name} · {sectorMembers.length} assets</div>
+                    {sectorMembers.map((item) => renderInstrumentRow(item, true))}
+                  </>
+                ) : sortedSectors.map((sec) => (
+                  <button key={sec.id} type="button" onClick={() => setScreenerSectorId(sec.id)} className="w-full rounded-xl bg-white border border-black/6 p-3 text-left flex items-center justify-between">
+                    <span className="text-[12px] font-bold">{sec.name}</span><span className={`text-[11px] font-mono font-bold ${sec.changePercent >= 0 ? 'text-[#15803D]' : 'text-[#DC2626]'}`}>{sec.changePercent > 0 ? '+' : ''}{sec.changePercent.toFixed(2)}%</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {renderSortBar(screenerSortKey, screenerSortDir, setScreenerSortKey, setScreenerSortDir)}
+                {sortedList.map((item) => renderInstrumentRow(item, true))}
+                {sortedList.length === 0 && <p className="text-[12px] text-[#6B7280] text-center py-8">No {activeAsset} instruments available in the current market data.</p>}
+                {activeAsset === 'Stocks' && (
+                  <div className="space-y-2.5 pt-2">
+                    <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-bold text-[#6B7280]">BSE-listed equities</span><span className="text-[10px] text-[#6B7280]">{bseFilteredTotal.toLocaleString('en-IN')} results</span></div>
+                    <input value={bseQuery} onChange={(e) => setBseQuery(e.target.value)} placeholder="Search BSE company, symbol, scrip code or ISIN" className="w-full h-9 px-3 rounded-xl bg-white border border-black/10 text-[12px] outline-none focus:border-[#0F766E]" />
+                    {bseLoading && bseItems.length === 0 ? <div className="py-4 text-center text-[11px] text-[#6B7280]">Loading BSE equity master…</div> : bseError && bseItems.length === 0 ? <div className="py-4 text-center text-[11px] text-rose-600">{bseError}</div> : bseItems.map((entry) => (
+                      <button key={entry.isin || entry.scripCode} type="button" onClick={async () => { if (!onOpenRemoteInstrument || openingBseSymbol) return; setOpeningBseSymbol(entry.yahooSymbol); try { const quotes = await fetchLiveQuotes([entry.yahooSymbol]); const inst = buildInstrumentFromSearch({ yahooSymbol: entry.yahooSymbol, symbol: entry.symbol, name: entry.name, exchange: 'BSE', quoteType: 'EQUITY' }, quotes[entry.yahooSymbol] ?? null); onClose(); onOpenRemoteInstrument({ ...inst, assetClass: 'Stocks', currency: '₹', exchange: 'BSE' }); } finally { setOpeningBseSymbol(null); } }} disabled={Boolean(openingBseSymbol)} className={`w-full min-h-[54px] flex items-center justify-between gap-2.5 px-3 py-2.5 text-left cursor-pointer transition-colors border-b disabled:opacity-60 ${isDark ? 'border-white/[0.06] hover:bg-white/[0.06]' : 'border-black/[0.05] hover:bg-white/80'}`}>
+                        <span className="min-w-0 flex items-center gap-1.5 flex-1"><StockCircleBadge badgeKey={entry.symbol.toLowerCase()} symbol={entry.symbol} size="sm" isPositive /><span className="min-w-0 flex-1"><span className="block text-[11px] font-extrabold truncate">{entry.symbol}</span><span className="block mt-1 text-[9px] text-[#667085] truncate">{entry.name} · BSE</span></span></span>
+                        <span className="flex items-center gap-3 text-right font-mono tabular-nums"><span className="text-[9px] opacity-55">Quote on open</span><ChevronRight className="w-3 h-3 opacity-40" /></span>
                       </button>
                     ))}
+                    {bseItems.length < bseFilteredTotal && <button type="button" disabled={bseLoadingMore} onClick={() => { if (bseLoadingMore) return; setBseLoadingMore(true); fetchBseDirectory({ q: bseQuery, group: bseGroup, offset: bseItems.length, limit: 60 }).then((res) => setBseItems((prev) => { const seen = new Set(prev.map((x) => x.isin || x.scripCode)); return [...prev, ...res.items.filter((x) => !seen.has(x.isin || x.scripCode))]; })).finally(() => setBseLoadingMore(false)); }} className="w-full py-2.5 rounded-xl bg-[#0D0E12] text-white text-[11px] font-bold">{bseLoadingMore ? 'Loading…' : `Show more BSE stocks · ${Math.max(0, bseFilteredTotal - bseItems.length).toLocaleString('en-IN')} remaining`}</button>}
                   </div>
-                  <div className="space-y-2">
-                    {sortedSectors.map((sec) => {
-                      const up = sec.changePercent >= 0;
-                      const tot = sec.advances + sec.declines || 1;
-                      const pct = Math.round((sec.advances / tot) * 100);
-                      return (
-                        <button
-                          key={sec.id}
-                          type="button"
-                          onClick={() => setScreenerSectorId(sec.id)}
-                          className="w-full rounded-xl bg-white border border-black/6 p-3 text-left hover:bg-[#FAFBF2] cursor-pointer space-y-1.5"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="text-[13px] font-extrabold text-[#0D0E12] truncate">
-                                {sec.name}
-                              </div>
-                              <div className="text-[10px] text-[#6B7280]">
-                                {sec.advances} Adv · {sec.declines} Dec
-                              </div>
-                            </div>
-                            <span
-                              className={`text-[12px] font-mono tabular-nums font-extrabold ${
-                                up ? 'text-[#15803D]' : 'text-[#DC2626]'
-                              }`}
-                            >
-                              {up ? '+' : ''}
-                              {sec.changePercent.toFixed(2)}%
-                            </span>
-                          </div>
-                          <div className="h-1.5 rounded-full bg-[#FEE2E2] overflow-hidden">
-                            <div
-                              className="h-full bg-[#16A34A]"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                        </button>
-                      );
-                    })}
-                    {sortedSectors.length === 0 && (
-                      <p className="text-[12px] text-[#6B7280] text-center py-8">
-                        No sector groups available for {activeAsset}.
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )
-            ) : (
-              <>
-                {renderSortBar(
-                  screenerSortKey,
-                  screenerSortDir,
-                  setScreenerSortKey,
-                  setScreenerSortDir,
                 )}
-                <div className="space-y-2">
-                  {sortedList.map((item) => renderInstrumentRow(item, true))}
-                  {sortedList.length === 0 && <p className="text-[12px] text-[#6B7280] text-center py-8">No constituents available for this index in the current market data.</p>}
-                </div>
-              </>
+              </div>
             )}
           </div>
         );
@@ -2986,7 +2843,7 @@ export const Drawers: React.FC<DrawersProps> = ({
                       className="p-1 absolute right-2 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#0D0E12] cursor-pointer"
                       aria-label="Clear BSE search"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <span className="text-[10px] font-semibold">Close</span>
                     </button>
                   )}
                 </div>
@@ -3639,9 +3496,9 @@ export const Drawers: React.FC<DrawersProps> = ({
   const isMenuSheet = activeDrawer === 'menu';
 
   return (
-    <section className={`relative z-20 w-full animate-fade-in ${isMenuSheet ? 'px-2 pb-2 flex justify-center' : 'px-0 py-3'}`}>
+    <section className="fixed inset-0 z-50 w-full h-[100dvh] min-h-0 flex flex-col animate-fade-in">
       <div
-        className={`w-full ${isMenuSheet ? 'max-w-[540px] max-h-[40dvh] rounded-2xl border shadow-sm' : 'max-w-none max-h-[70dvh] rounded-none border-y border-x-0 shadow-none'} flex flex-col overflow-hidden ${
+        className={`w-full h-full max-h-none max-w-none rounded-none border-0 shadow-none flex flex-col overflow-hidden ${
           isDark
             ? 'ace-dark-sheet bg-[#0F141E] border-white/10'
             : 'bg-[#F5F6E8] border-black/8'
@@ -3673,7 +3530,7 @@ export const Drawers: React.FC<DrawersProps> = ({
             className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer ${isDark ? 'hover:bg-white/10 text-slate-100' : 'hover:bg-black/5 text-[#0D0E12]'}`}
             aria-label="Close panel"
           >
-            <X className="w-5 h-5" />
+            <span className="text-[10px] font-extrabold tracking-wide">Close</span>
           </button>
         </div>
 
