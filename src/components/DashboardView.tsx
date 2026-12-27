@@ -593,11 +593,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   return (
     <div
       className={`relative w-full h-full min-h-0 flex flex-col ${expandedIndex ? "justify-start overflow-hidden" : "justify-between overflow-hidden"} animate-screen-enter transition-colors duration-300 ${
-        isDark ? 'bg-[#0B0E14] text-slate-100' : expandedIndex ? 'bg-white text-[#0D0E12]' : 'bg-[#EDEFD9] text-[#0D0E12]'
+        isDark ? 'bg-[#0B0E14] text-slate-100' : 'bg-[#EDEFD9] text-[#0D0E12]'
       }`}
     >
       {/* Subtle Smooth Background Artwork */}
-      <div className={`pointer-events-none absolute inset-0 z-0 overflow-hidden ${expandedIndex ? 'hidden' : ''}`} aria-hidden="true">
+      <div className={`pointer-events-none absolute inset-0 z-0 overflow-hidden `} aria-hidden="true">
         {isDark ? (
           <>
             <img
@@ -1379,7 +1379,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </span>
               <button
                 type="button"
-                onClick={() => onOpenDrawer('allstocks')}
+                onClick={() => onOpenDrawer('recentlyviewed')}
                 className={`text-[11px] font-medium cursor-pointer transition-colors ${
                   isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'
                 }`}
