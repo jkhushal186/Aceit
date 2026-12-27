@@ -631,9 +631,9 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
               />
             </svg>
 
-            <span className="inline-flex max-w-full items-center justify-center gap-1 text-[7.5px] leading-none font-semibold text-white/90 mt-1 whitespace-nowrap">
+            <span className="inline-flex max-w-[88%] flex-wrap items-center justify-center gap-x-1 gap-y-0.5 text-[7px] leading-[1.1] font-semibold text-white/90 mt-1 text-center">
               <RotateCw className="w-2.5 h-2.5 shrink-0" />
-              <span className="min-w-0">
+              <span className="min-w-0 text-center whitespace-normal break-words">
                 {positionsCount} {positionsCount === 1 ? 'Holding' : 'Holdings'} · Tap to flip
               </span>
             </span>
@@ -906,7 +906,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           />
         )}
 
-        <div className="animate-rocket-hover relative h-auto max-h-full w-[min(62%,360px,34dvh)] aspect-[320/356] shrink-0 flex items-end justify-center pb-1 mb-0">
+        <div className={`animate-rocket-hover relative h-auto max-h-full aspect-[320/356] shrink-0 flex items-end justify-center pb-1 mb-0 ${compact ? 'w-[min(56%,320px,30dvh)]' : 'w-[min(62%,360px,34dvh)]'}`}>
           {/* Volumetric billowing smoke plume directly below triangle base (pure cool mist, NO fire) */}
           <div
             className={`pointer-events-none absolute left-1/2 bottom-1 -translate-x-1/2 w-44 h-20 z-0 transition-transform duration-300 ${
@@ -983,7 +983,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
 
           <div
             className={`rocket-3d-stage relative z-10 h-full aspect-[320/356] ${
-              'max-h-[min(62svh,390px)] max-w-[min(88vw,350px)]'
+              compact ? 'max-h-[min(58svh,350px)] max-w-[min(84vw,310px)]' : 'max-h-[min(68svh,430px)] max-w-[min(90vw,370px)]'
             }`}
             style={{
               transform: `rotateY(${rotationDeg + dragAngleOffset}deg)`,
