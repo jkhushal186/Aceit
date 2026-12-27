@@ -342,7 +342,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   rocketPositions = [],
   onSquareOffAll,
 }) => {
-  const GRID_BTN_STORAGE_KEY = 'ace_it_grid_btn_color_v4';
+  const GRID_BTN_STORAGE_KEY = 'ace_it_grid_btn_color_v5';
   const GRID_COLOR_SWATCHES = [
     { label: 'Sand', hex: '#BEB999' },
     { label: 'Emerald', hex: '#059669' },
@@ -365,7 +365,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     try {
       return localStorage.getItem(GRID_BTN_STORAGE_KEY) || '#E879A8';
     } catch {
-      return null;
+      return '#E879A8';
     }
   });
   const [gridColorOpen, setGridColorOpen] = useState(false);
