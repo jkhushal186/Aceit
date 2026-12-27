@@ -594,6 +594,7 @@ export const Drawers: React.FC<DrawersProps> = ({
               </span>
             )}
           </div>
+        </button>
         {showStar && !openRemote && (
           <button
             type="button"
