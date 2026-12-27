@@ -564,13 +564,13 @@ export const Drawers: React.FC<DrawersProps> = ({
     return (
       <div
         key={item.id}
-        className={`w-full min-h-[58px] grid grid-cols-[minmax(0,1fr)_26px_30px] items-center gap-1.5 px-2.5 py-2 border-b transition-colors ${isDark ? 'border-white/[0.06] hover:bg-white/[0.06]' : 'border-black/[0.05] hover:bg-white/80'}`}
+        className={`w-full min-h-[58px] grid grid-cols-[minmax(0,1fr)_26px_30px] items-center gap-1 px-1.5 py-2 border-b transition-colors ${isDark ? 'border-white/[0.06] hover:bg-white/[0.06]' : 'border-black/[0.05] hover:bg-white/80'}`}
       >
         <button
           type="button"
           onClick={openItem}
           disabled={!canOpen}
-          className="min-w-0 w-full grid grid-cols-[34px_minmax(0,1fr)_minmax(42px,16%)_minmax(92px,28%)] items-center gap-2 text-left cursor-pointer disabled:opacity-60"
+          className="min-w-0 w-full grid grid-cols-[32px_minmax(0,1fr)_minmax(36px,14%)_minmax(84px,25%)] items-center gap-1 text-left cursor-pointer disabled:opacity-60"
         >
           <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={isUp} />
           <div className="min-w-0">
