@@ -787,7 +787,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Full-screen Index Constituents Panel (Stocks ONLY) */}
       {expandedIndex && (
         <div
-          className={`absolute z-20 left-2.5 right-2.5 top-[clamp(190px,27svh,210px)] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-y-auto overscroll-contain animate-fade-in backdrop-blur-md ${
+          className={`absolute z-20 left-2.5 right-2.5 top-[clamp(204px,30svh,220px)] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-y-auto overscroll-contain animate-fade-in backdrop-blur-md ${
             isDark
               ? 'bg-[#0F1522] border-white/12 text-slate-100'
               : 'bg-white border-[#E8EAF0] text-[#101828]'
@@ -1168,7 +1168,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* Bottom Zone: Recently viewed + Dead-Center Glossy Grid Button + Search Bar */}
-      <div className={`relative z-10 shrink-0 pb-2.5 pt-0 ${fanOpen ? "min-h-[clamp(190px,30svh,220px)]" : ""}`}>
+      <div className={`relative z-10 shrink-0 pb-2.5 pt-0 ${fanOpen ? "min-h-[clamp(220px,34svh,250px)]" : ""}`}>
         {!fanOpen ? (
           <div className="flex flex-col animate-fade-in">
             {/* Volume Shockers strip — positioned cleanly above Recently viewed */}
