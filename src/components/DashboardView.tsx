@@ -739,7 +739,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         {/* Stocks use index circles; Crypto uses only the five selected coin circles. */}
         {/* Circle taps open the selected market; only stock indices expand constituents. */}
-        <div className="w-full pt-3 pb-1.5">
+        <div className="w-full pt-4 pb-1.5">
           <div className="relative w-full max-w-[390px] mx-auto px-2">
             <div className="relative z-10 flex items-start gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory no-scrollbar px-1 pt-3 pb-2 touch-pan-x">
               {[...indices].sort((a, b) => ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(a.id) - ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(b.id)).map((idx) => {
@@ -1168,7 +1168,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* Bottom Zone: Recently viewed + Dead-Center Glossy Grid Button + Search Bar */}
-      <div className="relative z-10 shrink-0 pb-2.5 pt-0">
+      <div className={`relative z-10 shrink-0 pb-2.5 pt-0 ${fanOpen ? "min-h-[clamp(116px,22svh,160px)]" : ""}`}>
         {!fanOpen ? (
           <div className="flex flex-col animate-fade-in">
             {/* Volume Shockers strip — positioned cleanly above Recently viewed */}
