@@ -564,7 +564,7 @@ export const Drawers: React.FC<DrawersProps> = ({
     return (
       <div
         key={item.id}
-        className={`w-full min-h-[58px] grid grid-cols-[minmax(0,1fr)_minmax(84px,34%)_26px_30px] items-center gap-1 px-2.5 py-2 border-b transition-colors ${isDark ? 'border-white/[0.06] hover:bg-white/[0.06]' : 'border-black/[0.05] hover:bg-white/80'}`}
+        className={`w-full min-h-[54px] grid grid-cols-[minmax(0,1fr)_minmax(84px,34%)_26px_30px] items-center gap-1 px-2.5 py-1.5 border-b transition-colors ${isDark ? 'border-white/[0.06] hover:bg-white/[0.06]' : 'border-black/[0.05] hover:bg-white/80'}`}
       >
         <button
           type="button"
@@ -579,7 +579,7 @@ export const Drawers: React.FC<DrawersProps> = ({
                 <span className={`text-[11px] leading-none font-extrabold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{item.symbol}</span>
                 {isFiveXEligible(item) && <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>}
               </div>
-              <div className={`mt-1 text-[8px] leading-tight opacity-75 whitespace-normal break-words line-clamp-2 ${isDark ? 'text-slate-300' : 'text-[#667085]'}`} title={item.name}>{item.name}</div>
+              <div className={`mt-1 text-[8.5px] leading-tight opacity-75 whitespace-normal break-words line-clamp-2 ${isDark ? 'text-slate-300' : 'text-[#667085]'}`} title={item.name}>{item.name}</div>
             </div>
             <svg className="w-[26px] sm:w-9 h-4 shrink-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
               {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={isUp ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
