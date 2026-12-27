@@ -126,6 +126,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
   const [orderSlInput, setOrderSlInput] = useState<string>('');
   const [orderTpInput, setOrderTpInput] = useState<string>('');
   const [showOrderOptions, setShowOrderOptions] = useState(false);
+  const [tradeBarOpen, setTradeBarOpen] = useState(true);
   const [fullScreenOpen, setFullScreenOpen] = useState(false);
   const [stockEventTab, setStockEventTab] = useState<'actions' | 'macro'>('actions');
   const [idxConstSortKey, setIdxConstSortKey] = useState<SortKey>('marketCap');
@@ -904,7 +905,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
                           <button
                             type="button"
                             onClick={() => onSelectInstrument?.(item)}
-                            className="min-w-0 w-full grid grid-cols-[32px_minmax(0,1fr)_minmax(36px,14%)_minmax(84px,25%)] items-center gap-1 text-left cursor-pointer"
+                            className="min-w-0 w-full grid grid-cols-[36px_minmax(0,1fr)_minmax(30px,12%)_minmax(76px,24%)] items-center gap-1 text-left cursor-pointer"
                           >
                             <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={up} />
                             <div className="min-w-0">
@@ -1245,7 +1246,11 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
         </div>
 
         {/* Sticky Bottom Trade Bar with Intraday 5x Margin & Optional SL/TP */}
-        <div className="px-4 pt-2.5 pb-3.5 bg-white border-t border-[#E5E7EB] shrink-0 space-y-2 shadow-[0_-4px_18px_rgba(15,23,42,0.05)]">
+        <div className="relative px-4 pt-1.5 pb-3.5 bg-white border-t border-[#E5E7EB] shrink-0 space-y-2 shadow-[0_-4px_18px_rgba(15,23,42,0.05)]">
+          <button type="button" onClick={() => setTradeBarOpen((open) => !open)} className="mx-auto mb-1 flex h-5 w-12 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 active:scale-95 cursor-pointer" aria-label={tradeBarOpen ? "Collapse buy and sell panel" : "Expand buy and sell panel"} title={tradeBarOpen ? "Close trading panel" : "Open trading panel"}>
+            <ChevronDown className={`h-4 w-4 stroke-[2.8] transition-transform ${tradeBarOpen ? "" : "rotate-180"}`} />
+          </button>
+          {tradeBarOpen && <>
           {/* Always-visible Product (Delivery / Intraday 5x) & Order Type Strip */}
           <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#F1F3F5]">
             <div className="flex items-center gap-1 bg-[#F3F4F6] p-0.5 rounded-lg">
@@ -1424,6 +1429,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
               <span>BUY</span>
             </button>
           </div>
+          </>}
         </div>
       </div>
 
