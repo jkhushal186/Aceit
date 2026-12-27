@@ -1000,12 +1000,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className={`w-full min-h-[58px] grid grid-cols-[minmax(0,1fr)_26px_30px] items-center gap-1.5 px-2.5 py-2 border-b ${isDark ? 'border-white/[0.06]' : 'border-black/[0.05]'}`}
+                    className={`w-full min-h-[58px] grid grid-cols-[minmax(0,1fr)_26px_30px] items-center gap-1 px-1.5 py-2 border-b ${isDark ? 'border-white/[0.06]' : 'border-black/[0.05]'}`}
                   >
                     <button
                       type="button"
                       onClick={openItem}
-                      className="min-w-0 w-full grid grid-cols-[34px_minmax(0,1fr)_minmax(42px,16%)_minmax(92px,28%)] items-center gap-2 text-left cursor-pointer"
+                      className="min-w-0 w-full grid grid-cols-[32px_minmax(0,1fr)_minmax(36px,14%)_minmax(84px,25%)] items-center gap-1 text-left cursor-pointer"
                     >
                       <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={up} />
                       <div className="min-w-0">
@@ -1100,12 +1100,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <button
           type="button"
           onClick={() => onOpenDrawer('watchlist')}
-          className={`absolute right-0 top-[14px] z-20 h-[48px] flex items-center gap-2 rounded-none pl-2.5 pr-4 backdrop-blur-xl border border-r-0 hover:-translate-x-1 active:scale-96 transition-all duration-200 cursor-pointer overflow-hidden group ${
+          className={`absolute right-0 top-[14px] z-20 h-[48px] flex items-center gap-2 pl-4 pr-4 backdrop-blur-xl border border-r-0 hover:-translate-x-1 active:scale-96 transition-all duration-200 cursor-pointer overflow-hidden group ${
             isDark
               ? 'bg-[#151C2A]/90 border-white/12 shadow-[0_8px_22px_rgba(0,0,0,0.45)] hover:bg-[#1B2436]'
               : 'bg-[linear-gradient(145deg,rgba(255,255,255,0.98),rgba(232,229,218,0.88)_48%,rgba(255,255,255,0.96))] border-white shadow-[0_10px_26px_rgba(13,14,18,0.16),inset_0_1.5px_0_rgba(255,255,255,1),inset_0_-2px_4px_rgba(120,113,98,0.16)] hover:brightness-105'
           }`}
           aria-label="Open watchlist"
+          style={{ clipPath: "polygon(0 0,100% 0,100% 100%,0 100%,10% 76%,0 50%,10% 24%)" }}
         >
           {!isDark && (
             <>
@@ -1462,10 +1463,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         }
                       : undefined
                   }
-                  className={`relative w-[58px] h-[52px] rounded-[16px] active:scale-92 border backdrop-blur-2xl flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none shadow-[0_10px_24px_rgba(13,14,18,0.24),inset_0_2px_0_rgba(255,255,255,0.98),inset_0_-3px_5px_rgba(30,41,59,0.24)] ${
+                  className={`relative w-[62px] h-[56px] rounded-[15px] active:scale-92 border-2 backdrop-blur-2xl flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none shadow-[0_12px_26px_rgba(13,14,18,0.34),inset_0_2px_0_rgba(255,255,255,1),inset_0_-4px_7px_rgba(15,23,42,0.38)] ${
                     gridBtnColor
                       ? 'border-white/75'
-                      : 'bg-[linear-gradient(145deg,#FFFFFF_0%,#DCE3EA_18%,#9AA7B7_38%,#657386_52%,#D8E0E8_72%,#FFFFFF_100%)] border-[#E8EDF3] hover:brightness-110'
+                      : 'bg-[linear-gradient(145deg,#FFFFFF_0%,#CBD5E1_16%,#718096_38%,#334155_52%,#AAB7C7_74%,#F8FAFC_100%)] border-[#F8FAFC] hover:brightness-110'
                   }`}
                   aria-label="Open trading tools fan menu (long press to change color)"
                   title="Tap for tools · Long-press to change color"
@@ -1475,7 +1476,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   {!isDark && <span className="pointer-events-none absolute inset-x-2 bottom-2 h-px bg-gradient-to-r from-transparent via-[#A9A18F]/35 to-transparent" />}
                   <svg
                     viewBox="0 0 28 28"
-                    className="relative z-10 w-[24px] h-[24px] group-hover:scale-105 transition-transform"
+                    className="relative z-10 w-[28px] h-[28px] group-hover:scale-105 transition-transform drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]"
                     fill={
                       gridBtnColor
                         ? getContrastColor(gridBtnColor)
