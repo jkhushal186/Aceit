@@ -552,12 +552,6 @@ export const Drawers: React.FC<DrawersProps> = ({
       if (openRemote && onOpenRemoteInstrument) onOpenRemoteInstrument(item);
       else onOpenInstrument(item.id);
     };
-    const rowSortKey: SortKey | null =
-      activeDrawer === 'watchlist' ? wlSortKey
-      : activeDrawer === 'screener' ? screenerSortKey
-      : activeDrawer === 'allstocks' ? allStocksSortKey
-      : activeDrawer === 'sector' ? sectorSortKey
-      : null;
     const sparkValues = (item.history ?? []).slice(-14).map((candle) => candle.close).filter((value) => Number.isFinite(value));
     const sparkMin = sparkValues.length ? Math.min(...sparkValues) : 0;
     const sparkMax = sparkValues.length ? Math.max(...sparkValues) : 0;
