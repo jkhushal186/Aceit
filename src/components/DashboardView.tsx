@@ -912,7 +912,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Full-screen Index Constituents Panel (Stocks ONLY) */}
       {expandedIndex && (
         <div
-          className={`absolute z-20 inset-x-0 bottom-0 min-h-0 flex flex-col rounded-none border-0 shadow-none overflow-y-auto overscroll-contain animate-fade-in ${
+          className={`fixed z-20 inset-x-0 bottom-0 min-h-0 flex flex-col rounded-none border-0 shadow-none overflow-y-auto overscroll-contain animate-fade-in ${
             isDark
               ? 'bg-[#0F1522] text-slate-100'
               : 'bg-white text-[#101828]'
