@@ -90,8 +90,9 @@ export async function fetchLiveQuotes(
   const unique = Array.from(new Set(yahooSymbols));
   const merged: Record<string, LiveQuote> = {};
 
-  // Split into safe URL batches of 35 symbols
-  const chunkSize = 35;
+  // The API accepts up to 100 symbols per request; larger batches avoid
+  // serial round-trips during the initial market sync without exceeding its limit.
+  const chunkSize = 100;
   for (let i = 0; i < unique.length; i += chunkSize) {
     if (signal?.aborted) break;
     const chunk = unique.slice(i, i + chunkSize);
