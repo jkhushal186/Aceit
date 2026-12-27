@@ -77,6 +77,7 @@ interface DrawersProps {
   onClose: () => void;
   instruments: Instrument[];
   allInstruments?: Instrument[];
+  recentlyViewed?: Instrument[];
   indices: Instrument[];
   watchlistIds: string[];
   onToggleWatch: (id: string) => void;
@@ -126,6 +127,7 @@ const TITLES: Record<Exclude<DrawerType, null>, string> = {
   screener: 'Intraday Screener',
   quicktrade: 'Instant Quick Trade',
   allstocks: 'All Markets',
+  recentlyviewed: 'Recently Viewed',
   sector: 'Sector Stocks',
   altcoins: 'Upcoming Alt Coins',
   futures: 'Crypto Perpetual Futures',
@@ -141,6 +143,7 @@ export const Drawers: React.FC<DrawersProps> = ({
   onClose,
   instruments,
   allInstruments,
+  recentlyViewed = [],
   indices,
   watchlistIds,
   onToggleWatch,
@@ -2704,10 +2707,14 @@ export const Drawers: React.FC<DrawersProps> = ({
         );
       }
 
-      case 'allstocks': {
-        const filtered = instruments.filter((i) => i.assetClass === activeAsset);
-        const pool = filtered.length > 0 ? filtered : instruments;
-        const sorted = sortInstruments(pool, allStocksSortKey, allStocksSortDir);
+      case 'allstocks':
+      case 'recentlyviewed': {
+        const isRecentlyViewed = activeDrawer === 'recentlyviewed';
+        const filtered = isRecentlyViewed
+          ? recentlyViewed.filter((i) => i.assetClass === activeAsset)
+          : instruments.filter((i) => i.assetClass === activeAsset);
+        const pool = isRecentlyViewed ? filtered : (filtered.length > 0 ? filtered : instruments);
+        const sorted = isRecentlyViewed ? pool : sortInstruments(pool, allStocksSortKey, allStocksSortDir);
         const isStocks = activeAsset === 'Stocks';
         const bseGroups = ['ALL', 'A', 'B', 'X', 'T', 'M', 'XT', 'MT', 'Z'];
 
@@ -2772,10 +2779,10 @@ export const Drawers: React.FC<DrawersProps> = ({
 
         return (
           <div className="space-y-2.5">
-            {(!isStocks || allStocksTab === 'curated') ? (
+            {(isRecentlyViewed || !isStocks || allStocksTab === 'curated') ? (
               <>
                 <div className="flex items-center justify-between text-[11px] font-bold text-[#6B7280] px-0.5">
-                  <span>All {activeAsset}</span>
+                  <span>{isRecentlyViewed ? `Recently viewed · ${sorted.length}` : `All ${activeAsset}`}</span>
                 </div>
                 {renderSortBar(
                   allStocksSortKey,
