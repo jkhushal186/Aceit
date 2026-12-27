@@ -19,6 +19,7 @@ export type DrawerType =
   | 'screener'
   | 'quicktrade'
   | 'allstocks'
+  | 'recentlyviewed'
   | 'sector'
   | 'altcoins'
   | 'futures'
