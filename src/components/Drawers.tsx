@@ -564,28 +564,26 @@ export const Drawers: React.FC<DrawersProps> = ({
     return (
       <div
         key={item.id}
-        className={`w-full min-h-[54px] grid grid-cols-[minmax(0,1fr)_minmax(84px,34%)_26px_30px] items-center gap-1 px-2.5 py-1.5 border-b transition-colors ${isDark ? 'border-white/[0.06] hover:bg-white/[0.06]' : 'border-black/[0.05] hover:bg-white/80'}`}
+        className={`w-full min-h-[58px] grid grid-cols-[minmax(0,1fr)_26px_30px] items-center gap-1.5 px-2.5 py-2 border-b transition-colors ${isDark ? 'border-white/[0.06] hover:bg-white/[0.06]' : 'border-black/[0.05] hover:bg-white/80'}`}
       >
         <button
           type="button"
           onClick={openItem}
           disabled={!canOpen}
-          className="col-span-2 flex min-w-0 w-full items-center gap-1.5 text-left cursor-pointer disabled:opacity-60"
+          className="min-w-0 w-full grid grid-cols-[34px_minmax(0,1fr)_minmax(42px,16%)_minmax(92px,28%)] items-center gap-2 text-left cursor-pointer disabled:opacity-60"
         >
-          <div className="flex flex-[1_1_0%] min-w-0 items-center gap-1 pr-0.5">
-            <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={isUp} />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1 min-w-0">
-                <span className={`text-[11px] leading-none font-extrabold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{item.symbol}</span>
-                {isFiveXEligible(item) && <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>}
-              </div>
-              <div className={`mt-1 text-[8.5px] leading-tight opacity-75 whitespace-normal break-words ${isDark ? 'text-slate-300' : 'text-[#667085]'}`} title={item.name}>{item.name}</div>
+          <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={isUp} />
+          <div className="min-w-0">
+            <div className="flex items-center gap-1 min-w-0">
+              <span className={`text-[11px] leading-none font-extrabold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{item.symbol}</span>
+              {isFiveXEligible(item) && <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>}
             </div>
-            <svg className="w-[26px] sm:w-9 h-4 shrink-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
-              {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={isUp ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
-            </svg>
+            <div className={`mt-1 text-[8.5px] leading-tight opacity-75 whitespace-normal break-words ${isDark ? 'text-slate-300' : 'text-[#667085]'}`} title={item.name}>{item.name}</div>
           </div>
-          <div className="flex flex-none w-[34%] min-w-[84px] max-w-[132px] flex-col items-end text-right font-mono tabular-nums">
+          <svg className="w-full h-5 min-w-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
+            {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={isUp ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
+          </svg>
+          <div className="min-w-0 flex flex-col items-end text-right font-mono tabular-nums">
             <span className={`text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{canOpen ? `${item.currency}${item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</span>
             {showMarketCap ? (
               <span className={`mt-0.5 text-[8px] sm:text-[9px] font-semibold whitespace-nowrap ${isDark ? 'text-slate-400' : 'text-[#667085]'}`}>Mkt Cap {formatMarketCap(item)}</span>
@@ -596,7 +594,6 @@ export const Drawers: React.FC<DrawersProps> = ({
               </span>
             )}
           </div>
-        </button>
         {showStar && !openRemote && (
           <button
             type="button"
@@ -2774,38 +2771,10 @@ export const Drawers: React.FC<DrawersProps> = ({
 
         return (
           <div className="space-y-2.5">
-            {isStocks && (
-              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/5">
-                <button
-                  type="button"
-                  onClick={() => setAllStocksTab('curated')}
-                  className={`py-1.5 rounded-lg text-[11.5px] font-bold transition-all cursor-pointer ${
-                    allStocksTab === 'curated'
-                      ? 'bg-[#0D0E12] text-white shadow-xs'
-                      : 'text-[#4B5563] hover:text-[#0D0E12]'
-                  }`}
-                >
-                  Live Tracked ({sorted.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAllStocksTab('bse')}
-                  className={`py-1.5 rounded-lg text-[11.5px] font-bold transition-all cursor-pointer ${
-                    allStocksTab === 'bse'
-                      ? 'bg-[#0F766E] text-white shadow-xs'
-                      : 'text-[#4B5563] hover:text-[#0D0E12]'
-                  }`}
-                >
-                  All BSE ({bseTotal > 0 ? bseTotal.toLocaleString('en-IN') : '5,200+'})
-                </button>
-              </div>
-            )}
-
             {(!isStocks || allStocksTab === 'curated') ? (
               <>
                 <div className="flex items-center justify-between text-[11px] font-bold text-[#6B7280] px-0.5">
                   <span>All {activeAsset}</span>
-                  <span className="font-mono">{sorted.length} assets</span>
                 </div>
                 {renderSortBar(
                   allStocksSortKey,
