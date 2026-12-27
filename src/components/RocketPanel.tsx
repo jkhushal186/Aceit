@@ -882,14 +882,14 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
 
   return (
     <div className="relative w-full h-full flex items-end justify-center select-none min-h-0 overflow-visible">
-      {/* Original inward sector arrows: underperforming on left, top performing on right. */}
-      <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleWeakPriority(); }} className="absolute left-0 top-[42%] z-30 w-[19%] max-w-[88px] min-w-0 flex flex-col items-center gap-0.5 text-center cursor-pointer active:scale-95" aria-label="Underperforming Sector" title="Underperforming Sector">
+      {/* Original inward arrows: top performing on left, underperforming on right. */}
+      <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleTopPriority(); }} className="absolute left-0 top-[42%] z-30 w-[19%] max-w-[88px] min-w-0 flex flex-col items-center gap-0.5 text-center cursor-pointer active:scale-95" aria-label="Top Performing Sector" title="Top Performing Sector">
         <svg viewBox="0 0 64 32" className="w-full max-w-[54px] h-6 text-slate-500 dark:text-slate-300" fill="none" aria-hidden="true"><path d="M5 5C23 5 23 27 56 27" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/><path d="M47 19L57 27L47 30" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
-        <span className="text-[7px] sm:text-[8px] leading-[1.15] font-bold tracking-tight text-slate-600 dark:text-slate-300">Underperforming Sector</span>
-      </button>
-      <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleTopPriority(); }} className="absolute right-0 top-[42%] z-30 w-[19%] max-w-[88px] min-w-0 flex flex-col items-center gap-0.5 text-center cursor-pointer active:scale-95" aria-label="Top Performing Sector" title="Top Performing Sector">
-        <svg viewBox="0 0 64 32" className="w-full max-w-[54px] h-6" fill="none" aria-hidden="true"><path d="M59 5C41 5 41 27 8 27" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/><path d="M17 19L7 27L17 30" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
         <span className="text-[7px] sm:text-[8px] leading-[1.15] font-bold tracking-tight text-slate-600 dark:text-slate-300">Top Performing Sector</span>
+      </button>
+      <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleWeakPriority(); }} className="absolute right-0 top-[42%] z-30 w-[19%] max-w-[88px] min-w-0 flex flex-col items-center gap-0.5 text-center cursor-pointer active:scale-95" aria-label="Underperforming Sector" title="Underperforming Sector">
+        <svg viewBox="0 0 64 32" className="w-full max-w-[54px] h-6" fill="none" aria-hidden="true"><path d="M59 5C41 5 41 27 8 27" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/><path d="M17 19L7 27L17 30" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        <span className="text-[7px] sm:text-[8px] leading-[1.15] font-bold tracking-tight text-slate-600 dark:text-slate-300">Underperforming Sector</span>
       </button>
       {/* Central Continuous 3D Rotating Rocket Triangle Carousel */}
       <div
