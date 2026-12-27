@@ -3467,7 +3467,7 @@ export const Drawers: React.FC<DrawersProps> = ({
   const isMenuSheet = activeDrawer === 'menu';
 
   return (
-    <section className="absolute inset-x-0 top-[clamp(142px,18svh,160px)] bottom-0 z-50 w-full min-h-0 flex flex-col animate-fade-in">
+    <section className="absolute inset-x-0 top-[clamp(168px,24svh,188px)] bottom-0 z-50 w-full min-h-0 flex flex-col animate-fade-in">
       <div
         className={`w-full h-full max-h-none max-w-none rounded-none border-0 shadow-none flex flex-col overflow-hidden ${
           isDark
