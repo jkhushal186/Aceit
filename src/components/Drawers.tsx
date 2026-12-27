@@ -495,7 +495,7 @@ export const Drawers: React.FC<DrawersProps> = ({
     <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
       {(
         [
-          { key: 'marketCap', label: 'Size' },
+          { key: 'marketCap', label: 'Mkt Cap' },
           { key: 'changePercent', label: '% Chg' },
           { key: 'price', label: 'Price' },
           { key: 'volume', label: 'Vol' },
