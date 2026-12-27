@@ -579,7 +579,7 @@ export const Drawers: React.FC<DrawersProps> = ({
                 <span className={`text-[11px] leading-none font-extrabold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{item.symbol}</span>
                 {isFiveXEligible(item) && <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>}
               </div>
-              <div className={`mt-1 text-[8.5px] leading-tight opacity-75 whitespace-normal break-words line-clamp-2 ${isDark ? 'text-slate-300' : 'text-[#667085]'}`} title={item.name}>{item.name}</div>
+              <div className={`mt-1 text-[8.5px] leading-tight opacity-75 whitespace-normal break-words ${isDark ? 'text-slate-300' : 'text-[#667085]'}`} title={item.name}>{item.name}</div>
             </div>
             <svg className="w-[26px] sm:w-9 h-4 shrink-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
               {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={isUp ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
