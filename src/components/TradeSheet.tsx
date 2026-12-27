@@ -899,12 +899,12 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
                       return (
                         <div
                           key={item.id}
-                          className="w-full min-h-[58px] grid grid-cols-[minmax(0,1fr)_26px_30px] items-center gap-1.5 px-2.5 py-2"
+                          className="w-full min-h-[58px] grid grid-cols-[minmax(0,1fr)_26px_30px] items-center gap-1 px-1.5 py-2"
                         >
                           <button
                             type="button"
                             onClick={() => onSelectInstrument?.(item)}
-                            className="min-w-0 w-full grid grid-cols-[34px_minmax(0,1fr)_minmax(42px,16%)_minmax(92px,28%)] items-center gap-2 text-left cursor-pointer"
+                            className="min-w-0 w-full grid grid-cols-[32px_minmax(0,1fr)_minmax(36px,14%)_minmax(84px,25%)] items-center gap-1 text-left cursor-pointer"
                           >
                             <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={up} />
                             <div className="min-w-0">
