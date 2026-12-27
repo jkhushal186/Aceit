@@ -566,7 +566,7 @@ export const Drawers: React.FC<DrawersProps> = ({
           type="button"
           onClick={openItem}
           disabled={!canOpen}
-          className="min-w-0 w-full grid grid-cols-[40px_minmax(0,1.3fr)_minmax(34px,0.65fr)_minmax(82px,1fr)] items-center gap-1.5 text-left cursor-pointer disabled:opacity-60"
+          className="min-w-0 w-full grid grid-cols-[40px_minmax(0,1.2fr)_minmax(40px,0.75fr)_minmax(88px,1fr)] items-center gap-2.5 text-left cursor-pointer disabled:opacity-60"
         >
           <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={isUp} />
           <div className="min-w-0">
@@ -576,7 +576,7 @@ export const Drawers: React.FC<DrawersProps> = ({
             </div>
             <div className={`mt-1 min-w-0 w-full text-[8px] leading-[1.15] opacity-75 whitespace-normal break-all line-clamp-2 overflow-hidden ${isDark ? 'text-slate-300' : 'text-[#667085]'}`} title={item.name}>{item.name}</div>
           </div>
-          <svg className="w-full h-5 min-w-0 translate-x-1 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
+          <svg className="w-full h-5 min-w-0 translate-x-2 px-1 overflow-hidden opacity-90" viewBox="0 0 36 16" aria-hidden="true">
             {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={isUp ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
           </svg>
           <div className="min-w-0 flex flex-col items-end text-right font-mono tabular-nums">
