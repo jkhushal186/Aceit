@@ -935,6 +935,7 @@ export default function App() {
           allInstruments={assetInstruments}
           allSectors={[...activeSectors.top, ...activeSectors.weak]}
           isWatched={watchlistIds.includes(selectedInstrument.id)}
+          watchlistIds={watchlistIds}
           onToggleWatch={handleToggleWatch}
           fundsBalance={fundsBalance}
           onSelectInstrument={(inst) => handleOpenInstrument(inst.id)}
