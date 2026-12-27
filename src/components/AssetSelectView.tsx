@@ -450,7 +450,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                 }`}
               >
                 <HandCoins className="w-7 h-7 stroke-[1.9]" />
-                <span className="text-[6.2px] font-black tracking-[0.1em] uppercase mt-1 leading-none">
+                <span className="whitespace-nowrap text-[5.6px] font-black tracking-[0.045em] uppercase mt-1 leading-none">
                   LIABILITIES
                 </span>
               </motion.div>
