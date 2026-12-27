@@ -585,7 +585,7 @@ export const Drawers: React.FC<DrawersProps> = ({
               {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={isUp ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
             </svg>
           </div>
-          <div className="flex-none w-[34%] min-w-[84px] max-w-[132px] flex-col items-end text-right font-mono tabular-nums">
+          <div className="flex flex-none w-[34%] min-w-[84px] max-w-[132px] flex-col items-end text-right font-mono tabular-nums">
             <span className={`text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{canOpen ? `${item.currency}${item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</span>
             {showMarketCap ? (
               <span className={`mt-0.5 text-[8px] sm:text-[9px] font-semibold whitespace-nowrap ${isDark ? 'text-slate-400' : 'text-[#667085]'}`}>Mkt Cap {formatMarketCap(item)}</span>
