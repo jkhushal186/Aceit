@@ -121,7 +121,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
 
     const chart = createChart(el, {
       width: el.clientWidth || 320,
-      height,
+      height: el.clientHeight || height,
       layout: {
         background: { type: ColorType.Solid, color: isDark ? '#0B1220' : '#FFFFFF' },
         textColor: isDark ? '#94A3B8' : '#64748B',
@@ -161,7 +161,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
       },
       rightPriceScale: {
         borderVisible: false,
-        minimumWidth: compactPriceScale ? 28 : 38,
+        minimumWidth: compactPriceScale ? 48 : 62,
         scaleMargins: { top: 0.12, bottom: 0.22 },
         entireTextOnly: true,
       },
@@ -238,10 +238,10 @@ export const LiveChart: React.FC<LiveChartProps> = ({
     });
 
     const ro = new ResizeObserver((entries) => {
-      const width = Math.floor(entries[0]?.contentRect.width || 0);
-      if (width > 0) {
-        chart.applyOptions({ width });
-      }
+      const rect = entries[0]?.contentRect;
+      const width = Math.floor(rect?.width || 0);
+      const nextHeight = Math.floor(rect?.height || 0);
+      if (width > 0 && nextHeight > 0) chart.applyOptions({ width, height: nextHeight });
     });
     ro.observe(el);
 
@@ -418,7 +418,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
         </div>
       )}
 
-      <div ref={containerRef} className="w-full" style={{ height }} />
+      <div ref={containerRef} className="w-full min-w-0" style={{ height }} />
     </div>
   );
 };
