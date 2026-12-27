@@ -942,7 +942,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 { key: 'price', label: 'Price' },
                 { key: 'changePercent', label: '% Chg' },
                 { key: 'volume', label: 'Volume' },
-                { key: 'marketCap', label: 'Mkt Cap' },
+                { key: 'marketCap', label: 'Size' },
               ] as { key: SortKey; label: string }[]
             ).map((s) => {
               const active = idxSortKey === s.key;
@@ -1023,7 +1023,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           {item.currency}{item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                         {idxSortKey === 'marketCap' ? (
-                          <span className="mt-0.5 text-[8px] sm:text-[9px] font-semibold opacity-65 whitespace-nowrap">Mkt Cap {mcap}</span>
+                          <span className="mt-0.5 text-[8px] sm:text-[9px] font-semibold opacity-65 whitespace-nowrap">{mcap}</span>
                         ) : (
                           <span className="mt-0.5 flex items-center justify-end gap-1.5 whitespace-nowrap">
                             <span className={`text-[8px] sm:text-[10px] font-extrabold ${up ? 'text-emerald-600' : 'text-rose-600'}`}>{up ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
@@ -1068,7 +1068,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <button
           type="button"
           onClick={() => onOpenDrawer('events')}
-          className={`absolute left-[6px] top-[10px] z-20 flex flex-col items-center justify-center rounded-[22px] pl-2 pr-2.5 py-1.5 min-h-[50px] w-[78px] border hover:translate-x-0.5 active:scale-95 transition-all cursor-pointer overflow-hidden group ${
+          className={`absolute left-0 top-[10px] z-20 flex flex-col items-center justify-center rounded-r-[22px] rounded-l-none pl-2 pr-2.5 py-1.5 min-h-[50px] w-[78px] border border-l-0 hover:translate-x-0.5 active:scale-95 transition-all cursor-pointer overflow-hidden group ${
             isDark
               ? 'bg-[#151C2A]/90 backdrop-blur-md border-white/12 shadow-[0_8px_20px_rgba(0,0,0,0.45)]'
               : 'bg-gradient-to-b from-white via-[#FEFEFB] to-[#F3F3EC] border-white shadow-[0_6px_16px_rgba(13,14,18,0.12),inset_0_1.5px_0_rgba(255,255,255,0.95),inset_0_-2px_4px_rgba(0,0,0,0.04)]'
@@ -1463,10 +1463,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         }
                       : undefined
                   }
-                  className={`relative w-[58px] h-[52px] rounded-[16px] active:scale-92 border backdrop-blur-2xl flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none shadow-[0_10px_24px_rgba(13,14,18,0.24),inset_0_2px_0_rgba(255,255,255,0.98),inset_0_-3px_5px_rgba(30,41,59,0.24)] ${
+                  className={`relative w-[58px] h-[52px] rounded-[18px] active:scale-92 border backdrop-blur-2xl flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none shadow-[0_10px_24px_rgba(13,14,18,0.19),inset_0_1.5px_0_rgba(255,255,255,0.98),inset_0_-2px_4px_rgba(110,100,82,0.16)] ${
                     gridBtnColor
-                      ? 'border-white/75'
-                      : 'bg-[linear-gradient(145deg,#FFFFFF_0%,#DCE3EA_18%,#9AA7B7_38%,#657386_52%,#D8E0E8_72%,#FFFFFF_100%)] border-[#E8EDF3] hover:brightness-110'
+                      ? 'border-white/65'
+                      : isDark
+                      ? 'bg-slate-100/10 border-white/25'
+                      : 'bg-[linear-gradient(145deg,#FFFFFF_0%,#F0EEE7_38%,#DCD8CB_58%,#FFFFFF_100%)] hover:brightness-105 border-white'
                   }`}
                   aria-label="Open trading tools fan menu (long press to change color)"
                   title="Tap for tools · Long-press to change color"
@@ -1476,11 +1478,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   {!isDark && <span className="pointer-events-none absolute inset-x-2 bottom-2 h-px bg-gradient-to-r from-transparent via-[#A9A18F]/35 to-transparent" />}
                   <svg
                     viewBox="0 0 28 28"
-                    className="relative z-10 w-[24px] h-[24px] group-hover:scale-105 transition-transform"
+                    className="relative z-10 w-[22px] h-[22px] group-hover:scale-105 transition-transform"
                     fill={
                       gridBtnColor
                         ? getContrastColor(gridBtnColor)
-                        : '#263342'
+                        : isDark
+                        ? '#F8FAFC'
+                        : '#111216'
                     }
                   >
                     <rect x="4.5" y="4.5" width="7.8" height="7.8" rx="3.2" />
@@ -1515,9 +1519,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         ) : (
           /* Enhanced Interactive 5-Petal Radial Fan with Single Non-Overlapping Label on Hover */
-          <div className="relative w-full flex flex-col items-center justify-end pb-0.5 select-none" style={{ height: "clamp(116px, 22svh, 160px)" }}>
+          <div className="absolute left-0 right-0 top-[190px] z-50 w-full flex flex-col items-center justify-end pb-0.5 select-none pointer-events-none" style={{ height: "clamp(116px, 22svh, 160px)" }}>
             <div
-              className="relative" style={{ width: "min(348px, calc(100vw - 24px))", aspectRatio: "348 / 156" }}
+              className="relative pointer-events-auto" style={{ width: "min(348px, calc(100vw - 24px))", aspectRatio: "348 / 156" }}
               onMouseLeave={() => setSelectedFanId(null)}
             >
               {fanItems.map(({ id, label, shortLabel, angle, delayMs, tint, accentRing, Icon }) => {
