@@ -1243,7 +1243,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
         </div>
 
         {/* Sticky Bottom Trade Bar with Intraday 5x Margin & Optional SL/TP */}
-        <div className="relative px-4 pt-1.5 pb-3.5 bg-white border-t border-[#E5E7EB] shrink-0 space-y-2 shadow-[0_-4px_18px_rgba(15,23,42,0.05)]">
+        <div className="relative px-4 pt-1.5 pb-8 bg-white border-t border-[#E5E7EB] shrink-0 space-y-2 shadow-[0_-4px_18px_rgba(15,23,42,0.05)]">
           <button type="button" onClick={() => setTradeBarOpen((open) => !open)} className="absolute bottom-1 left-1/2 -translate-x-1/2 z-10 flex h-5 w-12 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 active:scale-95 cursor-pointer" aria-label={tradeBarOpen ? "Collapse buy and sell panel" : "Expand buy and sell panel"} title={tradeBarOpen ? "Collapse trade panel" : "Expand trade panel"}>
             <ChevronDown className={`h-4 w-4 stroke-[2.8] transition-transform ${tradeBarOpen ? "" : "rotate-180"}`} />
           </button>
