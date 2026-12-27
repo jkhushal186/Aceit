@@ -1021,7 +1021,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             {isFiveXEligible(item) && <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>}
                           </div>
                           <div
-                            className="mt-1 text-[8.5px] sm:text-[9.5px] leading-tight opacity-75 whitespace-normal break-words line-clamp-2"
+                            className="mt-1 text-[8.5px] sm:text-[9.5px] leading-tight opacity-75 whitespace-normal break-words"
                             title={item.name}
                           >
                             {item.name}
