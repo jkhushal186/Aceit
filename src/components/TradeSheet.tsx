@@ -905,12 +905,12 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
                           <button
                             type="button"
                             onClick={() => onSelectInstrument?.(item)}
-                            className="min-w-0 w-full grid grid-cols-[36px_minmax(0,1fr)_minmax(30px,12%)_minmax(76px,24%)] items-center gap-1 text-left cursor-pointer"
+                            className="min-w-0 w-full grid grid-cols-[40px_minmax(0,1.5fr)_minmax(24px,0.45fr)_minmax(72px,1fr)] items-center gap-1 text-left cursor-pointer"
                           >
                             <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={up} />
                             <div className="min-w-0">
                               <div className="text-[11px] leading-none font-extrabold whitespace-nowrap text-[#111827]">{item.symbol}</div>
-                              <div className="mt-1 text-[8.5px] leading-tight text-[#667085] whitespace-normal break-words" title={item.name}>{item.name}</div>
+                              <div className="mt-1 min-w-0 w-full text-[8px] leading-[1.15] text-[#667085] whitespace-normal break-all line-clamp-2 overflow-hidden" title={item.name}>{item.name}</div>
                             </div>
                             <svg className="w-full h-5 min-w-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
                               {points && <polyline points={points} fill="none" stroke={up ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
