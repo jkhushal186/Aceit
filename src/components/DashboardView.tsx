@@ -796,7 +796,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               : 'bg-white border-[#E8EAF0] text-[#101828]'
           }`}
         >
-          <button type="button" onClick={() => setIndexPanelCollapsed((v) => !v)} aria-label={indexPanelCollapsed ? "Expand index overview" : "Collapse index overview"} title={indexPanelCollapsed ? "Expand panel" : "Collapse panel"} className={`sticky top-0 z-40 self-center -mb-2 w-9 h-4 rounded-b-lg flex items-center justify-center border border-t-0 ${isDark ? 'bg-[#0F1522] border-white/15 text-slate-300' : 'bg-white border-[#E8EAF0] text-slate-500'}`}><ChevronDown className={`w-3 h-3 transition-transform ${indexPanelCollapsed ? "rotate-180" : "rotate-0"}`} /></button>
           <div className={`sticky top-0 z-30 px-3 pt-2 pb-2 border-b shrink-0 ${isDark ? 'bg-[#0F1522] border-white/10' : 'bg-white border-[#E8EAF0]'}`}>
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0 flex-1">
@@ -1108,7 +1107,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <button
           type="button"
           onClick={() => onOpenDrawer('watchlist')}
-          className={`absolute right-0 top-[14px] z-20 h-[48px] flex items-center gap-2 rounded-l-[18px] pl-2.5 pr-4 backdrop-blur-xl border border-r-0 hover:-translate-x-1 active:scale-96 transition-all duration-200 cursor-pointer overflow-hidden group ${
+          className={`absolute right-0 top-[14px] z-20 h-[48px] flex items-center gap-2 rounded-l-md pl-2.5 pr-4 backdrop-blur-xl border border-r-0 hover:-translate-x-1 active:scale-96 transition-all duration-200 cursor-pointer overflow-hidden group ${
             isDark
               ? 'bg-[#151C2A]/90 border-white/12 shadow-[0_8px_22px_rgba(0,0,0,0.45)] hover:bg-[#1B2436]'
               : 'bg-[linear-gradient(145deg,rgba(255,255,255,0.98),rgba(232,229,218,0.88)_48%,rgba(255,255,255,0.96))] border-white shadow-[0_10px_26px_rgba(13,14,18,0.16),inset_0_1.5px_0_rgba(255,255,255,1),inset_0_-2px_4px_rgba(120,113,98,0.16)] hover:brightness-105'
@@ -1470,12 +1469,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         }
                       : undefined
                   }
-                  className={`relative w-[58px] h-[52px] rounded-[18px] active:scale-92 border backdrop-blur-2xl flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none shadow-[0_10px_24px_rgba(13,14,18,0.19),inset_0_1.5px_0_rgba(255,255,255,0.98),inset_0_-2px_4px_rgba(110,100,82,0.16)] ${
+                  className={`relative w-[58px] h-[52px] rounded-[16px] active:scale-92 border backdrop-blur-2xl flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none shadow-[0_10px_24px_rgba(13,14,18,0.24),inset_0_2px_0_rgba(255,255,255,0.98),inset_0_-3px_5px_rgba(30,41,59,0.24)] ${
                     gridBtnColor
-                      ? 'border-white/65'
-                      : isDark
-                      ? 'bg-slate-100/10 border-white/25'
-                      : 'bg-[linear-gradient(145deg,#FFFFFF_0%,#F0EEE7_38%,#DCD8CB_58%,#FFFFFF_100%)] hover:brightness-105 border-white'
+                      ? 'border-white/75'
+                      : 'bg-[linear-gradient(145deg,#FFFFFF_0%,#DCE3EA_18%,#9AA7B7_38%,#657386_52%,#D8E0E8_72%,#FFFFFF_100%)] border-[#E8EDF3] hover:brightness-110'
                   }`}
                   aria-label="Open trading tools fan menu (long press to change color)"
                   title="Tap for tools · Long-press to change color"
@@ -1485,13 +1482,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   {!isDark && <span className="pointer-events-none absolute inset-x-2 bottom-2 h-px bg-gradient-to-r from-transparent via-[#A9A18F]/35 to-transparent" />}
                   <svg
                     viewBox="0 0 28 28"
-                    className="relative z-10 w-[22px] h-[22px] group-hover:scale-105 transition-transform"
+                    className="relative z-10 w-[24px] h-[24px] group-hover:scale-105 transition-transform"
                     fill={
                       gridBtnColor
                         ? getContrastColor(gridBtnColor)
-                        : isDark
-                        ? '#F8FAFC'
-                        : '#111216'
+                        : '#263342'
                     }
                   >
                     <rect x="4.5" y="4.5" width="7.8" height="7.8" rx="3.2" />
