@@ -790,7 +790,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Full-screen Index Constituents Panel (Stocks ONLY) */}
       {expandedIndex && (
         <div
-          className={`absolute z-20 left-2.5 right-2.5 top-[178px] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-y-auto overflow-x-hidden animate-fade-in backdrop-blur-md ${
+          className={`absolute z-20 left-2.5 right-2.5 top-[178px] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-hidden animate-fade-in backdrop-blur-md ${
             isDark
               ? 'bg-[#0F1522] border-white/12 text-slate-100'
               : 'bg-white border-[#E8EAF0] text-[#101828]'
@@ -861,8 +861,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span className="opacity-65">{row.callOi}</span><div className="flex flex-col items-center gap-1"><b className="text-emerald-600">{expandedIndex.currency}{row.callLtp.toFixed(1)}</b><div className="flex gap-1"><button onClick={() => onQuickTrade(expandedIndex.id,'BUY',25)} className="rounded bg-emerald-600 px-1.5 py-0.5 text-[8px] text-white">Buy</button><button onClick={() => onQuickTrade(expandedIndex.id,'SELL',25)} className="rounded bg-rose-600 px-1.5 py-0.5 text-[8px] text-white">Sell</button></div></div><b>{row.strike}</b><div className="flex flex-col items-center gap-1"><b className="text-rose-600">{expandedIndex.currency}{row.putLtp.toFixed(1)}</b><div className="flex gap-1"><button onClick={() => onQuickTrade(expandedIndex.id,'BUY',25)} className="rounded bg-emerald-600 px-1.5 py-0.5 text-[8px] text-white">Buy</button><button onClick={() => onQuickTrade(expandedIndex.id,'SELL',25)} className="rounded bg-rose-600 px-1.5 py-0.5 text-[8px] text-white">Sell</button></div></div><span className="opacity-65">{row.putOi}</span>
             </div>)}
           </section>}
-          <div className="flex flex-col min-w-0 shrink-0 overflow-visible">
-            <div className="flex flex-col min-w-0 overflow-visible">
+          <div className="flex flex-1 min-h-0 min-w-0 flex-col overflow-hidden">
+            <div className="flex flex-1 min-h-0 min-w-0 flex-col overflow-hidden">
           {/* Live Market Breadth + Filter Chips (no search field) */}
           <div
             className={`px-3 pt-2 pb-1.5 space-y-1.5 border-b shrink-0 ${
@@ -983,7 +983,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
           {/* Full-Height Scrollable Constituent List with Ultra-Thin 4px Scrollbar */}
           <div
-            className={`flex-none overflow-visible divide-y pr-0.5 ${
+            className={`flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y pr-0.5 ${
               isDark
                 ? 'thin-scrollbar-dark divide-white/6'
                 : 'thin-scrollbar divide-black/[0.05]'
@@ -1006,14 +1006,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className={`w-full min-h-[54px] flex items-center gap-1.5 px-3 py-2.5 border-b ${isDark ? 'border-white/[0.06]' : 'border-black/[0.05]'}`}
+                    className={`w-full min-h-[58px] grid grid-cols-[minmax(0,1fr)_minmax(84px,34%)_26px_30px] items-center gap-1 px-2.5 py-2 border-b ${isDark ? 'border-white/[0.06]' : 'border-black/[0.05]'}`}
                   >
                     <button
                       type="button"
                       onClick={openItem}
-                      className="flex flex-1 min-w-0 items-center gap-2 text-left cursor-pointer"
+                      className="col-span-2 flex min-w-0 w-full items-center gap-1.5 text-left cursor-pointer"
                     >
-                      <div className="flex flex-[1_1_0%] min-w-0 items-center gap-1 pr-0.5">
+                      <div className="flex flex-1 min-w-0 items-center gap-1 pr-0.5">
                         <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={up} />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1 min-w-0">
@@ -1021,8 +1021,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             {isFiveXEligible(item) && <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>}
                           </div>
                           <div
-                            className="mt-1 leading-tight opacity-75 whitespace-normal break-words line-clamp-2 tracking-[-0.045em]"
-                            style={{ fontSize: `${Math.max(6, Math.min(9, 145 / Math.max(item.name.length, 18) / 0.55))}px` }}
+                            className="mt-1 text-[8.5px] sm:text-[9.5px] leading-tight opacity-75 whitespace-normal break-words line-clamp-2"
                             title={item.name}
                           >
                             {item.name}
@@ -1032,7 +1031,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={up ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
                         </svg>
                       </div>
-                      <div className="flex flex-none w-[38%] min-w-[86px] max-w-[132px] flex-col items-end text-right font-mono tabular-nums">
+                      <div className="flex min-w-0 w-full flex-col items-end text-right font-mono tabular-nums">
                         <span className="text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap">
                           {item.currency}{item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
@@ -1049,7 +1048,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onToggleWatch?.(item.id)}
-                      className="w-5 sm:w-6 h-7 flex items-center justify-center rounded-md shrink-0 cursor-pointer"
+                      className="w-[26px] h-8 flex items-center justify-center rounded-lg shrink-0 cursor-pointer"
                       aria-label={isWatched ? `Remove ${item.name} from watchlist` : `Add ${item.name} to watchlist`}
                       title={isWatched ? 'Remove from watchlist' : 'Add to watchlist'}
                     >
@@ -1058,10 +1057,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={openItem}
-                      className="w-4 sm:w-5 h-7 flex items-center justify-center shrink-0 cursor-pointer"
+                      className={`w-[30px] h-8 flex items-center justify-center rounded-lg border shrink-0 cursor-pointer transition-colors ${isDark ? 'border-white/15 bg-white/[0.06] text-slate-200' : 'border-[#D0D5DD] bg-[#F8FAFC] text-[#344054]'}`}
                       aria-label={`Open ${item.name}`}
+                      title={`Open ${item.name}`}
                     >
-                      <ChevronRight className="w-3.5 h-3.5 opacity-55" />
+                      <ChevronRight className="w-4 h-4 opacity-90" />
                     </button>
                   </div>
                 );
