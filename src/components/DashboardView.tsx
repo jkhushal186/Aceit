@@ -1031,7 +1031,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={up ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
                         </svg>
                       </div>
-                      <div className="flex-none w-[34%] min-w-[84px] max-w-[132px] flex-col items-end text-right font-mono tabular-nums">
+                      <div className="flex flex-none w-[34%] min-w-[84px] max-w-[132px] flex-col items-end text-right font-mono tabular-nums">
                         <span className="text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap">
                           {item.currency}{item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
