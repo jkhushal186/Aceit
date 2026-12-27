@@ -355,7 +355,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
       >
 
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-2 border-b border-[#F1F3F5] shrink-0">
+        <div className="relative flex items-center justify-between px-4 py-2 border-b border-[#F1F3F5] shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="shrink-0">
               <StockCircleBadge
@@ -389,6 +389,9 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
             </div>
           </div>
 
+          <button type="button" onClick={onClose} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-6 rounded-full flex items-center justify-center text-[#475467] hover:bg-black/5 cursor-pointer" aria-label="Close trading panel" title="Close trading panel">
+            <ChevronDown className="w-4 h-4 stroke-[2.8]" />
+          </button>
           <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
@@ -895,24 +898,22 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
                       return (
                         <div
                           key={item.id}
-                          className="w-full min-h-[54px] grid grid-cols-[minmax(0,1fr)_minmax(84px,34%)_26px_30px] items-center gap-1 px-2.5 py-1.5"
+                          className="w-full min-h-[58px] grid grid-cols-[minmax(0,1fr)_26px_30px] items-center gap-1.5 px-2.5 py-2"
                         >
                           <button
                             type="button"
                             onClick={() => onSelectInstrument?.(item)}
-                            className="col-span-2 flex min-w-0 w-full items-center gap-1.5 text-left cursor-pointer"
+                            className="min-w-0 w-full grid grid-cols-[34px_minmax(0,1fr)_minmax(42px,16%)_minmax(92px,28%)] items-center gap-2 text-left cursor-pointer"
                           >
-                            <div className="flex flex-1 min-w-0 items-center gap-1 pr-0.5">
-                              <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={up} />
-                              <div className="min-w-0 flex-1">
-                                <div className="text-[11px] leading-none font-extrabold whitespace-nowrap text-[#111827]">{item.symbol}</div>
-                                <div className="mt-1 text-[8.5px] leading-tight text-[#667085] whitespace-normal break-words" title={item.name}>{item.name}</div>
-                              </div>
-                              <svg className="w-[26px] sm:w-9 h-4 shrink-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
-                                {points && <polyline points={points} fill="none" stroke={up ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
-                              </svg>
+                            <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={up} />
+                            <div className="min-w-0">
+                              <div className="text-[11px] leading-none font-extrabold whitespace-nowrap text-[#111827]">{item.symbol}</div>
+                              <div className="mt-1 text-[8.5px] leading-tight text-[#667085] whitespace-normal break-words" title={item.name}>{item.name}</div>
                             </div>
-                            <div className="flex flex-none w-[34%] min-w-[84px] max-w-[132px] flex-col items-end text-right font-mono tabular-nums">
+                            <svg className="w-full h-5 min-w-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
+                              {points && <polyline points={points} fill="none" stroke={up ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
+                            </svg>
+                            <div className="min-w-0 flex flex-col items-end text-right font-mono tabular-nums">
                               <span className="text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap text-[#111827]">{item.currency}{fmtPrice(item.price, item.price >= 1000 ? 1 : 2)}</span>
                               {idxConstSortKey === 'marketCap' ? (
                                 <span className="mt-0.5 text-[8px] sm:text-[9px] font-semibold whitespace-nowrap text-[#667085]">Mkt Cap {formatMarketCap(item)}</span>
