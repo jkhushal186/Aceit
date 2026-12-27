@@ -853,7 +853,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
                   <div className="flex items-center gap-1 px-2.5 py-1.5 overflow-x-auto no-scrollbar border-b border-[#F1F3F5] bg-[#F9FAFB]">
                     {(
                       [
-                        { key: 'marketCap', label: 'Mkt Cap' },
+                        { key: 'marketCap', label: 'Size' },
                         { key: 'changePercent', label: '% Chg' },
                         { key: 'price', label: 'Price' },
                         { key: 'volume', label: 'Vol' },
@@ -917,7 +917,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
                             <div className="min-w-0 flex flex-col items-end text-right font-mono tabular-nums">
                               <span className="text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap text-[#111827]">{item.currency}{fmtPrice(item.price, item.price >= 1000 ? 1 : 2)}</span>
                               {idxConstSortKey === 'marketCap' ? (
-                                <span className="mt-0.5 text-[8px] sm:text-[9px] font-semibold whitespace-nowrap text-[#667085]">Mkt Cap {formatMarketCap(item)}</span>
+                                <span className="mt-0.5 text-[8px] sm:text-[9px] font-semibold whitespace-nowrap text-[#667085]">{formatMarketCap(item)}</span>
                               ) : (
                                 <span className="mt-0.5 flex items-center justify-end gap-1.5 whitespace-nowrap">
                                   <span className={`text-[8px] sm:text-[10px] font-extrabold ${up ? 'text-emerald-600' : 'text-rose-600'}`}>{up ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
