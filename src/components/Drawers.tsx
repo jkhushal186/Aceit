@@ -612,7 +612,7 @@ export const Drawers: React.FC<DrawersProps> = ({
           type="button"
           onClick={openItem}
           disabled={!canOpen}
-          className={`w-[30px] h-8 flex items-center justify-center rounded-lg border shrink-0 cursor-pointer disabled:opacity-40 transition-colors ${isDark ? 'border-white/15 bg-white/[0.06] text-slate-200' : 'border-[#D0D5DD] bg-[#F8FAFC] text-[#344054]'}`}
+          className={`w-[30px] h-8 flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 transition-colors ${isDark ? 'text-slate-200' : 'text-[#344054]'}`}
           aria-label={`Open ${item.name}`}
           title={`Open ${item.name}`}
         >
