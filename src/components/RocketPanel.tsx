@@ -582,7 +582,8 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           <button
             type="button"
             onClick={() => !didDragRef.current && rotateToSlot(positionsSlideIdx, 1)}
-            className="pointer-events-auto absolute inset-0 flex flex-col items-center justify-end pb-[24%] px-3 text-center cursor-pointer active:scale-97 transition-transform"
+            className="pointer-events-auto absolute inset-0 overflow-hidden flex flex-col items-center justify-end pb-[24%] px-3 text-center cursor-pointer active:scale-97 transition-transform"
+            style={{ clipPath: "polygon(50% 1%, 3.1% 86.5%, 33.1% 74.2%, 50% 97.8%, 66.9% 74.2%, 96.9% 86.5%)" }}
             aria-label="Flip triangle to inspect open positions row-wise"
           >
             <span className="inline-flex items-center gap-1 px-2.5 py-[2px] rounded-full bg-black/30 backdrop-blur-xs text-white text-[8px] font-extrabold uppercase tracking-wider mb-1">
@@ -904,9 +905,6 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
     }
     return renderSectorTriangle(slide, faceKey, slotIdx);
   };
-
-  const activeIsWeak = activeSlide.kind === 'sector' && activeSlide.group === 'weak';
-  const activeIsTop = activeSlide.kind === 'sector' && activeSlide.group === 'top';
 
   return (
     <div className="relative w-full h-full flex items-end justify-center select-none min-h-0">
