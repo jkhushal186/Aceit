@@ -371,6 +371,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [expandedIndexId, setExpandedIndexId] = useState<string | null>(null);
   const [indexPanelCollapsed, setIndexPanelCollapsed] = useState(false);
+  const indexCirclesRef = useRef<HTMLDivElement>(null);
+  const [indexPanelTop, setIndexPanelTop] = useState(0);
   const [optionChainOpen, setOptionChainOpen] = useState(false);
   const [idxSortKey, setIdxSortKey] = useState<SortKey>('marketCap');
   const [idxSortDir, setIdxSortDir] = useState<SortDir>('desc');
@@ -379,13 +381,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [indexChartMode, setIndexChartMode] = useState<'candle' | 'line'>('line');
   const [liveIndexCandles, setLiveIndexCandles] = useState<CandlePoint[]>([]);
   const [indexChartLoading, setIndexChartLoading] = useState(false);
-  const [gridBtnColor, setGridBtnColor] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem(GRID_BTN_STORAGE_KEY) || '#E879A8';
-    } catch {
-      return '#E879A8';
-    }
-  });
+  const [gridBtnColor, setGridBtnColor] = useState<string | null>(null);
   const [gridColorOpen, setGridColorOpen] = useState(false);
   const longPressTimerRef = useRef<number | null>(null);
   const longPressFiredRef = useRef(false);
@@ -456,6 +452,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     setIndexPanelCollapsed(false);
     setIdxFilter('all');
   }, [activeAsset]);
+
+  useEffect(() => {
+    if (!expandedIndexId) return;
+    const node = indexCirclesRef.current;
+    if (!node) return;
+    const updatePanelTop = () => setIndexPanelTop(Math.round(node.getBoundingClientRect().bottom));
+    updatePanelTop();
+    const observer = new ResizeObserver(updatePanelTop);
+    observer.observe(node);
+    window.addEventListener('resize', updatePanelTop);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updatePanelTop);
+    };
+  }, [expandedIndexId, activeAsset]);
 
   useEffect(() => {
     if (!expandedIndexId) {
@@ -739,7 +750,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         {/* Stocks use index circles; Crypto uses only the five selected coin circles. */}
         {/* Circle taps open the selected market; only stock indices expand constituents. */}
-        <div className="w-full pt-4 pb-1.5">
+        <div ref={indexCirclesRef} className="w-full pt-4 pb-1.5">
           <div className="relative w-full max-w-[390px] mx-auto px-2">
             <div className="relative z-10 flex items-start gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory no-scrollbar px-1 pt-3 pb-2 touch-pan-x">
               {[...indices].sort((a, b) => ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(a.id) - ['idx-nifty50','idx-banknifty','idx-sensex','idx-finnifty','idx-midcap'].indexOf(b.id)).map((idx) => {
@@ -901,11 +912,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Full-screen Index Constituents Panel (Stocks ONLY) */}
       {expandedIndex && (
         <div
-          className={`absolute z-20 left-2.5 right-2.5 top-[clamp(204px,30svh,220px)] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-y-auto overscroll-contain animate-fade-in backdrop-blur-md ${
+          className={`absolute z-20 left-2.5 right-2.5 bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-y-auto overscroll-contain animate-fade-in backdrop-blur-md ${
             isDark
               ? 'bg-[#0F1522] border-white/12 text-slate-100'
               : 'bg-white border-[#E8EAF0] text-[#101828]'
           }`}
+          style={{ top: indexPanelTop || undefined }}
         >
           <div className={`sticky top-0 z-30 px-3 pt-2 pb-2 border-b shrink-0 ${isDark ? 'bg-[#0F1522] border-white/10' : 'bg-white border-[#E8EAF0]'}`}>
             <div className="flex items-center justify-between gap-2">
@@ -1365,9 +1377,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               >
                 Recently viewed
               </span>
-              <span className={`text-[11px] font-medium ${
-                isDark ? 'text-slate-300' : 'text-[#111216]'
-              }`}>Show all</span>
+              <button
+                type="button"
+                onClick={() => onOpenDrawer('allstocks')}
+                className={`text-[11px] font-medium cursor-pointer transition-colors ${
+                  isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'
+                }`}
+              >
+                Show All
+              </button>
             </div>
 
             {/* Clean transparent Recently viewed stock circles */}
@@ -1562,12 +1580,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         }
                       : undefined
                   }
-                  className={`relative w-[58px] h-[52px] rounded-[18px] active:scale-92 border backdrop-blur-2xl flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none shadow-[0_10px_24px_rgba(13,14,18,0.19),inset_0_1.5px_0_rgba(255,255,255,0.98),inset_0_-2px_4px_rgba(110,100,82,0.16)] ${
+                  className={`relative w-[58px] h-[52px] rounded-[16px] active:scale-92 border backdrop-blur-2xl flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none shadow-[0_10px_24px_rgba(13,14,18,0.24),inset_0_2px_0_rgba(255,255,255,0.98),inset_0_-3px_5px_rgba(30,41,59,0.24)] ${
                     gridBtnColor
-                      ? 'border-white/65'
-                      : isDark
-                      ? 'bg-slate-100/10 border-white/25'
-                      : 'bg-[linear-gradient(145deg,#FFFFFF_0%,#F0EEE7_38%,#DCD8CB_58%,#FFFFFF_100%)] hover:brightness-105 border-white'
+                      ? 'border-white/75'
+                      : 'bg-[linear-gradient(145deg,#FFFFFF_0%,#DCE3EA_18%,#9AA7B7_38%,#657386_52%,#D8E0E8_72%,#FFFFFF_100%)] border-[#E8EDF3] hover:brightness-110'
                   }`}
                   aria-label="Open trading tools fan menu (long press to change color)"
                   title="Tap for tools · Long-press to change color"
@@ -1577,13 +1593,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   {!isDark && <span className="pointer-events-none absolute inset-x-2 bottom-2 h-px bg-gradient-to-r from-transparent via-[#A9A18F]/35 to-transparent" />}
                   <svg
                     viewBox="0 0 28 28"
-                    className="relative z-10 w-[22px] h-[22px] group-hover:scale-105 transition-transform"
+                    className="relative z-10 w-[24px] h-[24px] group-hover:scale-105 transition-transform"
                     fill={
                       gridBtnColor
                         ? getContrastColor(gridBtnColor)
-                        : isDark
-                        ? '#F8FAFC'
-                        : '#111216'
+                        : '#263342'
                     }
                   >
                     <rect x="4.5" y="4.5" width="7.8" height="7.8" rx="3.2" />
