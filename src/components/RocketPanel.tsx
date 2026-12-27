@@ -883,15 +883,13 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
   return (
     <div className="relative w-full h-full flex items-end justify-center select-none min-h-0 overflow-visible">
       {/* Side sector controls stay outside the triangle silhouette. */}
-      <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleWeakPriority(); }} className="absolute left-0 top-[43%] z-30 w-[25%] max-w-[104px] min-w-0 flex flex-col items-center gap-1 text-center cursor-pointer active:scale-95" aria-label="Show underperforming sectors, worst first" title="Underperforming sectors">
-        <svg viewBox="0 0 64 30" className="w-[54px] h-6" fill="none" aria-hidden="true"><path d="M58 5C43 1 18 2 8 17" stroke="#DC2626" strokeWidth="2.8" strokeLinecap="round"/><path d="M8 17L8 8M8 17L17 15" stroke="#DC2626" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
-        <span className="text-[8px] sm:text-[9px] leading-tight font-extrabold tracking-tight text-[#B91C1C] dark:text-[#FCA5A5]">UNDERPERFORMING</span>
-        <span className="text-[7px] font-semibold text-[#7F1D1D] dark:text-[#FECACA]">Worst first</span>
+      <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleWeakPriority(); }} className="absolute left-0 top-[42%] z-30 w-[19%] max-w-[88px] min-w-0 flex flex-col items-center gap-0.5 text-center cursor-pointer active:scale-95" aria-label="Underperforming Sector" title="Underperforming Sector">
+        <svg viewBox="0 0 64 32" className="w-full max-w-[54px] h-6 text-slate-500 dark:text-slate-300" fill="none" aria-hidden="true"><path d="M5 5C23 5 23 27 56 27" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/><path d="M47 19L57 27L47 30" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        <span className="text-[7px] sm:text-[8px] leading-[1.15] font-bold tracking-tight text-slate-600 dark:text-slate-300">Underperforming Sector</span>
       </button>
-      <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleTopPriority(); }} className="absolute right-0 top-[43%] z-30 w-[25%] max-w-[104px] min-w-0 flex flex-col items-center gap-1 text-center cursor-pointer active:scale-95" aria-label="Show top performing sectors, best first" title="Top performing sectors">
-        <svg viewBox="0 0 64 30" className="w-[54px] h-6" fill="none" aria-hidden="true"><path d="M6 5C21 1 46 2 56 17" stroke="#16A34A" strokeWidth="2.8" strokeLinecap="round"/><path d="M56 17L47 15M56 17L56 8" stroke="#16A34A" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
-        <span className="text-[8px] sm:text-[9px] leading-tight font-extrabold tracking-tight text-[#047857] dark:text-[#86EFAC]">TOP PERFORMING</span>
-        <span className="text-[7px] font-semibold text-[#065F46] dark:text-[#BBF7D0]">Best first</span>
+      <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleTopPriority(); }} className="absolute right-0 top-[42%] z-30 w-[19%] max-w-[88px] min-w-0 flex flex-col items-center gap-0.5 text-center cursor-pointer active:scale-95" aria-label="Top Performing Sector" title="Top Performing Sector">
+        <svg viewBox="0 0 64 32" className="w-full max-w-[54px] h-6" fill="none" aria-hidden="true"><path d="M59 5C41 5 41 27 8 27" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/><path d="M17 19L7 27L17 30" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        <span className="text-[7px] sm:text-[8px] leading-[1.15] font-bold tracking-tight text-slate-600 dark:text-slate-300">Top Performing Sector</span>
       </button>
       {/* Central Continuous 3D Rotating Rocket Triangle Carousel */}
       <div
@@ -908,7 +906,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           />
         )}
 
-        <div className="animate-rocket-hover relative h-full w-full max-w-full flex items-end justify-center pb-1 mb-0">
+        <div className="animate-rocket-hover relative h-full max-h-full w-[min(62%,360px)] aspect-[320/356] shrink-0 flex items-end justify-center pb-1 mb-0">
           {/* Volumetric billowing smoke plume directly below triangle base (pure cool mist, NO fire) */}
           <div
             className={`pointer-events-none absolute left-1/2 bottom-1 -translate-x-1/2 w-44 h-20 z-0 transition-transform duration-300 ${
