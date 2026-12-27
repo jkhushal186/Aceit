@@ -481,6 +481,8 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
       },
       rightPriceScale: {
         borderColor: theme.border,
+        minimumWidth: 58,
+        entireTextOnly: true,
         mode: hasCompare
           ? PriceScaleMode.Percentage
           : logScale
@@ -1288,7 +1290,7 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
         )}
 
         {/* Primary Hardware-Accelerated Canvas Chart */}
-        <div ref={mainContainerRef} className="flex-1 w-full min-h-0" />
+        <div ref={mainContainerRef} className="flex-1 w-full min-w-0 min-h-0 overflow-hidden" />
 
         {/* Optional RSI(14) Sub-Pane */}
         {showRsi && (
@@ -1299,7 +1301,7 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
             <div className="pointer-events-none absolute left-2 top-1 z-10 text-[9.5px] font-mono font-bold text-purple-400">
               RSI (14)
             </div>
-            <div ref={rsiContainerRef} className="w-full h-full" />
+            <div ref={rsiContainerRef} className="w-full min-w-0 h-full overflow-hidden" />
           </div>
         )}
 
@@ -1312,7 +1314,7 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
             <div className="pointer-events-none absolute left-2 top-1 z-10 text-[9.5px] font-mono font-bold text-sky-400">
               MACD (12, 26, 9)
             </div>
-            <div ref={macdContainerRef} className="w-full h-full" />
+            <div ref={macdContainerRef} className="w-full min-w-0 h-full overflow-hidden" />
           </div>
         )}
       </div>
