@@ -804,7 +804,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <button type="button" onClick={() => onOpenInstrument(expandedIndex.id)} className="h-8 px-3 rounded-lg bg-gradient-to-br from-[#0B8D61] to-[#047857] text-white text-[10px] font-extrabold shadow-[0_3px_9px_rgba(5,150,105,0.22)] active:scale-[0.97]">Trade</button>
+                <button type="button" onClick={() => onOpenInstrument(expandedIndex.id)} className="h-9 min-w-[76px] px-4 rounded-lg bg-gradient-to-br from-[#0B8D61] to-[#047857] text-white text-[11px] font-extrabold shadow-[0_3px_9px_rgba(5,150,105,0.22)] active:scale-[0.97]">Trade</button>
                 <button type="button" onClick={() => setOptionChainOpen(v => !v)} className={`text-[9px] font-bold whitespace-nowrap ${optionChainOpen ? 'text-emerald-600' : isDark ? 'text-slate-300' : 'text-slate-600'}`}>{optionChainOpen ? 'Hide chain' : 'Option Chain'}</button>
                 <button type="button" onClick={() => { setExpandedIndexId(null); setOptionChainOpen(false); }} className={`text-[9px] font-bold ${isDark ? 'text-slate-300' : 'text-slate-500'}`} aria-label="Close index overview">Close</button>
               </div>
@@ -1005,7 +1005,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={openItem}
-                      className="min-w-0 w-full grid grid-cols-[36px_minmax(0,1fr)_minmax(30px,12%)_minmax(76px,24%)] items-center gap-1 text-left cursor-pointer"
+                      className="min-w-0 w-full grid grid-cols-[40px_minmax(0,1.5fr)_minmax(24px,0.45fr)_minmax(72px,1fr)] items-center gap-1 text-left cursor-pointer"
                     >
                       <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={up} />
                       <div className="min-w-0">
@@ -1013,7 +1013,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           <span className="text-[11px] leading-none font-extrabold whitespace-nowrap">{item.symbol}</span>
                           {isFiveXEligible(item) && <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>}
                         </div>
-                        <div className="mt-1 min-w-0 max-w-full text-[8.5px] sm:text-[9.5px] leading-tight opacity-75 line-clamp-2 break-words" title={item.name}>{item.name}</div>
+                        <div className="mt-1 min-w-0 w-full max-w-full text-[8px] sm:text-[9px] leading-[1.15] opacity-75 line-clamp-2 break-all overflow-hidden" title={item.name}>{item.name}</div>
                       </div>
                       <svg className="w-full h-5 min-w-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
                         {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={up ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
@@ -1068,7 +1068,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <button
           type="button"
           onClick={() => onOpenDrawer('events')}
-          className={`absolute left-0 top-[10px] z-20 flex flex-col items-center justify-center rounded-r-[26px] pl-3 pr-3.5 py-1.5 min-h-[54px] w-[90px] border border-l-0 hover:translate-x-0.5 active:scale-95 transition-all cursor-pointer overflow-hidden group ${
+          className={`absolute left-[6px] top-[10px] z-20 flex flex-col items-center justify-center rounded-[22px] pl-2 pr-2.5 py-1.5 min-h-[50px] w-[78px] border hover:translate-x-0.5 active:scale-95 transition-all cursor-pointer overflow-hidden group ${
             isDark
               ? 'bg-[#151C2A]/90 backdrop-blur-md border-white/12 shadow-[0_8px_20px_rgba(0,0,0,0.45)]'
               : 'bg-gradient-to-b from-white via-[#FEFEFB] to-[#F3F3EC] border-white shadow-[0_6px_16px_rgba(13,14,18,0.12),inset_0_1.5px_0_rgba(255,255,255,0.95),inset_0_-2px_4px_rgba(0,0,0,0.04)]'
@@ -1463,10 +1463,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         }
                       : undefined
                   }
-                  className={`relative w-[62px] h-[56px] rounded-[15px] active:scale-92 border-2 backdrop-blur-2xl flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none shadow-[0_12px_26px_rgba(13,14,18,0.34),inset_0_2px_0_rgba(255,255,255,1),inset_0_-4px_7px_rgba(15,23,42,0.38)] ${
+                  className={`relative w-[58px] h-[52px] rounded-[16px] active:scale-92 border backdrop-blur-2xl flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none shadow-[0_10px_24px_rgba(13,14,18,0.24),inset_0_2px_0_rgba(255,255,255,0.98),inset_0_-3px_5px_rgba(30,41,59,0.24)] ${
                     gridBtnColor
                       ? 'border-white/75'
-                      : 'bg-[linear-gradient(145deg,#FFFFFF_0%,#CBD5E1_16%,#718096_38%,#334155_52%,#AAB7C7_74%,#F8FAFC_100%)] border-[#F8FAFC] hover:brightness-110'
+                      : 'bg-[linear-gradient(145deg,#FFFFFF_0%,#DCE3EA_18%,#9AA7B7_38%,#657386_52%,#D8E0E8_72%,#FFFFFF_100%)] border-[#E8EDF3] hover:brightness-110'
                   }`}
                   aria-label="Open trading tools fan menu (long press to change color)"
                   title="Tap for tools · Long-press to change color"
@@ -1476,7 +1476,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   {!isDark && <span className="pointer-events-none absolute inset-x-2 bottom-2 h-px bg-gradient-to-r from-transparent via-[#A9A18F]/35 to-transparent" />}
                   <svg
                     viewBox="0 0 28 28"
-                    className="relative z-10 w-[28px] h-[28px] group-hover:scale-105 transition-transform drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]"
+                    className="relative z-10 w-[24px] h-[24px] group-hover:scale-105 transition-transform"
                     fill={
                       gridBtnColor
                         ? getContrastColor(gridBtnColor)
