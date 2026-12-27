@@ -2595,7 +2595,7 @@ export const Drawers: React.FC<DrawersProps> = ({
                 {drilledSector ? (
                   <>
                     <button type="button" onClick={() => setScreenerSectorId(null)} className="text-[11px] font-bold text-[#0F766E]">‹ All Sectors</button>
-                    <div className="rounded-xl bg-white border border-black/8 px-3 py-2 text-[12px] font-extrabold">{drilledSector.name} · {sectorMembers.length} assets</div>
+                    <div className="rounded-xl bg-white border border-black/8 px-3 py-2 text-[12px] font-extrabold">{drilledSector.name}</div>
                     {sectorMembers.map((item) => renderInstrumentRow(item, true))}
                   </>
                 ) : sortedSectors.map((sec) => (
@@ -3467,7 +3467,7 @@ export const Drawers: React.FC<DrawersProps> = ({
   const isMenuSheet = activeDrawer === 'menu';
 
   return (
-    <section className="fixed inset-0 z-50 w-full h-[100dvh] min-h-0 flex flex-col animate-fade-in">
+    <section className="absolute inset-x-0 top-[clamp(142px,18svh,160px)] bottom-0 z-50 w-full min-h-0 flex flex-col animate-fade-in">
       <div
         className={`w-full h-full max-h-none max-w-none rounded-none border-0 shadow-none flex flex-col overflow-hidden ${
           isDark
