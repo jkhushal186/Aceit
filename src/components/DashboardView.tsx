@@ -1005,7 +1005,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={openItem}
-                      className="min-w-0 w-full grid grid-cols-[32px_minmax(0,1fr)_minmax(36px,14%)_minmax(84px,25%)] items-center gap-1 text-left cursor-pointer"
+                      className="min-w-0 w-full grid grid-cols-[36px_minmax(0,1fr)_minmax(30px,12%)_minmax(76px,24%)] items-center gap-1 text-left cursor-pointer"
                     >
                       <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={up} />
                       <div className="min-w-0">
@@ -1013,7 +1013,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           <span className="text-[11px] leading-none font-extrabold whitespace-nowrap">{item.symbol}</span>
                           {isFiveXEligible(item) && <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>}
                         </div>
-                        <div className="mt-1 text-[8.5px] sm:text-[9.5px] leading-tight opacity-75 whitespace-normal break-words" title={item.name}>{item.name}</div>
+                        <div className="mt-1 min-w-0 max-w-full text-[8.5px] sm:text-[9.5px] leading-tight opacity-75 line-clamp-2 break-words" title={item.name}>{item.name}</div>
                       </div>
                       <svg className="w-full h-5 min-w-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
                         {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={up ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
