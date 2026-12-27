@@ -906,7 +906,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           />
         )}
 
-        <div className="animate-rocket-hover relative h-full max-h-full w-[min(62%,360px)] aspect-[320/356] shrink-0 flex items-end justify-center pb-1 mb-0">
+        <div className="animate-rocket-hover relative h-auto max-h-full w-[min(62%,360px,34dvh)] aspect-[320/356] shrink-0 flex items-end justify-center pb-1 mb-0">
           {/* Volumetric billowing smoke plume directly below triangle base (pure cool mist, NO fire) */}
           <div
             className={`pointer-events-none absolute left-1/2 bottom-1 -translate-x-1/2 w-44 h-20 z-0 transition-transform duration-300 ${
