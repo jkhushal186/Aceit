@@ -781,7 +781,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
     const areaId = `secArea_${faceKey}`;
 
     return (
-      <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
+      <div className="relative w-full h-full flex items-center justify-center overflow-visible">
         <svg
           viewBox="0 0 320 356"
           className="w-full h-full"
