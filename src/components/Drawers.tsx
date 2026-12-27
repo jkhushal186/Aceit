@@ -2791,7 +2791,13 @@ export const Drawers: React.FC<DrawersProps> = ({
                   setAllStocksSortDir,
                 )}
                 <div className="space-y-2">
-                  {sorted.map((item) => renderInstrumentRow(item, true))}
+                  {sorted.length > 0 ? (
+                    sorted.map((item) => renderInstrumentRow(item, true))
+                  ) : (
+                    <div className="py-10 text-center text-[12.5px] font-medium text-[#6B7280]">
+                      No recently viewed {activeAsset === 'Stocks' ? 'stocks' : activeAsset.toLowerCase()} yet.
+                    </div>
+                  )}
                 </div>
               </>
             ) : (
