@@ -342,13 +342,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   rocketPositions = [],
   onSquareOffAll,
 }) => {
-  const GRID_BTN_STORAGE_KEY = 'ace_it_grid_btn_color_v1';
+  const GRID_BTN_STORAGE_KEY = 'ace_it_grid_btn_color_v2';
   const GRID_COLOR_SWATCHES = [
     { label: 'Sand', hex: '#BEB999' },
     { label: 'Emerald', hex: '#059669' },
     { label: 'Ocean', hex: '#2563EB' },
     { label: 'Amber', hex: '#D97706' },
     { label: 'Crimson', hex: '#BE123C' },
+    { label: 'Pink', hex: '#E879A8' },
     { label: 'Violet', hex: '#7C3AED' },
     { label: 'Graphite', hex: '#1E293B' },
   ];
@@ -362,7 +363,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [idxFilter, setIdxFilter] = useState<'all' | 'gainers' | 'losers' | '5x'>('all');
   const [gridBtnColor, setGridBtnColor] = useState<string | null>(() => {
     try {
-      return localStorage.getItem(GRID_BTN_STORAGE_KEY);
+      return localStorage.getItem(GRID_BTN_STORAGE_KEY) || '#E879A8';
     } catch {
       return null;
     }
