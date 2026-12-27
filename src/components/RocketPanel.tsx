@@ -397,7 +397,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
       <div className="relative w-full h-full flex items-center justify-center">
         <svg
           viewBox="0 0 320 356"
-          className="w-full h-full drop-shadow-[0_16px_26px_rgba(13,14,18,0.22)]"
+          className="w-full h-full"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -653,7 +653,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
       <div className="relative w-full h-full flex items-center justify-center">
         <svg
           viewBox="0 0 320 356"
-          className="w-full h-full drop-shadow-[0_16px_26px_rgba(13,14,18,0.26)]"
+          className="w-full h-full"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
