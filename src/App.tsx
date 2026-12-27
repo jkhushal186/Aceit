@@ -963,6 +963,7 @@ export default function App() {
         onClose={() => setActiveDrawer(null)}
         instruments={assetInstruments}
         allInstruments={instruments}
+        recentlyViewed={recentlyViewedInstruments}
         indices={activeTopIndices}
         watchlistIds={watchlistIds}
         onToggleWatch={handleToggleWatch}
