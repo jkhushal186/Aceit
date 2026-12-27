@@ -6,6 +6,7 @@ import {
   BarChart2,
   CalendarDays,
   CandlestickChart,
+  ChevronRight,
   Maximize2,
   Minus,
   Plus,
@@ -39,6 +40,7 @@ interface TradeSheetProps {
   allInstruments: Instrument[];
   allSectors: SectorInfo[];
   isWatched: boolean;
+  watchlistIds?: string[];
   onToggleWatch: (id: string) => void;
   fundsBalance: number;
   onSelectInstrument?: (instrument: Instrument) => void;
@@ -102,6 +104,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
   allInstruments,
   allSectors,
   isWatched,
+  watchlistIds = [],
   onToggleWatch,
   fundsBalance,
   onSelectInstrument,
@@ -886,33 +889,50 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
                   <div className="max-h-[260px] overflow-y-auto divide-y divide-[#F1F3F5]">
                     {sortedIndexConstituents.map((item) => {
                       const up = item.change >= 0;
+                      const watched = watchlistIds.includes(item.id);
+                      const values = (item.history ?? []).slice(-14).map((candle) => candle.close).filter(Number.isFinite);
+                      const low = values.length ? Math.min(...values) : 0;
+                      const high = values.length ? Math.max(...values) : 0;
+                      const points = values.map((value, index) => `${(index / Math.max(1, values.length - 1)) * 36},${14 - (high === low ? 0.5 : (value - low) / (high - low)) * 12}`).join(' ');
                       return (
-                        <button
+                        <div
                           key={item.id}
-                          type="button"
-                          onClick={() => onSelectInstrument?.(item)}
-                          className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left hover:bg-[#F9FAFB] cursor-pointer"
+                          className="w-full min-h-[54px] grid grid-cols-[minmax(0,1fr)_minmax(84px,34%)_26px_30px] items-center gap-1 px-2.5 py-1.5"
                         >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" />
-                            <div className="min-w-0">
-                              <div className="text-[11.5px] font-extrabold text-[#111827] truncate">
-                                {item.symbol}
+                          <button
+                            type="button"
+                            onClick={() => onSelectInstrument?.(item)}
+                            className="col-span-2 flex min-w-0 w-full items-center gap-1.5 text-left cursor-pointer"
+                          >
+                            <div className="flex flex-1 min-w-0 items-center gap-1 pr-0.5">
+                              <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={up} />
+                              <div className="min-w-0 flex-1">
+                                <div className="text-[11px] leading-none font-extrabold whitespace-nowrap text-[#111827]">{item.symbol}</div>
+                                <div className="mt-1 text-[8.5px] leading-tight text-[#667085] whitespace-normal break-words line-clamp-2" title={item.name}>{item.name}</div>
                               </div>
-                              <div className="text-[9.5px] text-[#6B7280] truncate">
-                                {item.name} · {formatMarketCap(item)}
-                              </div>
+                              <svg className="w-[26px] sm:w-9 h-4 shrink-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
+                                {points && <polyline points={points} fill="none" stroke={up ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
+                              </svg>
                             </div>
-                          </div>
-                          <div className="text-right shrink-0 font-mono tabular-nums">
-                            <div className="text-[11.5px] font-bold text-[#111827]">
-                              {item.currency}{fmtPrice(item.price, item.price >= 1000 ? 1 : 2)}
+                            <div className="flex flex-none w-[34%] min-w-[84px] max-w-[132px] flex-col items-end text-right font-mono tabular-nums">
+                              <span className="text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap text-[#111827]">{item.currency}{fmtPrice(item.price, item.price >= 1000 ? 1 : 2)}</span>
+                              {idxConstSortKey === 'marketCap' ? (
+                                <span className="mt-0.5 text-[8px] sm:text-[9px] font-semibold whitespace-nowrap text-[#667085]">Mkt Cap {formatMarketCap(item)}</span>
+                              ) : (
+                                <span className="mt-0.5 flex items-center justify-end gap-1.5 whitespace-nowrap">
+                                  <span className={`text-[8px] sm:text-[10px] font-extrabold ${up ? 'text-emerald-600' : 'text-rose-600'}`}>{up ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
+                                  <span className="text-[8px] sm:text-[9px] font-semibold text-[#667085]">Vol {item.volume || '—'}</span>
+                                </span>
+                              )}
                             </div>
-                            <div className={`text-[9.5px] font-bold ${up ? 'text-[#15803D]' : 'text-[#DC2626]'}`}>
-                              {up ? '+' : ''}{item.changePercent.toFixed(2)}%
-                            </div>
-                          </div>
-                        </button>
+                          </button>
+                          <button type="button" onClick={() => onToggleWatch(item.id)} className="w-[26px] h-8 flex items-center justify-center rounded-lg shrink-0 cursor-pointer" aria-label={watched ? 'Remove from watchlist' : 'Add to watchlist'} title={watched ? 'Remove from watchlist' : 'Add to watchlist'}>
+                            <Star className={`w-3.5 h-3.5 ${watched ? 'fill-[#B0A024] text-[#B0A024]' : 'text-[#9CA3AF]'}`} />
+                          </button>
+                          <button type="button" onClick={() => onSelectInstrument?.(item)} className="w-[30px] h-8 flex items-center justify-center rounded-lg border border-[#D0D5DD] bg-[#F8FAFC] text-[#344054] shrink-0 cursor-pointer" aria-label={`Open ${item.name}`} title={`Open ${item.name}`}>
+                            <ChevronRight className="w-4 h-4 opacity-90" />
+                          </button>
+                        </div>
                       );
                     })}
                   </div>
