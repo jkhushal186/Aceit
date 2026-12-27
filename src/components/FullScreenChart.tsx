@@ -720,7 +720,7 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
       const el = rsiContainerRef.current;
       rsiChart = createChart(el, {
         width: el.clientWidth || 360,
-        height: 98,
+        height: el.clientHeight || 72,
         layout: {
           background: { type: ColorType.Solid, color: theme.bg },
           textColor: theme.muted,
@@ -755,7 +755,7 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
       const el = macdContainerRef.current;
       macdChart = createChart(el, {
         width: el.clientWidth || 360,
-        height: 102,
+        height: el.clientHeight || 76,
         layout: {
           background: { type: ColorType.Solid, color: theme.bg },
           textColor: theme.muted,
@@ -805,15 +805,19 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
     chart.timeScale().fitContent();
 
     const ro = new ResizeObserver((entries) => {
-      const rect = entries[0]?.contentRect;
-      if (!rect) return;
-      const w = Math.floor(rect.width);
-      const h = Math.floor(rect.height);
-      if (w > 0 && h > 0) chart.applyOptions({ width: w, height: h });
-      if (rsiChart && w > 0) rsiChart.applyOptions({ width: w });
-      if (macdChart && w > 0) macdChart.applyOptions({ width: w });
+      entries.forEach((entry) => {
+        const target = entry.target as HTMLElement;
+        const w = Math.floor(entry.contentRect.width);
+        const h = Math.floor(entry.contentRect.height);
+        if (w <= 0 || h <= 0) return;
+        if (target === mainEl) chart.applyOptions({ width: w, height: h });
+        if (target === rsiContainerRef.current && rsiChart) rsiChart.applyOptions({ width: w, height: h });
+        if (target === macdContainerRef.current && macdChart) macdChart.applyOptions({ width: w, height: h });
+      });
     });
     ro.observe(mainEl);
+    if (rsiContainerRef.current) ro.observe(rsiContainerRef.current);
+    if (macdContainerRef.current) ro.observe(macdContainerRef.current);
 
     return () => {
       ro.disconnect();
