@@ -494,7 +494,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
             <button
               type="button"
               onClick={() => openStage(4)}
-              className={`w-[34%] min-w-[78px] ${
+              className={`w-[34%] min-w-0 ${
                 compact ? 'h-[22px] mb-1 text-[8px]' : 'h-[28px] mb-1.5 text-[9.5px]'
               } px-1.5 rounded-full flex items-center justify-center gap-1 font-extrabold text-white transition-all cursor-pointer active:scale-95 shadow-md ${
                 completedStage >= 4
@@ -511,7 +511,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
             <button
               type="button"
               onClick={() => openStage(3)}
-              className={`w-[45%] min-w-[104px] ${
+              className={`w-[45%] min-w-0 ${
                 compact ? 'h-[24px] mb-1 text-[8.5px]' : 'h-[31px] mb-1.5 text-[10px]'
               } px-2 rounded-full flex items-center justify-center gap-1 font-bold text-white transition-all cursor-pointer active:scale-95 shadow-md ${
                 completedStage >= 3
@@ -532,7 +532,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
             <button
               type="button"
               onClick={() => openStage(2)}
-              className={`w-[56%] min-w-[128px] ${
+              className={`w-[56%] min-w-0 ${
                 compact ? 'h-[26px] mb-1 text-[8.5px]' : 'h-[34px] mb-1.5 text-[10.5px]'
               } px-2 rounded-full flex items-center justify-center gap-1 font-bold text-white transition-all cursor-pointer active:scale-95 shadow-md ${
                 completedStage >= 2
@@ -888,8 +888,8 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
             Tap to view stocks
           </div>
         </button>
-        <button type="button" onClick={(event) => { event.stopPropagation(); cycleWeakPriority(); }} className="absolute left-[21%] top-[63%] z-20 h-6 w-6 rounded-full border border-white/25 bg-black/35 text-white text-lg leading-none shadow-md backdrop-blur-sm active:scale-90" aria-label="Previous underperforming sector" title="Underperforming sectors">‹</button>
-        <button type="button" onClick={(event) => { event.stopPropagation(); cycleTopPriority(); }} className="absolute right-[21%] top-[63%] z-20 h-6 w-6 rounded-full border border-white/25 bg-black/35 text-white text-lg leading-none shadow-md backdrop-blur-sm active:scale-90" aria-label="Next top performing sector" title="Top performing sectors">›</button>
+        <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleWeakPriority(); }} className="absolute left-[21%] top-[63%] z-20 h-6 w-6 rounded-full border border-white/25 bg-black/35 text-white text-lg leading-none shadow-md backdrop-blur-sm active:scale-90" aria-label="Previous underperforming sector" title="Underperforming sectors">‹</button>
+        <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleTopPriority(); }} className="absolute right-[21%] top-[63%] z-20 h-6 w-6 rounded-full border border-white/25 bg-black/35 text-white text-lg leading-none shadow-md backdrop-blur-sm active:scale-90" aria-label="Next top performing sector" title="Top performing sectors">›</button>
       </div>
     );
   };
