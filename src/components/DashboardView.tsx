@@ -1587,7 +1587,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <span
                       className={`absolute top-0 left-0 rounded-full bg-gradient-to-b ${tint} transition-all duration-300 ${
                         isSelected
-                          ? `w-[76px] h-[76px] opacity-100 ring-[3px] ${accentRing} shadow-[0_8px_20px_rgba(13,14,18,0.18)]`
+                          ? `w-full aspect-square opacity-100 ring-[3px] ${accentRing} shadow-[0_8px_20px_rgba(13,14,18,0.18)]`
                           : hasSelection
                           ? 'w-full aspect-square opacity-90 shadow-xs'
                           : 'w-full aspect-square opacity-95 shadow-xs'
