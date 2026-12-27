@@ -355,13 +355,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onSquareOffAll,
   actionContent,
 }) => {
-  const GRID_BTN_STORAGE_KEY = 'ace_it_grid_btn_color_v1';
+  const GRID_BTN_STORAGE_KEY = 'ace_it_grid_btn_color_v6';
   const GRID_COLOR_SWATCHES = [
     { label: 'Sand', hex: '#BEB999' },
     { label: 'Emerald', hex: '#059669' },
     { label: 'Ocean', hex: '#2563EB' },
     { label: 'Amber', hex: '#D97706' },
     { label: 'Crimson', hex: '#BE123C' },
+    { label: 'Pink', hex: '#E879A8' },
     { label: 'Violet', hex: '#7C3AED' },
     { label: 'Graphite', hex: '#1E293B' },
   ];
@@ -380,9 +381,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [indexChartLoading, setIndexChartLoading] = useState(false);
   const [gridBtnColor, setGridBtnColor] = useState<string | null>(() => {
     try {
-      return localStorage.getItem(GRID_BTN_STORAGE_KEY);
+      return localStorage.getItem(GRID_BTN_STORAGE_KEY) || '#E879A8';
     } catch {
-      return null;
+      return '#E879A8';
     }
   });
   const [gridColorOpen, setGridColorOpen] = useState(false);
@@ -863,13 +864,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div>
               <div className="flex items-center justify-between text-[10px] font-bold mb-1 gap-2">
                 <span className="text-emerald-600 whitespace-nowrap">
-                  {expandedBreadth.adv} Advancing
+                  {expandedBreadth.adv} Adv
                 </span>
                 <span className="opacity-55 font-mono tabular-nums whitespace-nowrap">
                   {expandedBreadth.live} live quotes
                 </span>
                 <span className="text-rose-600 whitespace-nowrap">
-                  {expandedBreadth.dec} Declining
+                  {expandedBreadth.dec} Decline
                 </span>
               </div>
               <div
@@ -889,6 +890,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   style={{ width: `${expandedBreadth.decPct}%` }}
                 />
               </div>
+              <div className="mt-1 text-center text-[8.5px] font-semibold text-[#6B7280]">Tap to view more</div>
             </div>
 
             {/* Filter Chips + Sort Row */}
@@ -1154,7 +1156,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             currency={currencyGlyph as '₹' | '$'}
             onSquareOffAll={onSquareOffAll}
             boostFire={boostFire}
-            compact={fanOpen}
+            compact={false}
             onboardingMode={onboardingMode}
             onSetOnboardingMode={onSetOnboardingMode}
             onCompleteOnboarding={onCompleteOnboarding}
@@ -1421,7 +1423,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <button
                           type="button"
                           onClick={() => {
-                            applyGridBtnColor(null);
+                            applyGridBtnColor('#E879A8');
                             setGridColorOpen(false);
                           }}
                           className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10.5px] font-bold bg-black/5 hover:bg-black/10 dark:bg-white/10 cursor-pointer"
@@ -1453,7 +1455,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   style={
                     gridBtnColor
                       ? {
-                          background: `linear-gradient(145deg, color-mix(in srgb, ${gridBtnColor} 68%, white 32%) 0%, color-mix(in srgb, ${gridBtnColor} 72%, transparent) 100%)`,
+                          background: `linear-gradient(145deg, color-mix(in srgb, ${gridBtnColor} 34%, white 66%) 0%, ${gridBtnColor} 58%, color-mix(in srgb, ${gridBtnColor} 72%, black 28%) 100%)`,
+                          backgroundColor: gridBtnColor,
                           borderColor: 'rgba(255,255,255,0.72)',
                           boxShadow: '0 8px 20px rgba(13,14,18,0.16), inset 0 1px 0 rgba(255,255,255,0.78)',
                         }
