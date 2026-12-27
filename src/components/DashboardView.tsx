@@ -1114,7 +1114,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             ) : (
               expandedConstituents.map((item) => {
                 const up = item.changePercent >= 0;
-                const mcap = formatMarketCap(item);
                 const sparkValues = (item.history ?? []).slice(-16).map((candle) => candle.close).filter((value) => Number.isFinite(value));
                 const sparkMin = sparkValues.length ? Math.min(...sparkValues) : 0;
                 const sparkMax = sparkValues.length ? Math.max(...sparkValues) : 0;
