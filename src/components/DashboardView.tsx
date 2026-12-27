@@ -760,14 +760,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           onOpenInstrument(idx.id);
                         }
                       }}
-                      className={`relative w-full max-w-[76px] aspect-square rounded-full p-[3px] cursor-pointer active:scale-95 transition-all duration-200 ${isExpanded
-                        ? isUp
-                          ? 'bg-gradient-to-br from-[#34D399] via-[#10B981] to-[#047857] ring-2 ring-emerald-400/70 shadow-[0_5px_16px_rgba(16,185,129,0.35)]'
-                          : 'bg-gradient-to-br from-[#FB7185] via-[#E11D48] to-[#9F1239] ring-2 ring-rose-400/70 shadow-[0_5px_16px_rgba(225,29,72,0.35)]'
-                        : isUp
+                      className={`relative w-full max-w-[76px] aspect-square rounded-full p-[3px] cursor-pointer active:scale-95 transition-all duration-200 ${isUp
                         ? 'bg-gradient-to-br from-[#22C55E] via-[#16A34A] to-[#15803D] shadow-[0_3px_10px_rgba(22,163,74,0.24)]'
                         : 'bg-gradient-to-br from-[#F43F5E] via-[#DC2626] to-[#B91C1C] shadow-[0_3px_10px_rgba(220,38,38,0.22)]'
-                      }`}
+                      } ${isExpanded ? 'ring-2 ring-slate-400/55 ring-offset-1' : ''}`}
                       aria-label={isStocksAsset ? `Show ${idx.shortName} constituents` : `Open ${idx.shortName} chart`}
                       aria-pressed={isExpanded}
                     >
