@@ -929,7 +929,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
                           <button type="button" onClick={() => onToggleWatch(item.id)} className="w-[26px] h-8 flex items-center justify-center rounded-lg shrink-0 cursor-pointer" aria-label={watched ? 'Remove from watchlist' : 'Add to watchlist'} title={watched ? 'Remove from watchlist' : 'Add to watchlist'}>
                             <Star className={`w-3.5 h-3.5 ${watched ? 'fill-[#B0A024] text-[#B0A024]' : 'text-[#9CA3AF]'}`} />
                           </button>
-                          <button type="button" onClick={() => onSelectInstrument?.(item)} className="w-[30px] h-8 flex items-center justify-center rounded-lg border border-[#D0D5DD] bg-[#F8FAFC] text-[#344054] shrink-0 cursor-pointer" aria-label={`Open ${item.name}`} title={`Open ${item.name}`}>
+                          <button type="button" onClick={() => onSelectInstrument?.(item)} className="w-[30px] h-8 flex items-center justify-center text-[#344054] shrink-0 cursor-pointer" aria-label={`Open ${item.name}`} title={`Open ${item.name}`}>
                             <ChevronRight className="w-4 h-4 opacity-90" />
                           </button>
                         </div>
@@ -1411,7 +1411,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
               onClick={() => triggerOrder('SELL')}
               className="h-[42px] rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] active:scale-[0.985] text-white text-[13.5px] font-bold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer transition-all"
             >
-              <TrendingDown className="w-4 h-4 stroke-[2.4]" />
+              <ArrowDown className="w-4 h-4 stroke-[2.6]" />
               <span>SELL</span>
             </button>
             <button
@@ -1420,7 +1420,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
               onClick={() => triggerOrder('BUY')}
               className="h-[42px] rounded-xl bg-[#16A34A] hover:bg-[#15803D] active:scale-[0.985] disabled:opacity-50 disabled:cursor-not-allowed text-white text-[13.5px] font-bold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer transition-all"
             >
-              <TrendingUp className="w-4 h-4 stroke-[2.4]" />
+              <ArrowUp className="w-4 h-4 stroke-[2.6]" />
               <span>BUY</span>
             </button>
           </div>
