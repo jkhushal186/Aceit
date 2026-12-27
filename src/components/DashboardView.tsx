@@ -1100,7 +1100,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <button
           type="button"
           onClick={() => onOpenDrawer('watchlist')}
-          className={`absolute right-0 top-[14px] z-20 h-[48px] flex items-center gap-2 rounded-l-md pl-2.5 pr-4 backdrop-blur-xl border border-r-0 hover:-translate-x-1 active:scale-96 transition-all duration-200 cursor-pointer overflow-hidden group ${
+          className={`absolute right-0 top-[14px] z-20 h-[48px] flex items-center gap-2 rounded-none pl-2.5 pr-4 backdrop-blur-xl border border-r-0 hover:-translate-x-1 active:scale-96 transition-all duration-200 cursor-pointer overflow-hidden group ${
             isDark
               ? 'bg-[#151C2A]/90 border-white/12 shadow-[0_8px_22px_rgba(0,0,0,0.45)] hover:bg-[#1B2436]'
               : 'bg-[linear-gradient(145deg,rgba(255,255,255,0.98),rgba(232,229,218,0.88)_48%,rgba(255,255,255,0.96))] border-white shadow-[0_10px_26px_rgba(13,14,18,0.16),inset_0_1.5px_0_rgba(255,255,255,1),inset_0_-2px_4px_rgba(120,113,98,0.16)] hover:brightness-105'
