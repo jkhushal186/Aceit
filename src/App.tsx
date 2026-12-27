@@ -692,22 +692,10 @@ export default function App() {
 
   const recentlyViewedInstruments = useMemo(() => {
     const map = new Map(assetInstruments.map((i) => [i.id, i]));
-    const viewedInAsset = recentlyViewedIds
+    return recentlyViewedIds
       .map((id) => map.get(id))
-      .filter(Boolean) as Instrument[];
-    const defaults = ASSET_DEFAULT_IDS[activeAsset]
-      .map((id) => map.get(id))
-      .filter(Boolean) as Instrument[];
-    const seen = new Set<string>();
-    const combined: Instrument[] = [];
-    for (const item of [...viewedInAsset, ...defaults, ...assetInstruments]) {
-      if (!seen.has(item.id)) {
-        seen.add(item.id);
-        combined.push(item);
-      }
-      if (combined.length >= 6) break;
-    }
-    return combined;
+      .filter((item): item is Instrument => Boolean(item))
+      .filter((item) => item.assetClass === activeAsset);
   }, [assetInstruments, recentlyViewedIds, activeAsset]);
 
   const selectedInstrument = useMemo(
