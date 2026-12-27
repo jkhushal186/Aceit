@@ -390,7 +390,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const longPressFiredRef = useRef(false);
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
 
-  const isStocksAsset = activeAsset !== 'Real Estate';
+  const isStocksAsset = activeAsset === 'Stocks';
   const avatarUrl = getProfileAvatarUrl(userProfile);
   const initials = getProfileInitials(userProfile);
   const currencyGlyph = activeAsset === 'Crypto' || activeAsset === 'US Stocks' ? '$' : '₹';
@@ -1013,7 +1013,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       onClick={openItem}
                       className="flex flex-1 min-w-0 items-center gap-2 text-left cursor-pointer"
                     >
-                      <div className="flex flex-[1_1_55%] min-w-0 items-center gap-1.5 pr-1">
+                      <div className="flex flex-[1_1_0%] min-w-0 items-center gap-1 pr-0.5">
                         <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={up} />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1 min-w-0">
@@ -1021,18 +1021,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             {isFiveXEligible(item) && <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>}
                           </div>
                           <div
-                            className="mt-1 leading-none opacity-65 whitespace-nowrap tracking-[-0.045em]"
+                            className="mt-1 leading-none opacity-65 whitespace-nowrap tracking-[-0.055em] overflow-visible"
                             style={{ fontSize: `${Math.max(6, Math.min(9, 145 / Math.max(item.name.length, 18) / 0.55))}px` }}
                             title={item.name}
                           >
                             {item.name}
                           </div>
                         </div>
-                        <svg className="w-9 h-4 shrink-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
+                        <svg className="w-[26px] sm:w-9 h-4 shrink-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
                           {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={up ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
                         </svg>
                       </div>
-                      <div className="flex flex-[0_1_45%] min-w-0 flex-col items-end text-right font-mono tabular-nums">
+                      <div className="flex flex-none w-[38%] min-w-[86px] max-w-[132px] flex-col items-end text-right font-mono tabular-nums">
                         <span className="text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap">
                           {item.currency}{item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
@@ -1049,7 +1049,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onToggleWatch?.(item.id)}
-                      className="w-6 h-7 flex items-center justify-center rounded-md shrink-0 cursor-pointer"
+                      className="w-5 sm:w-6 h-7 flex items-center justify-center rounded-md shrink-0 cursor-pointer"
                       aria-label={isWatched ? `Remove ${item.name} from watchlist` : `Add ${item.name} to watchlist`}
                       title={isWatched ? 'Remove from watchlist' : 'Add to watchlist'}
                     >
@@ -1058,7 +1058,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={openItem}
-                      className="w-5 h-7 flex items-center justify-center shrink-0 cursor-pointer"
+                      className="w-4 sm:w-5 h-7 flex items-center justify-center shrink-0 cursor-pointer"
                       aria-label={`Open ${item.name}`}
                     >
                       <ChevronRight className="w-3.5 h-3.5 opacity-55" />
@@ -1076,7 +1076,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       )}
       <>
           {/* Middle Zone: Events Pill (left) + Neutral White Watchlist Pill (right) + Rotating Rocket */}
-          <div className={`relative z-10 flex-1 flex flex-col justify-end min-h-[192px] pt-1 pb-0 ${expandedIndex ? "hidden" : ""}`}>
+          <div className={`relative z-10 flex-1 flex flex-col justify-end min-h-[clamp(168px,30svh,220px)] pt-1 pb-0 ${expandedIndex ? "hidden" : ""}`}>
         {/* Enhanced Glossy Events Edge Pill (left) with miniature live calendar date */}
         <button
           type="button"
@@ -1531,9 +1531,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         ) : (
           /* Enhanced Interactive 5-Petal Radial Fan with Single Non-Overlapping Label on Hover */
-          <div className="relative h-[160px] w-full flex flex-col items-center justify-end pb-0.5 select-none">
+          <div className="relative w-full flex flex-col items-center justify-end pb-0.5 select-none" style={{ height: "clamp(116px, 22svh, 160px)" }}>
             <div
-              className="relative w-[348px] h-[156px]"
+              className="relative" style={{ width: "min(348px, calc(100vw - 24px))", aspectRatio: "348 / 156" }}
               onMouseLeave={() => setSelectedFanId(null)}
             >
               {fanItems.map(({ id, label, shortLabel, angle, delayMs, tint, accentRing, Icon }) => {
@@ -1555,16 +1555,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         }`,
                         animationDelay: `${delayMs}ms`,
                         left: '50%',
-                        bottom: '22px',
-                        marginLeft: isSelected ? '-38px' : hasSelection ? '-23px' : '-26px',
+                        bottom: '14.1%',
+                        width: isSelected ? '21.84%' : hasSelection ? '13.22%' : '14.94%',
+                        height: isSelected ? '100%' : hasSelection ? '67.95%' : '80.77%',
+                        marginLeft: isSelected ? '-10.92%' : hasSelection ? '-6.61%' : '-7.47%',
+                        paddingTop: isSelected ? '5.1%' : '2.5%',
                         transformOrigin: '50% 100%',
                       } as React.CSSProperties
                     }
                     className={`fan-petal-item group absolute flex flex-col items-center justify-start cursor-pointer focus:outline-none transition-all duration-300 ease-[cubic-bezier(0.22,1.3,0.36,1)] ${
                       isSelected
-                        ? 'z-30 w-[76px] h-[156px] pt-2 opacity-100'
+                        ? 'z-30 opacity-100'
                         : hasSelection
-                        ? 'z-10 w-[46px] h-[106px] pt-1 opacity-55 hover:opacity-85'
+                        ? 'z-10 opacity-55 hover:opacity-85'
                         : 'z-10 w-[52px] h-[126px] pt-1.5 opacity-100 hover:h-[136px]'
                     }`}
                     aria-label={label}
@@ -1586,30 +1589,30 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         isSelected
                           ? `w-[76px] h-[76px] opacity-100 ring-[3px] ${accentRing} shadow-[0_8px_20px_rgba(13,14,18,0.18)]`
                           : hasSelection
-                          ? 'w-[46px] h-[46px] opacity-90 shadow-xs'
-                          : 'w-[52px] h-[52px] opacity-95 shadow-xs'
+                          ? 'w-full aspect-square opacity-90 shadow-xs'
+                          : 'w-full aspect-square opacity-95 shadow-xs'
                       }`}
                     />
                     <span
                       style={{ transform: `rotate(${-angle}deg)` }}
                       className={`relative z-10 rounded-full shadow-sm ring-1 ring-black/6 bg-white flex items-center justify-center transition-all duration-300 ${
                         isSelected
-                          ? 'w-[60px] h-[60px] scale-105 shadow-lg'
+                          ? 'w-[79%] aspect-square scale-105 shadow-lg'
                           : hasSelection
-                          ? 'w-[34px] h-[34px]'
-                          : 'w-[38px] h-[38px] group-hover:scale-108 group-active:scale-95'
+                          ? 'w-[74%] aspect-square'
+                          : 'w-[73%] aspect-square group-hover:scale-108 group-active:scale-95'
                       }`}
                     >
-                      <Icon />
+                      <span className="block w-full h-full [&_svg]:w-full [&_svg]:h-full"><Icon /></span>
                     </span>
                     <span
                       style={{ transform: `rotate(${-angle}deg)` }}
                       className={`relative z-20 mt-1 rounded-full whitespace-nowrap leading-none transition-all duration-200 ${
                         isSelected
-                          ? 'bg-[#111216] text-white text-[9.5px] font-extrabold px-2 py-[3px] shadow-md'
+                          ? 'bg-[#111216] text-white text-[clamp(6px,2.4vw,9.5px)] font-extrabold px-1.5 py-[3px] shadow-md max-w-full overflow-hidden text-ellipsis'
                           : hasSelection
                           ? 'opacity-0 pointer-events-none'
-                          : 'bg-white/92 text-[#111216] text-[7.5px] font-bold px-1.5 py-[2px] shadow-[0_1px_3px_rgba(0,0,0,0.08)]'
+                          : 'bg-white/92 text-[#111216] text-[clamp(6px,2vw,7.5px)] font-bold px-1 py-[2px] shadow-[0_1px_3px_rgba(0,0,0,0.08)] max-w-full overflow-hidden text-ellipsis'
                       }`}
                     >
                       {shortLabel}
