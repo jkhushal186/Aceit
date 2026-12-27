@@ -1568,7 +1568,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         ? 'z-30 opacity-100'
                         : hasSelection
                         ? 'z-10 opacity-55 hover:opacity-85'
-                        : 'z-10 w-[52px] h-[126px] pt-1.5 opacity-100 hover:h-[136px]'
+                        : 'z-10 opacity-100'
                     }`}
                     aria-label={label}
                     title={label}
