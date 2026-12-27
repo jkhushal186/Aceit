@@ -857,10 +857,10 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
             <path d={spark.line} fill="none" stroke={palette.line} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
             <circle cx={spark.last.x} cy={spark.last.y} r="3.4" fill="#FFFFFF" stroke={palette.line} strokeWidth="1.5" />
           </svg>
-          <div className="w-full whitespace-nowrap text-[clamp(6px,1.8vw,8px)] font-mono tabular-nums font-bold text-white leading-tight text-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]">
+          <div className="w-full max-w-full whitespace-normal break-words text-[clamp(5.5px,1.65vw,7.5px)] font-mono tabular-nums font-bold text-white leading-tight text-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]">
             {sec.advances} Adv · {sec.declines} Decline
           </div>
-          <div className="w-full whitespace-nowrap text-[clamp(6px,1.6vw,7.5px)] font-semibold text-white leading-tight text-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]">
+          <div className="w-full max-w-full whitespace-normal break-words text-[clamp(5.5px,1.5vw,7px)] font-semibold text-white leading-tight text-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]">
             Tap to view more
           </div>
         </div>
@@ -882,18 +882,22 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
 
   return (
     <div className="relative w-full h-full flex items-end justify-center select-none min-h-0 overflow-visible">
-      {/* Side sector controls stay outside the triangle silhouette. */}
+      {/* Curved inward arrows sit behind the triangle; labels stay clear on the outside. */}
+      <svg viewBox="0 0 320 356" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 z-0 h-full w-full text-slate-500/80 dark:text-slate-300/80" fill="none" aria-hidden="true">
+        <path d="M 10 178 C 10 76 56 22 112 22 C 134 22 147 38 154 62" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
+        <path d="M 145 52 L 154 64 L 160 49" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M 310 178 C 310 76 264 22 208 22 C 186 22 173 38 166 62" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
+        <path d="M 175 52 L 166 64 L 160 49" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+      </svg>
       <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleWeakPriority(); }} className="absolute left-0 top-[42%] z-30 w-[19%] max-w-[88px] min-w-0 flex flex-col items-center gap-0.5 text-center cursor-pointer active:scale-95" aria-label="Underperforming Sector" title="Underperforming Sector">
-        <svg viewBox="0 0 64 32" className="w-full max-w-[54px] h-6 text-slate-500 dark:text-slate-300" fill="none" aria-hidden="true"><path d="M5 5C23 5 23 27 56 27" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/><path d="M47 19L57 27L47 30" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
-        <span className="text-[7px] sm:text-[8px] leading-[1.15] font-bold tracking-tight text-slate-600 dark:text-slate-300">Underperforming Sector</span>
+        <span className="w-full px-0.5 text-[7px] sm:text-[8px] leading-[1.15] font-bold tracking-tight text-slate-600 dark:text-slate-300">Underperforming Sector</span>
       </button>
       <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleTopPriority(); }} className="absolute right-0 top-[42%] z-30 w-[19%] max-w-[88px] min-w-0 flex flex-col items-center gap-0.5 text-center cursor-pointer active:scale-95" aria-label="Top Performing Sector" title="Top Performing Sector">
-        <svg viewBox="0 0 64 32" className="w-full max-w-[54px] h-6" fill="none" aria-hidden="true"><path d="M59 5C41 5 41 27 8 27" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/><path d="M17 19L7 27L17 30" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
-        <span className="text-[7px] sm:text-[8px] leading-[1.15] font-bold tracking-tight text-slate-600 dark:text-slate-300">Top Performing Sector</span>
+        <span className="w-full px-0.5 text-[7px] sm:text-[8px] leading-[1.15] font-bold tracking-tight text-slate-600 dark:text-slate-300">Top Performing Sector</span>
       </button>
       {/* Central Continuous 3D Rotating Rocket Triangle Carousel */}
       <div
-        className="rocket-perspective relative w-full h-full flex flex-col items-center justify-end touch-pan-y cursor-grab active:cursor-grabbing min-h-0 overflow-visible"
+        className="rocket-perspective relative z-10 w-full h-full flex flex-col items-center justify-end touch-pan-y cursor-grab active:cursor-grabbing min-h-0 overflow-visible"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
