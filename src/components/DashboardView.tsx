@@ -1128,7 +1128,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={openItem}
-                      className="min-w-0 w-full grid grid-cols-[40px_minmax(0,1.3fr)_minmax(34px,0.65fr)_minmax(82px,1fr)] items-center gap-1.5 text-left cursor-pointer"
+                      className="min-w-0 w-full grid grid-cols-[40px_minmax(0,1.2fr)_minmax(40px,0.75fr)_minmax(88px,1fr)] items-center gap-2.5 text-left cursor-pointer"
                     >
                       <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={up} />
                       <div className="min-w-0">
@@ -1138,7 +1138,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         </div>
                         <div className="mt-1 min-w-0 w-full max-w-full text-[8px] sm:text-[9px] leading-[1.15] opacity-75 line-clamp-2 break-all overflow-hidden" title={item.name}>{item.name}</div>
                       </div>
-                      <svg className="w-full h-5 min-w-0 translate-x-1 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
+                      <svg className="w-full h-5 min-w-0 translate-x-2 px-1 overflow-hidden opacity-90" viewBox="0 0 36 16" aria-hidden="true">
                         {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={up ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
                       </svg>
                       <div className="min-w-0 flex flex-col items-end text-right font-mono tabular-nums">
