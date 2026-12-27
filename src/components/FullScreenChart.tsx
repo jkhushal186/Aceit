@@ -1284,12 +1284,12 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
         )}
 
         {/* Primary Hardware-Accelerated Canvas Chart */}
-        <div ref={mainContainerRef} className="flex-1 w-full min-h-[220px]" />
+        <div ref={mainContainerRef} className="flex-1 w-full min-h-0" />
 
         {/* Optional RSI(14) Sub-Pane */}
         {showRsi && (
           <div
-            className="shrink-0 h-[98px] border-t relative"
+            className="shrink-0 h-[clamp(64px,12svh,92px)] border-t relative"
             style={{ borderColor: theme.border }}
           >
             <div className="pointer-events-none absolute left-2 top-1 z-10 text-[9.5px] font-mono font-bold text-purple-400">
@@ -1302,7 +1302,7 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
         {/* Optional MACD Sub-Pane */}
         {showMacd && (
           <div
-            className="shrink-0 h-[102px] border-t relative"
+            className="shrink-0 h-[clamp(66px,12.5svh,96px)] border-t relative"
             style={{ borderColor: theme.border }}
           >
             <div className="pointer-events-none absolute left-2 top-1 z-10 text-[9.5px] font-mono font-bold text-sky-400">
