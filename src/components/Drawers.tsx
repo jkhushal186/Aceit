@@ -573,7 +573,7 @@ export const Drawers: React.FC<DrawersProps> = ({
           type="button"
           onClick={openItem}
           disabled={!canOpen}
-          className="min-w-0 w-full grid grid-cols-[40px_minmax(0,1.5fr)_minmax(24px,0.45fr)_minmax(72px,1fr)] items-center gap-1 text-left cursor-pointer disabled:opacity-60"
+          className="min-w-0 w-full grid grid-cols-[40px_minmax(0,1.3fr)_minmax(34px,0.65fr)_minmax(82px,1fr)] items-center gap-1.5 text-left cursor-pointer disabled:opacity-60"
         >
           <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={isUp} />
           <div className="min-w-0">
@@ -583,19 +583,15 @@ export const Drawers: React.FC<DrawersProps> = ({
             </div>
             <div className={`mt-1 min-w-0 w-full text-[8px] leading-[1.15] opacity-75 whitespace-normal break-all line-clamp-2 overflow-hidden ${isDark ? 'text-slate-300' : 'text-[#667085]'}`} title={item.name}>{item.name}</div>
           </div>
-          <svg className="w-full h-5 min-w-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
+          <svg className="w-full h-5 min-w-0 translate-x-1 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
             {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={isUp ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
           </svg>
           <div className="min-w-0 flex flex-col items-end text-right font-mono tabular-nums">
             <span className={`text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{canOpen ? `${item.currency}${item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</span>
-            {showMarketCap ? (
-              <span className={`mt-0.5 text-[8px] sm:text-[9px] font-semibold whitespace-nowrap ${isDark ? 'text-slate-400' : 'text-[#667085]'}`}>{formatMarketCap(item)}</span>
-            ) : (
-              <span className="mt-0.5 flex items-center justify-end gap-1.5 whitespace-nowrap">
-                <span className={`text-[8px] sm:text-[10px] font-extrabold ${isUp ? 'text-emerald-600' : 'text-rose-600'}`}>{isUp ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
-                <span className={`text-[8px] sm:text-[9px] font-semibold ${isDark ? 'text-slate-400' : 'text-[#667085]'}`}>Vol {item.volume || '—'}</span>
-              </span>
-            )}
+            <span className="mt-0.5 flex items-center justify-end gap-1.5 whitespace-nowrap">
+              <span className={`text-[8px] sm:text-[10px] font-extrabold ${isUp ? 'text-emerald-600' : 'text-rose-600'}`}>{isUp ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
+              <span className={`text-[8px] sm:text-[9px] font-semibold ${isDark ? 'text-slate-400' : 'text-[#667085]'}`}>Vol {item.volume || '—'}</span>
+            </span>
           </div>
         </button>
         {showStar && !openRemote && (
