@@ -580,7 +580,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div
-      className={`relative w-full h-full min-h-0 flex flex-col ${expandedIndex ? "justify-start overflow-y-auto" : "justify-between overflow-hidden"} animate-screen-enter transition-colors duration-300 ${
+      className={`relative w-full h-full min-h-0 flex flex-col ${expandedIndex ? "justify-start overflow-hidden" : "justify-between overflow-hidden"} animate-screen-enter transition-colors duration-300 ${
         isDark ? 'bg-[#0B0E14] text-slate-100' : expandedIndex ? 'bg-white text-[#0D0E12]' : 'bg-[#EDEFD9] text-[#0D0E12]'
       }`}
     >
@@ -790,7 +790,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Full-screen Index Constituents Panel (Stocks ONLY) */}
       {expandedIndex && (
         <div
-          className={`absolute z-20 left-2.5 right-2.5 top-[178px] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-hidden animate-fade-in backdrop-blur-md ${
+          className={`absolute z-20 left-2.5 right-2.5 top-[178px] bottom-0 min-h-0 flex flex-col rounded-t-2xl rounded-b-none border border-b-0 shadow-2xl overflow-y-auto overscroll-contain animate-fade-in backdrop-blur-md ${
             isDark
               ? 'bg-[#0F1522] border-white/12 text-slate-100'
               : 'bg-white border-[#E8EAF0] text-[#101828]'
@@ -802,11 +802,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-x-2.5 gap-y-0.5 whitespace-nowrap overflow-hidden">
                   <span className="inline-flex items-center gap-1.5 text-[12px] font-extrabold tracking-[0.08em] opacity-90 shrink-0"><span className="w-2 h-2 rounded-full bg-rose-600 shadow-[0_0_0_2px_rgba(220,38,38,0.12)]" />INDEX OVERVIEW</span>
-                  <span className="inline-flex flex-col items-start leading-none shrink-0">
-                    <span className="text-[10.5px] font-extrabold font-mono tabular-nums">{expandedIndex.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
-                    <span className={`mt-0.5 text-[8px] font-mono tabular-nums font-bold ${expandedIndex.change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{expandedIndex.change >= 0 ? '+' : ''}{expandedIndex.change.toFixed(2)}</span>
-                  </span>
-                  <span className={`text-[9px] font-mono tabular-nums font-bold shrink-0 ${expandedIndex.changePercent >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>({expandedIndex.changePercent >= 0 ? '+' : ''}{expandedIndex.changePercent.toFixed(2)}%)</span>
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -861,8 +856,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span className="opacity-65">{row.callOi}</span><div className="flex flex-col items-center gap-1"><b className="text-emerald-600">{expandedIndex.currency}{row.callLtp.toFixed(1)}</b><div className="flex gap-1"><button onClick={() => onQuickTrade(expandedIndex.id,'BUY',25)} className="rounded bg-emerald-600 px-1.5 py-0.5 text-[8px] text-white">Buy</button><button onClick={() => onQuickTrade(expandedIndex.id,'SELL',25)} className="rounded bg-rose-600 px-1.5 py-0.5 text-[8px] text-white">Sell</button></div></div><b>{row.strike}</b><div className="flex flex-col items-center gap-1"><b className="text-rose-600">{expandedIndex.currency}{row.putLtp.toFixed(1)}</b><div className="flex gap-1"><button onClick={() => onQuickTrade(expandedIndex.id,'BUY',25)} className="rounded bg-emerald-600 px-1.5 py-0.5 text-[8px] text-white">Buy</button><button onClick={() => onQuickTrade(expandedIndex.id,'SELL',25)} className="rounded bg-rose-600 px-1.5 py-0.5 text-[8px] text-white">Sell</button></div></div><span className="opacity-65">{row.putOi}</span>
             </div>)}
           </section>}
-          <div className="flex flex-1 min-h-0 min-w-0 flex-col overflow-hidden">
-            <div className="flex flex-1 min-h-0 min-w-0 flex-col overflow-hidden">
+          <div className="min-w-0 flex flex-col">
+            <div className="min-w-0 flex flex-col">
           {/* Live Market Breadth + Filter Chips (no search field) */}
           <div
             className={`px-3 pt-2 pb-1.5 space-y-1.5 border-b shrink-0 ${
@@ -983,7 +978,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
           {/* Full-Height Scrollable Constituent List with Ultra-Thin 4px Scrollbar */}
           <div
-            className={`flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y pr-0.5 ${
+            className={`overflow-visible divide-y pr-0.5 ${
               isDark
                 ? 'thin-scrollbar-dark divide-white/6'
                 : 'thin-scrollbar divide-black/[0.05]'
@@ -1057,7 +1052,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={openItem}
-                      className={`w-[30px] h-8 flex items-center justify-center rounded-lg border shrink-0 cursor-pointer transition-colors ${isDark ? 'border-white/15 bg-white/[0.06] text-slate-200' : 'border-[#D0D5DD] bg-[#F8FAFC] text-[#344054]'}`}
+                      className={`w-[30px] h-8 flex items-center justify-center shrink-0 cursor-pointer transition-colors ${isDark ? 'text-slate-200' : 'text-[#344054]'}`}
                       aria-label={`Open ${item.name}`}
                       title={`Open ${item.name}`}
                     >
