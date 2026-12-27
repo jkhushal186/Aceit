@@ -356,7 +356,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
       >
 
         {/* Header */}
-        <div className="relative flex items-center justify-between px-4 py-2 border-b border-[#F1F3F5] shrink-0">
+        <div className="relative flex items-center justify-between px-4 pt-5 pb-2 border-b border-[#F1F3F5] shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="shrink-0">
               <StockCircleBadge
@@ -390,7 +390,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
             </div>
           </div>
 
-          <button type="button" onClick={onClose} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-6 rounded-full flex items-center justify-center text-[#475467] hover:bg-black/5 cursor-pointer" aria-label="Close trading panel" title="Close trading panel">
+          <button type="button" onClick={onClose} className="absolute left-1/2 top-1 -translate-x-1/2 w-8 h-4 rounded-b-full flex items-center justify-center text-[#475467] hover:bg-black/5 cursor-pointer" aria-label="Close trading panel" title="Close trading panel">
             <ChevronDown className="w-4 h-4 stroke-[2.8]" />
           </button>
           <div className="flex items-center gap-1 shrink-0">
