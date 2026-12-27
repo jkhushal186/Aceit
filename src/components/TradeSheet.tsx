@@ -6,6 +6,7 @@ import {
   BarChart2,
   CalendarDays,
   CandlestickChart,
+  ChevronDown,
   ChevronRight,
   Maximize2,
   Minus,
