@@ -631,9 +631,9 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
               />
             </svg>
 
-            <span className="inline-flex items-center gap-1 text-[8.5px] font-semibold text-white/90 mt-1">
-              <RotateCw className="w-2.5 h-2.5" />
-              <span>
+            <span className="inline-flex max-w-full items-center justify-center gap-1 text-[7.5px] leading-none font-semibold text-white/90 mt-1 whitespace-nowrap">
+              <RotateCw className="w-2.5 h-2.5 shrink-0" />
+              <span className="min-w-0">
                 {positionsCount} {positionsCount === 1 ? 'Holding' : 'Holdings'} · Tap to flip
               </span>
             </span>
@@ -983,7 +983,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
 
           <div
             className={`rocket-3d-stage relative z-10 h-full aspect-[320/356] ${
-              compact ? 'max-h-[min(64svh,343px)] max-w-[min(92vw,308px)]' : 'max-h-[min(70svh,462px)] max-w-[min(94vw,416px)]'
+              'max-h-[min(62svh,390px)] max-w-[min(88vw,350px)]'
             }`}
             style={{
               transform: `rotateY(${rotationDeg + dragAngleOffset}deg)`,
