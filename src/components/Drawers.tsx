@@ -570,7 +570,7 @@ export const Drawers: React.FC<DrawersProps> = ({
           type="button"
           onClick={openItem}
           disabled={!canOpen}
-          className="min-w-0 w-full grid grid-cols-[36px_minmax(0,1fr)_minmax(30px,12%)_minmax(76px,24%)] items-center gap-1 text-left cursor-pointer disabled:opacity-60"
+          className="min-w-0 w-full grid grid-cols-[40px_minmax(0,1.5fr)_minmax(24px,0.45fr)_minmax(72px,1fr)] items-center gap-1 text-left cursor-pointer disabled:opacity-60"
         >
           <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={isUp} />
           <div className="min-w-0">
@@ -578,7 +578,7 @@ export const Drawers: React.FC<DrawersProps> = ({
               <span className={`text-[11px] leading-none font-extrabold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{item.symbol}</span>
               {isFiveXEligible(item) && <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>}
             </div>
-            <div className={`mt-1 text-[8.5px] leading-tight opacity-75 whitespace-normal break-words ${isDark ? 'text-slate-300' : 'text-[#667085]'}`} title={item.name}>{item.name}</div>
+            <div className={`mt-1 min-w-0 w-full text-[8px] leading-[1.15] opacity-75 whitespace-normal break-all line-clamp-2 overflow-hidden ${isDark ? 'text-slate-300' : 'text-[#667085]'}`} title={item.name}>{item.name}</div>
           </div>
           <svg className="w-full h-5 min-w-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
             {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={isUp ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
