@@ -570,7 +570,7 @@ export const Drawers: React.FC<DrawersProps> = ({
           type="button"
           onClick={openItem}
           disabled={!canOpen}
-          className="min-w-0 w-full grid grid-cols-[32px_minmax(0,1fr)_minmax(36px,14%)_minmax(84px,25%)] items-center gap-1 text-left cursor-pointer disabled:opacity-60"
+          className="min-w-0 w-full grid grid-cols-[36px_minmax(0,1fr)_minmax(30px,12%)_minmax(76px,24%)] items-center gap-1 text-left cursor-pointer disabled:opacity-60"
         >
           <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={isUp} />
           <div className="min-w-0">
