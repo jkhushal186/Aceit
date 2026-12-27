@@ -70,10 +70,10 @@ const TOP_PALETTES: Array<{ left: [string, string, string]; right: [string, stri
 ];
 
 const WEAK_PALETTES: Array<{ left: [string, string, string]; right: [string, string, string]; stroke: string; line: string }> = [
-  { left: ['#4C0519', '#9F1239', '#EA580C'], right: ['#881337', '#E11D48', '#F59E0B'], stroke: '#FECDD3', line: '#FDE047' },
-  { left: ['#581C87', '#9D174D', '#E11D48'], right: ['#701A75', '#BE123C', '#FB7185'], stroke: '#F5D0FE', line: '#FECDD3' },
-  { left: ['#7C2D12', '#C2410C', '#DC2626'], right: ['#9A3412', '#E11D48', '#F97316'], stroke: '#FED7AA', line: '#FCA5A5' },
-  { left: ['#3B0764', '#6B21A8', '#BE123C'], right: ['#4C1D95', '#86198F', '#E11D48'], stroke: '#E9D5FF', line: '#FBCFE8' },
+  { left: ['#450A0A', '#991B1B', '#DC2626'], right: ['#7F1D1D', '#B91C1C', '#EF4444'], stroke: '#FECACA', line: '#FEE2E2' },
+  { left: ['#3F0A12', '#881337', '#BE123C'], right: ['#64121D', '#9F1239', '#E11D48'], stroke: '#FECDD3', line: '#FFE4E6' },
+  { left: ['#4A1010', '#7F1D1D', '#B91C1C'], right: ['#7F1D1D', '#DC2626', '#F87171'], stroke: '#FECACA', line: '#FEE2E2' },
+  { left: ['#3B0A0A', '#7F1D1D', '#991B1B'], right: ['#5F1010', '#B91C1C', '#EF4444'], stroke: '#FCA5A5', line: '#FEE2E2' },
 ];
 
 const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
@@ -240,16 +240,8 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
     dragStartX.current = null;
     setDragAngleOffset(0);
 
-    // Match the physical swipe direction to the sector group:
-    // swipe right -> top performing; swipe left -> underperforming.
+    // Right swipe reveals the most-underperforming sectors first; left swipe reveals top performers.
     if (dx > 36) {
-      if (topCount === 0) return;
-      const nextTopIdx =
-        activeSlide.kind === 'sector' && activeSlide.group === 'top'
-          ? safeActiveIdx >= topCount ? 1 : safeActiveIdx + 1
-          : 1;
-      rotateToSlot(nextTopIdx, 1);
-    } else if (dx < -36) {
       if (weakCount === 0) return;
       const weakStart = topCount + 1;
       const weakEnd = topCount + weakCount;
@@ -258,6 +250,13 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           ? safeActiveIdx >= weakEnd ? weakStart : safeActiveIdx + 1
           : weakStart;
       rotateToSlot(nextWeakIdx, -1);
+    } else if (dx < -36) {
+      if (topCount === 0) return;
+      const nextTopIdx =
+        activeSlide.kind === 'sector' && activeSlide.group === 'top'
+          ? safeActiveIdx >= topCount ? 1 : safeActiveIdx + 1
+          : 1;
+      rotateToSlot(nextTopIdx, 1);
     }
   };
 
@@ -631,7 +630,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
               />
             </svg>
 
-            <span className="inline-flex max-w-[88%] flex-wrap items-center justify-center gap-x-1 gap-y-0.5 text-[7px] leading-[1.1] font-semibold text-white/90 mt-1 text-center">
+            <span className="inline-flex max-w-[94%] min-w-0 flex-wrap items-center justify-center gap-x-1 gap-y-0.5 text-[7.5px] leading-[1.15] font-semibold text-white/90 mt-1 text-center">
               <RotateCw className="w-2.5 h-2.5 shrink-0" />
               <span className="min-w-0 text-center whitespace-normal break-words">
                 {positionsCount} {positionsCount === 1 ? 'Holding' : 'Holdings'} · Tap to flip
@@ -884,11 +883,11 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
     <div className="relative w-full h-full flex items-end justify-center select-none min-h-0 overflow-visible">
       {/* Original inward arrows: top performing on left, underperforming on right. */}
       <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleTopPriority(); }} className="absolute left-0 top-[42%] z-30 w-[19%] max-w-[88px] min-w-0 flex flex-col items-center gap-0.5 text-center cursor-pointer active:scale-95" aria-label="Top Performing Sector" title="Top Performing Sector">
-        <svg viewBox="0 0 64 32" className="w-full max-w-[54px] h-6 text-slate-500 dark:text-slate-300" fill="none" aria-hidden="true"><path d="M5 5C23 5 23 27 56 27" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/><path d="M47 19L57 27L47 30" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        <svg viewBox="0 0 64 32" className="w-full max-w-[60px] h-7 text-emerald-700 dark:text-emerald-400" fill="none" aria-hidden="true"><path d="M4 4C24 4 23 27 57 27" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round"/><path d="M47 18L58 27L47 31" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
         <span className="text-[7px] sm:text-[8px] leading-[1.15] font-bold tracking-tight text-slate-600 dark:text-slate-300">Top Performing Sector</span>
       </button>
       <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleWeakPriority(); }} className="absolute right-0 top-[42%] z-30 w-[19%] max-w-[88px] min-w-0 flex flex-col items-center gap-0.5 text-center cursor-pointer active:scale-95" aria-label="Underperforming Sector" title="Underperforming Sector">
-        <svg viewBox="0 0 64 32" className="w-full max-w-[54px] h-6" fill="none" aria-hidden="true"><path d="M59 5C41 5 41 27 8 27" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/><path d="M17 19L7 27L17 30" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        <svg viewBox="0 0 64 32" className="w-full max-w-[60px] h-7 text-rose-800 dark:text-rose-400" fill="none" aria-hidden="true"><path d="M60 4C40 4 41 27 7 27" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round"/><path d="M17 18L6 27L17 31" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
         <span className="text-[7px] sm:text-[8px] leading-[1.15] font-bold tracking-tight text-slate-600 dark:text-slate-300">Underperforming Sector</span>
       </button>
       {/* Central Continuous 3D Rotating Rocket Triangle Carousel */}
@@ -906,7 +905,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           />
         )}
 
-        <div className={`animate-rocket-hover relative h-auto max-h-full aspect-[320/356] shrink-0 flex items-end justify-center pb-1 mb-0 ${compact ? 'w-[min(56%,320px,30dvh)]' : 'w-[min(62%,360px,34dvh)]'}`}>
+        <div className={`animate-rocket-hover relative h-auto max-h-full aspect-[320/356] shrink-0 flex items-end justify-center pb-1 mb-0 ${compact ? 'w-[min(72%,380px,42svh)]' : 'w-[min(76%,400px,46svh)]'}`}>
           {/* Volumetric billowing smoke plume directly below triangle base (pure cool mist, NO fire) */}
           <div
             className={`pointer-events-none absolute left-1/2 bottom-1 -translate-x-1/2 w-44 h-20 z-0 transition-transform duration-300 ${
@@ -983,7 +982,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
 
           <div
             className={`rocket-3d-stage relative z-10 h-full aspect-[320/356] ${
-              compact ? 'max-h-[min(58svh,350px)] max-w-[min(84vw,310px)]' : 'max-h-[min(68svh,430px)] max-w-[min(90vw,370px)]'
+              compact ? 'max-h-[min(64svh,400px)] max-w-[min(90vw,370px)]' : 'max-h-[min(72svh,450px)] max-w-[min(94vw,400px)]'
             }`}
             style={{
               transform: `rotateY(${rotationDeg + dragAngleOffset}deg)`,
