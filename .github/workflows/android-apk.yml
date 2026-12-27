@@ -2,14 +2,10 @@ name: Build ACE IT Original UI Android APK
 
 on:
   workflow_dispatch:
+  # Web UI changes ship through the existing OTA URL; only native Android
+  # shell changes should trigger a new APK build.
   push:
     paths:
-      - "src/**"
-      - "public/**"
-      - "index.html"
-      - "package.json"
-      - "vite.config.ts"
-      - "server.ts"
       - "android/**"
       - ".github/workflows/android-apk.yml"
 
