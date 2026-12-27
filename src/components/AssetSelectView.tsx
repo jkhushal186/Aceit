@@ -307,6 +307,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
             const maxMove = Math.max(0.01, ...marketHeatmap.slice(0, 60).map((item) => Math.abs(item.changePercent)));
             const fill = Math.max(12, Math.min(88, 12 + (move / maxMove) * 76));
             const positive = tile.changePercent >= 0;
+            const animateTile = index < 8;
             const liquid = positive
               ? 'linear-gradient(180deg, #35FF78 0%, #00E85D 48%, #00C853 100%)'
               : 'linear-gradient(180deg, #FF5268 0%, #FF1744 48%, #E6002E 100%)';
@@ -323,32 +324,35 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                 <motion.div
                   className="absolute inset-x-0 bottom-0 overflow-hidden"
                   style={{ height: `${fill}%`, background: liquid, boxShadow: 'inset 0 5px 12px rgba(255,255,255,.22), inset 0 -8px 14px rgba(0,0,0,.13)' }}
-                  animate={{ height: [`${Math.max(8, fill - 2)}%`, `${Math.min(92, fill + 2)}%`, `${fill}%`] }}
-                  transition={{ duration: 4.2 + (index % 5) * 0.35, repeat: Infinity, ease: 'easeInOut' }}
+                  animate={animateTile ? { height: [`${Math.max(8, fill - 2)}%`, `${Math.min(92, fill + 2)}%`, `${fill}%`] } : undefined}
+                  transition={animateTile ? { duration: 4.2 + (index % 5) * 0.35, repeat: Infinity, ease: 'easeInOut' } : undefined}
                 >
-                  {/* Two offset moving wave crests make the fill read as liquid, not a flat bar. */}
-                  <motion.div
-                    className="absolute -top-[10px] left-[-18%] h-[20px] w-[136%] rounded-[46%]"
-                    style={{ background: positive ? 'rgba(209,250,229,.72)' : 'rgba(255,228,230,.74)' }}
-                    animate={{
-                      x: ['-7%', '5%', '-7%'],
-                      scaleX: [1, 1.08, 1],
-                      scaleY: [0.72, 1.12, 0.72],
-                      rotate: [-1.5, 1.5, -1.5],
-                      borderRadius: ['46% 54% 48% 52%', '54% 46% 56% 44%', '46% 54% 48% 52%'],
-                    }}
-                    transition={{ duration: 3.1 + (index % 4) * 0.38, repeat: Infinity, ease: 'easeInOut' }}
-                  />
-                  <motion.div
-                    className="absolute -top-[6px] left-[-22%] h-[15px] w-[144%] rounded-[50%] opacity-55"
-                    style={{ background: positive ? 'rgba(0,200,83,.52)' : 'rgba(230,0,46,.48)' }}
-                    animate={{
-                      x: ['5%', '-6%', '5%'],
-                      scaleX: [1.06, 0.94, 1.06],
-                      scaleY: [1, 0.68, 1],
-                    }}
-                    transition={{ duration: 4.2 + (index % 3) * 0.45, repeat: Infinity, ease: 'easeInOut' }}
-                  />
+                  {animateTile && (
+                    <>
+                      <motion.div
+                        className="absolute -top-[10px] left-[-18%] h-[20px] w-[136%] rounded-[46%]"
+                        style={{ background: positive ? 'rgba(209,250,229,.72)' : 'rgba(255,228,230,.74)' }}
+                        animate={{
+                          x: ['-7%', '5%', '-7%'],
+                          scaleX: [1, 1.08, 1],
+                          scaleY: [0.72, 1.12, 0.72],
+                          rotate: [-1.5, 1.5, -1.5],
+                          borderRadius: ['46% 54% 48% 52%', '54% 46% 56% 44%', '46% 54% 48% 52%'],
+                        }}
+                        transition={{ duration: 3.1 + (index % 4) * 0.38, repeat: Infinity, ease: 'easeInOut' }}
+                      />
+                      <motion.div
+                        className="absolute -top-[6px] left-[-22%] h-[15px] w-[144%] rounded-[50%] opacity-55"
+                        style={{ background: positive ? 'rgba(0,200,83,.52)' : 'rgba(230,0,46,.48)' }}
+                        animate={{
+                          x: ['5%', '-6%', '5%'],
+                          scaleX: [1.06, 0.94, 1.06],
+                          scaleY: [1, 0.68, 1],
+                        }}
+                        transition={{ duration: 4.2 + (index % 3) * 0.45, repeat: Infinity, ease: 'easeInOut' }}
+                      />
+                    </>
+                  )}
                   <div className="absolute inset-x-0 top-0 h-7 bg-gradient-to-b from-white/20 to-transparent" />
                 </motion.div>
                 <div className="absolute inset-0 flex flex-col items-center justify-center px-1 text-center">
@@ -371,15 +375,15 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
           className="relative z-10 h-[55%] min-h-0 shrink-0 flex flex-col items-center justify-center px-6 pt-[max(env(safe-area-inset-top,8px),10px)] pb-3 overflow-hidden"
         >
-          <div className="relative z-[2] flex flex-col items-center">
-          <AceCrest
-            className="w-[72px] h-[90px] drop-shadow-[0_6px_14px_rgba(13,14,18,0.08)]"
-            leftRayColor="#9C223B"
-            rightRayColor="#0D0E12"
-          />
-          <div className="mt-2">
-            <AceWordmark size="lg" />
-          </div>
+          <div className="relative z-[2] flex flex-col items-center rounded-[30px] border border-[#14271F]/20 bg-[#F5F4E8]/96 px-7 py-4 shadow-[0_18px_52px_rgba(5,18,12,0.28)] ring-1 ring-white/80 backdrop-blur-xl">
+            <AceCrest
+              className="w-[72px] h-[90px] drop-shadow-[0_6px_14px_rgba(13,14,18,0.16)]"
+              leftRayColor="#9C223B"
+              rightRayColor="#0D0E12"
+            />
+            <div className="mt-2">
+              <AceWordmark size="lg" />
+            </div>
           </div>
         </motion.div>
 
