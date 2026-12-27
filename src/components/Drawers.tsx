@@ -558,7 +558,6 @@ export const Drawers: React.FC<DrawersProps> = ({
       : activeDrawer === 'allstocks' ? allStocksSortKey
       : activeDrawer === 'sector' ? sectorSortKey
       : null;
-    const showMarketCap = rowSortKey === 'marketCap';
     const sparkValues = (item.history ?? []).slice(-14).map((candle) => candle.close).filter((value) => Number.isFinite(value));
     const sparkMin = sparkValues.length ? Math.min(...sparkValues) : 0;
     const sparkMax = sparkValues.length ? Math.max(...sparkValues) : 0;
