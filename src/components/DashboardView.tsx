@@ -1000,32 +1000,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className={`w-full min-h-[54px] grid grid-cols-[minmax(0,1fr)_minmax(84px,34%)_26px_30px] items-center gap-1 px-2.5 py-1.5 border-b ${isDark ? 'border-white/[0.06]' : 'border-black/[0.05]'}`}
+                    className={`w-full min-h-[58px] grid grid-cols-[minmax(0,1fr)_26px_30px] items-center gap-1.5 px-2.5 py-2 border-b ${isDark ? 'border-white/[0.06]' : 'border-black/[0.05]'}`}
                   >
                     <button
                       type="button"
                       onClick={openItem}
-                      className="col-span-2 flex min-w-0 w-full items-center gap-1.5 text-left cursor-pointer"
+                      className="min-w-0 w-full grid grid-cols-[34px_minmax(0,1fr)_minmax(42px,16%)_minmax(92px,28%)] items-center gap-2 text-left cursor-pointer"
                     >
-                      <div className="flex flex-1 min-w-0 items-center gap-1 pr-0.5">
-                        <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={up} />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1 min-w-0">
-                            <span className="text-[11px] leading-none font-extrabold whitespace-nowrap">{item.symbol}</span>
-                            {isFiveXEligible(item) && <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>}
-                          </div>
-                          <div
-                            className="mt-1 text-[8.5px] sm:text-[9.5px] leading-tight opacity-75 whitespace-normal break-words"
-                            title={item.name}
-                          >
-                            {item.name}
-                          </div>
+                      <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={up} />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1 min-w-0">
+                          <span className="text-[11px] leading-none font-extrabold whitespace-nowrap">{item.symbol}</span>
+                          {isFiveXEligible(item) && <span className="px-1 py-[0.5px] rounded bg-[#DCFCE7] text-[#15803D] text-[7px] font-extrabold shrink-0">5x</span>}
                         </div>
-                        <svg className="w-[26px] sm:w-9 h-4 shrink-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
-                          {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={up ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
-                        </svg>
+                        <div className="mt-1 text-[8.5px] sm:text-[9.5px] leading-tight opacity-75 whitespace-normal break-words" title={item.name}>{item.name}</div>
                       </div>
-                      <div className="flex flex-none w-[34%] min-w-[84px] max-w-[132px] flex-col items-end text-right font-mono tabular-nums">
+                      <svg className="w-full h-5 min-w-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
+                        {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={up ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
+                      </svg>
+                      <div className="min-w-0 flex flex-col items-end text-right font-mono tabular-nums">
                         <span className="text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap">
                           {item.currency}{item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
