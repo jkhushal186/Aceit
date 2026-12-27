@@ -564,13 +564,13 @@ export const Drawers: React.FC<DrawersProps> = ({
     return (
       <div
         key={item.id}
-        className={`w-full min-h-[54px] flex items-center gap-1.5 px-3 py-2.5 border-b transition-colors ${isDark ? 'border-white/[0.06] hover:bg-white/[0.06]' : 'border-black/[0.05] hover:bg-white/80'}`}
+        className={`w-full min-h-[58px] grid grid-cols-[minmax(0,1fr)_minmax(84px,34%)_26px_30px] items-center gap-1 px-2.5 py-2 border-b transition-colors ${isDark ? 'border-white/[0.06] hover:bg-white/[0.06]' : 'border-black/[0.05] hover:bg-white/80'}`}
       >
         <button
           type="button"
           onClick={openItem}
           disabled={!canOpen}
-          className="flex flex-1 min-w-0 items-center gap-1.5 text-left cursor-pointer disabled:opacity-60"
+          className="col-span-2 flex min-w-0 w-full items-center gap-1.5 text-left cursor-pointer disabled:opacity-60"
         >
           <div className="flex flex-[1_1_0%] min-w-0 items-center gap-1 pr-0.5">
             <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={isUp} />
@@ -585,7 +585,7 @@ export const Drawers: React.FC<DrawersProps> = ({
               {sparkPoints && <polyline points={sparkPoints} fill="none" stroke={isUp ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
             </svg>
           </div>
-          <div className="flex flex-none w-[38%] min-w-[86px] max-w-[132px] flex-col items-end text-right font-mono tabular-nums">
+          <div className="flex-none w-[34%] min-w-[84px] max-w-[132px] flex-col items-end text-right font-mono tabular-nums">
             <span className={`text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{canOpen ? `${item.currency}${item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</span>
             {showMarketCap ? (
               <span className={`mt-0.5 text-[8px] sm:text-[9px] font-semibold whitespace-nowrap ${isDark ? 'text-slate-400' : 'text-[#667085]'}`}>Mkt Cap {formatMarketCap(item)}</span>
@@ -601,7 +601,7 @@ export const Drawers: React.FC<DrawersProps> = ({
           <button
             type="button"
             onClick={() => customStarToggle ? customStarToggle(item.id) : onToggleWatch(item.id)}
-            className="w-5 sm:w-6 h-7 flex items-center justify-center rounded-md shrink-0 cursor-pointer"
+            className="w-[26px] h-8 flex items-center justify-center rounded-lg shrink-0 cursor-pointer"
             aria-label={isWatched ? 'Remove from watchlist' : 'Add to watchlist'}
             title={isWatched ? 'Remove from watchlist' : 'Add to watchlist'}
           >
@@ -612,10 +612,11 @@ export const Drawers: React.FC<DrawersProps> = ({
           type="button"
           onClick={openItem}
           disabled={!canOpen}
-          className="w-4 sm:w-5 h-7 flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40"
+          className={`w-[30px] h-8 flex items-center justify-center rounded-lg border shrink-0 cursor-pointer disabled:opacity-40 transition-colors ${isDark ? 'border-white/15 bg-white/[0.06] text-slate-200' : 'border-[#D0D5DD] bg-[#F8FAFC] text-[#344054]'}`}
           aria-label={`Open ${item.name}`}
+          title={`Open ${item.name}`}
         >
-          <ChevronRight className="w-3.5 h-3.5 opacity-55" />
+          <ChevronRight className="w-4 h-4 opacity-90" />
         </button>
       </div>
     );
