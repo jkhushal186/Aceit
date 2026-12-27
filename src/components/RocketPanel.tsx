@@ -841,12 +841,12 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           style={{ clipPath: "polygon(50% 1%, 3.1% 86.5%, 33.1% 74.2%, 50% 97.8%, 66.9% 74.2%, 96.9% 86.5%)" }}
           aria-label={`Open ${sec.name} stocks sorted by gain`}
         />
-        <div className="pointer-events-none absolute inset-0 z-[1] flex flex-col items-center justify-center text-center px-[22%] pt-[2%] pb-[10%] gap-y-[clamp(2px,0.55svh,5px)]">
+        <div className="pointer-events-none absolute inset-0 z-[1] flex flex-col items-center justify-center text-center px-[15%] pt-[1%] pb-[8%] gap-y-[clamp(2px,0.55svh,5px)]">
           <span className="inline-flex items-center gap-0.5 px-1.5 py-[1px] rounded-full bg-black/30 backdrop-blur-xs text-white text-[clamp(6px,1.7vw,8px)] font-extrabold uppercase tracking-wider whitespace-nowrap">
             {isTop ? <TrendingUp className="w-2.5 h-2.5 text-[#86EFAC]" /> : <TrendingDown className="w-2.5 h-2.5 text-[#FCA5A5]" />}
             <span>#{slide.rank} {isTop ? 'Top' : 'Weak'}</span>
           </span>
-          <div className="w-full max-w-full text-[clamp(7px,2.6vw,11px)] font-extrabold text-white leading-[1.12] whitespace-normal break-words drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
+          <div className="w-full max-w-full text-[clamp(7px,2.25vw,10px)] font-extrabold text-white leading-[1.12] whitespace-normal break-normal drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
             {sec.name.replace('Nifty ', '')}
           </div>
           <div className="text-[clamp(12px,4.2vw,17px)] font-extrabold font-mono tabular-nums leading-none max-w-full" style={{ color: palette.line }}>
@@ -864,8 +864,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
             Tap to view more
           </div>
         </div>
-        <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleWeakPriority(); }} className="absolute left-[21%] top-[63%] z-20 h-6 w-6 rounded-full border border-white/25 bg-black/35 text-white text-lg leading-none shadow-md backdrop-blur-sm active:scale-90" aria-label="Previous underperforming sector" title="Underperforming sectors">‹</button>
-        <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleTopPriority(); }} className="absolute right-[21%] top-[63%] z-20 h-6 w-6 rounded-full border border-white/25 bg-black/35 text-white text-lg leading-none shadow-md backdrop-blur-sm active:scale-90" aria-label="Next top performing sector" title="Top performing sectors">›</button>
+
       </div>
     );
   };
@@ -882,10 +881,21 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
   };
 
   return (
-    <div className="relative w-full h-full flex items-end justify-center select-none min-h-0">
+    <div className="relative w-full h-full flex items-end justify-center select-none min-h-0 overflow-visible">
+      {/* Side sector controls stay outside the triangle silhouette. */}
+      <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleWeakPriority(); }} className="absolute left-0 top-[43%] z-30 w-[25%] max-w-[104px] min-w-0 flex flex-col items-center gap-1 text-center cursor-pointer active:scale-95" aria-label="Show underperforming sectors, worst first" title="Underperforming sectors">
+        <svg viewBox="0 0 64 30" className="w-[54px] h-6" fill="none" aria-hidden="true"><path d="M58 5C43 1 18 2 8 17" stroke="#DC2626" strokeWidth="2.8" strokeLinecap="round"/><path d="M8 17L8 8M8 17L17 15" stroke="#DC2626" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        <span className="text-[8px] sm:text-[9px] leading-tight font-extrabold tracking-tight text-[#B91C1C] dark:text-[#FCA5A5]">UNDERPERFORMING</span>
+        <span className="text-[7px] font-semibold text-[#7F1D1D] dark:text-[#FECACA]">Worst first</span>
+      </button>
+      <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); cycleTopPriority(); }} className="absolute right-0 top-[43%] z-30 w-[25%] max-w-[104px] min-w-0 flex flex-col items-center gap-1 text-center cursor-pointer active:scale-95" aria-label="Show top performing sectors, best first" title="Top performing sectors">
+        <svg viewBox="0 0 64 30" className="w-[54px] h-6" fill="none" aria-hidden="true"><path d="M6 5C21 1 46 2 56 17" stroke="#16A34A" strokeWidth="2.8" strokeLinecap="round"/><path d="M56 17L47 15M56 17L56 8" stroke="#16A34A" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        <span className="text-[8px] sm:text-[9px] leading-tight font-extrabold tracking-tight text-[#047857] dark:text-[#86EFAC]">TOP PERFORMING</span>
+        <span className="text-[7px] font-semibold text-[#065F46] dark:text-[#BBF7D0]">Best first</span>
+      </button>
       {/* Central Continuous 3D Rotating Rocket Triangle Carousel */}
       <div
-        className="rocket-perspective relative w-full h-full flex flex-col items-center justify-end touch-pan-y cursor-grab active:cursor-grabbing min-h-0 overflow-hidden"
+        className="rocket-perspective relative w-full h-full flex flex-col items-center justify-end touch-pan-y cursor-grab active:cursor-grabbing min-h-0 overflow-visible"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -898,7 +908,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           />
         )}
 
-        <div className="animate-rocket-hover relative h-full w-full max-w-full flex items-end justify-center pb-0 -mb-4 sm:-mb-6">
+        <div className="animate-rocket-hover relative h-full w-full max-w-full flex items-end justify-center pb-1 mb-0">
           {/* Volumetric billowing smoke plume directly below triangle base (pure cool mist, NO fire) */}
           <div
             className={`pointer-events-none absolute left-1/2 bottom-1 -translate-x-1/2 w-44 h-20 z-0 transition-transform duration-300 ${
