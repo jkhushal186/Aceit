@@ -1006,7 +1006,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className={`w-full min-h-[58px] grid grid-cols-[minmax(0,1fr)_minmax(84px,34%)_26px_30px] items-center gap-1 px-2.5 py-2 border-b ${isDark ? 'border-white/[0.06]' : 'border-black/[0.05]'}`}
+                    className={`w-full min-h-[54px] grid grid-cols-[minmax(0,1fr)_minmax(84px,34%)_26px_30px] items-center gap-1 px-2.5 py-1.5 border-b ${isDark ? 'border-white/[0.06]' : 'border-black/[0.05]'}`}
                   >
                     <button
                       type="button"
