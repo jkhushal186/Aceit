@@ -908,7 +908,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
                               <StockCircleBadge badgeKey={item.badgeKey} symbol={item.symbol} size="sm" isPositive={up} />
                               <div className="min-w-0 flex-1">
                                 <div className="text-[11px] leading-none font-extrabold whitespace-nowrap text-[#111827]">{item.symbol}</div>
-                                <div className="mt-1 text-[8.5px] leading-tight text-[#667085] whitespace-normal break-words line-clamp-2" title={item.name}>{item.name}</div>
+                                <div className="mt-1 text-[8.5px] leading-tight text-[#667085] whitespace-normal break-words" title={item.name}>{item.name}</div>
                               </div>
                               <svg className="w-[26px] sm:w-9 h-4 shrink-0 opacity-90" viewBox="0 0 36 16" aria-hidden="true">
                                 {points && <polyline points={points} fill="none" stroke={up ? '#16A34A' : '#E11D48'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
