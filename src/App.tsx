@@ -250,6 +250,7 @@ export default function App() {
   useEffect(() => {
     const controller = new AbortController();
     let mounted = true;
+    let quoteSyncInFlight = false;
 
     const applyQuote = (item: Instrument, quote?: LiveQuote): Instrument => {
       if (!quote) return item;
@@ -291,17 +292,24 @@ export default function App() {
     };
 
     const syncQuotes = async () => {
-      const symbolList = [
-        ...INITIAL_INDICES.map(getYahooSymbol),
-        ...US_INDICES.map(getYahooSymbol),
-        ...INITIAL_INSTRUMENTS.map(getYahooSymbol),
-      ];
-      const quotes = await fetchLiveQuotes(symbolList, controller.signal);
-      if (!mounted || Object.keys(quotes).length === 0) return;
+      // Never let a slow quote response overlap the next polling cycle.
+      if (!mounted || quoteSyncInFlight) return;
+      quoteSyncInFlight = true;
+      try {
+        const symbolList = [
+          ...INITIAL_INDICES.map(getYahooSymbol),
+          ...US_INDICES.map(getYahooSymbol),
+          ...INITIAL_INSTRUMENTS.map(getYahooSymbol),
+        ];
+        const quotes = await fetchLiveQuotes(symbolList, controller.signal);
+        if (!mounted || Object.keys(quotes).length === 0) return;
 
-      setIndices((prev) => prev.map((idx) => applyQuote(idx, quotes[getYahooSymbol(idx)])));
-      setUsIndices((prev) => prev.map((idx) => applyQuote(idx, quotes[getYahooSymbol(idx)])));
-      setInstruments((prev) => prev.map((stk) => applyQuote(stk, quotes[getYahooSymbol(stk)])));
+        setIndices((prev) => prev.map((idx) => applyQuote(idx, quotes[getYahooSymbol(idx)])));
+        setUsIndices((prev) => prev.map((idx) => applyQuote(idx, quotes[getYahooSymbol(idx)])));
+        setInstruments((prev) => prev.map((stk) => applyQuote(stk, quotes[getYahooSymbol(stk)])));
+      } finally {
+        quoteSyncInFlight = false;
+      }
     };
 
     syncQuotes();
