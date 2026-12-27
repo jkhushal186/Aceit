@@ -890,8 +890,9 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
         aria-label="Top Performing Sector"
         title="Top Performing Sector"
       >
-        <svg viewBox="0 0 100 100" className="w-[clamp(34px,11vw,66px)] h-[clamp(42px,14vw,78px)] text-emerald-700 dark:text-emerald-400" fill="currentColor" aria-hidden="true">
-          <path d="M7 25 L37 5 L31 20 C62 21 73 44 62 66 C55 81 43 92 28 100 C47 78 55 57 47 41 C43 32 34 27 23 27 L28 40 Z" />
+        <svg viewBox="0 0 100 100" className="w-[clamp(34px,11vw,66px)] h-[clamp(42px,14vw,78px)] text-slate-500 dark:text-slate-300" fill="none" aria-hidden="true">
+          <path d="M18 82 C28 75 44 62 52 47 C60 31 48 17 31 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M43 8 L30 17 L40 29" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <span className="text-[7px] sm:text-[8px] leading-[1.15] font-bold tracking-tight text-slate-600 dark:text-slate-300">Top Performing Sector</span>
       </button>
@@ -903,8 +904,9 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
         aria-label="Underperforming Sector"
         title="Underperforming Sector"
       >
-        <svg viewBox="0 0 100 100" className="w-[clamp(34px,11vw,66px)] h-[clamp(42px,14vw,78px)] -scale-x-100 text-rose-800 dark:text-rose-400" fill="currentColor" aria-hidden="true">
-          <path d="M7 25 L37 5 L31 20 C62 21 73 44 62 66 C55 81 43 92 28 100 C47 78 55 57 47 41 C43 32 34 27 23 27 L28 40 Z" />
+        <svg viewBox="0 0 100 100" className="w-[clamp(34px,11vw,66px)] h-[clamp(42px,14vw,78px)] -scale-x-100 text-slate-500 dark:text-slate-300" fill="none" aria-hidden="true">
+          <path d="M18 82 C28 75 44 62 52 47 C60 31 48 17 31 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M43 8 L30 17 L40 29" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <span className="text-[7px] sm:text-[8px] leading-[1.15] font-bold tracking-tight text-slate-600 dark:text-slate-300">Underperforming Sector</span>
       </button>
