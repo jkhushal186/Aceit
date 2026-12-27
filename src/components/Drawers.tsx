@@ -495,7 +495,7 @@ export const Drawers: React.FC<DrawersProps> = ({
     <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
       {(
         [
-          { key: 'marketCap', label: 'Mkt Cap' },
+          { key: 'marketCap', label: 'Size' },
           { key: 'changePercent', label: '% Chg' },
           { key: 'price', label: 'Price' },
           { key: 'volume', label: 'Vol' },
@@ -586,7 +586,7 @@ export const Drawers: React.FC<DrawersProps> = ({
           <div className="min-w-0 flex flex-col items-end text-right font-mono tabular-nums">
             <span className={`text-[9px] sm:text-[11.5px] font-bold whitespace-nowrap ${isDark ? 'text-slate-100' : 'text-[#111827]'}`}>{canOpen ? `${item.currency}${item.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</span>
             {showMarketCap ? (
-              <span className={`mt-0.5 text-[8px] sm:text-[9px] font-semibold whitespace-nowrap ${isDark ? 'text-slate-400' : 'text-[#667085]'}`}>Mkt Cap {formatMarketCap(item)}</span>
+              <span className={`mt-0.5 text-[8px] sm:text-[9px] font-semibold whitespace-nowrap ${isDark ? 'text-slate-400' : 'text-[#667085]'}`}>{formatMarketCap(item)}</span>
             ) : (
               <span className="mt-0.5 flex items-center justify-end gap-1.5 whitespace-nowrap">
                 <span className={`text-[8px] sm:text-[10px] font-extrabold ${isUp ? 'text-emerald-600' : 'text-rose-600'}`}>{isUp ? '+' : ''}{item.changePercent.toFixed(2)}%</span>
