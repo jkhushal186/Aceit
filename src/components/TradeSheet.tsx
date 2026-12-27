@@ -13,8 +13,6 @@ import {
   ShieldAlert,
   Star,
   Target,
-  TrendingDown,
-  TrendingUp,
 } from 'lucide-react';
 import type {
   CandlePoint,
