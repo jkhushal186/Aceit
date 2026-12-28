@@ -103,7 +103,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'options',
       label: 'Options Chain',
       shortLabel: 'Options',
-      angle: -74,
+      angle: -144,
       delayMs: 0,
       tint: 'from-[#DCFCE7] via-[#E5E7EB] to-[#FEE2E2]',
       accentRing: 'ring-[#16A34A]/65',
@@ -113,7 +113,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'ipo',
       label: 'IPO Hub',
       shortLabel: 'IPO',
-      angle: -37,
+      angle: -72,
       delayMs: 45,
       tint: 'from-[#DBEAFE] via-[#E2E4EC] to-[#D6D8E4]',
       accentRing: 'ring-[#2563EB]/65',
@@ -133,7 +133,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'commodities',
       label: 'Commodities',
       shortLabel: 'Commodities',
-      angle: 37,
+      angle: 72,
       delayMs: 45,
       tint: 'from-[#FEF9C3] via-[#E5E5EA] to-[#FFEDD5]',
       accentRing: 'ring-[#EA580C]/65',
@@ -143,7 +143,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'screener',
       label: 'Intraday Screener',
       shortLabel: 'Screener',
-      angle: 74,
+      angle: 144,
       delayMs: 0,
       tint: 'from-[#E2E8F0] via-[#E4E4EA] to-[#DCFCE7]',
       accentRing: 'ring-[#0F766E]/65',
@@ -1462,9 +1462,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         ) : (
           /* Enhanced Interactive 5-Petal Radial Fan with Single Non-Overlapping Label on Hover */
-          <div className="absolute left-1/2 bottom-[59px] -translate-x-1/2 z-30 h-[160px] w-[348px] flex flex-col items-center justify-end pb-0.5 select-none pointer-events-none">
+          <div className="absolute left-1/2 bottom-[-95px] -translate-x-1/2 z-30 h-[348px] w-[348px] flex items-center justify-center select-none pointer-events-none">
             <div
-              className="relative w-[348px] h-[156px] pointer-events-auto"
+              className="relative w-[348px] h-[348px] pointer-events-auto"
               onMouseLeave={() => setSelectedFanId(null)}
             >
               {fanItems.map(({ id, label, shortLabel, angle, delayMs, tint, accentRing, Icon }) => {
@@ -1486,9 +1486,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         }`,
                         animationDelay: `${delayMs}ms`,
                         left: '50%',
-                        bottom: '22px',
-                        marginLeft: isSelected ? '-38px' : hasSelection ? '-23px' : '-26px',
-                        transformOrigin: '50% 100%',
+                        top: '50%',
+                        marginLeft: 0,
+                        transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-94px) rotate(${-angle}deg) ${isSelected ? 'scale(1.12)' : hasSelection ? 'scale(0.84)' : 'scale(1)'}`,
+                        transformOrigin: '50% 50%',
                       } as React.CSSProperties
                     }
                     className={`fan-petal-item group absolute flex flex-col items-center justify-start cursor-pointer focus:outline-none transition-all duration-300 ease-[cubic-bezier(0.22,1.3,0.36,1)] ${
@@ -1553,7 +1554,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleFan(false)}
-                className={`absolute left-1/2 -translate-x-1/2 bottom-[2px] z-40 w-[46px] h-[46px] rounded-full border flex items-center justify-center hover:brightness-98 active:scale-90 transition-all cursor-pointer ${
+                className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-[46px] h-[46px] rounded-full border flex items-center justify-center hover:brightness-98 active:scale-90 transition-all cursor-pointer ${
                   isDark
                     ? 'bg-[#1A2233] border-white/15 text-slate-100 shadow-[0_8px_20px_rgba(0,0,0,0.5)]'
                     : 'bg-gradient-to-b from-white to-[#F1F1EB] border-white text-[#0D0E12] shadow-[0_6px_14px_rgba(0,0,0,0.14),inset_0_1.5px_1px_rgba(255,255,255,0.9)]'
