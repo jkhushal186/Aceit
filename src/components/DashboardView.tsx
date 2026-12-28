@@ -1164,7 +1164,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             totalGainPercent={totalGainPercent}
             positionsCount={positionsCount}
             positionRows={rocketPositions}
-            currency={currencyGlyph as '₹' | '
+            currency={currencyGlyph as '₹' | '$'}
+            onSquareOffAll={onSquareOffAll}
+            boostFire={boostFire}
+            compact={false}
+            navigationOpen={fanOpen}
+            onboardingMode={onboardingMode}
+            onSetOnboardingMode={onSetOnboardingMode}
+            onCompleteOnboarding={onCompleteOnboarding}
+            onGuestLogin={onGuestLogin}
+            userProfile={userProfile}
+            isDark={isDark}
+          />
+        </div>
+      </div>
 
       {/* Bottom Zone: Recently viewed + Dead-Center Glossy Grid Button + Search Bar */}
       <div className="relative z-10 shrink-0 pb-2.5 pt-0">
