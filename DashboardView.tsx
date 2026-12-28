@@ -1481,9 +1481,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     style={
                       {
                         '--petal-deg': `${angle}deg`,
-                        transform: `rotate(${angle}deg) ${
-                          isSelected ? 'scale(1.12)' : hasSelection ? 'scale(0.84)' : 'scale(1)'
-                        }`,
                         animationDelay: `${delayMs}ms`,
                         left: '50%',
                         top: '50%',
