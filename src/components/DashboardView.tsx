@@ -1435,7 +1435,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   )}
                 </button>
                 {fanOpen && (
-                  <div className="absolute bottom-[100%] left-1/2 -translate-x-1/2 z-50 w-screen pointer-events-none">
+                  <div className="absolute bottom-[calc(100%+18px)] left-1/2 -translate-x-1/2 z-50 w-screen pointer-events-none">
                     <div className="pointer-events-auto">
                       {fanOpen && (
                       <>
