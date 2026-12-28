@@ -1408,10 +1408,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         }
                       : undefined
                   }
-                  className={`relative w-[58px] h-[52px] rounded-[16px] active:scale-92 border backdrop-blur-2xl flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none shadow-[0_10px_24px_rgba(13,14,18,0.24),inset_0_2px_0_rgba(255,255,255,0.98),inset_0_-3px_5px_rgba(30,41,59,0.24)] ${
+                  className={`relative w-[48px] h-[48px] rounded-full active:scale-92 border backdrop-blur-2xl flex items-center justify-center transition-all duration-200 cursor-pointer overflow-hidden group select-none shadow-[0_6px_18px_rgba(13,14,18,0.18),inset_0_1px_0_rgba(255,255,255,0.98)] ${
                     gridBtnColor
-                      ? 'border-white/75'
-                      : 'bg-[linear-gradient(145deg,#FFFFFF_0%,#DCE3EA_18%,#9AA7B7_38%,#657386_52%,#D8E0E8_72%,#FFFFFF_100%)] border-[#E8EDF3] hover:brightness-110'
+                      ? 'bg-white border-white/90'
+                      : 'bg-white border-white hover:brightness-105'
                   }`}
                   aria-label="Open trading tools fan menu (long press to change color)"
                   title="Tap for tools · Long-press to change color"
@@ -1440,12 +1440,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       {fanOpen && (
                       <>
                       {/* Enhanced Interactive 5-Petal Radial Fan with Single Non-Overlapping Label on Hover */}
-                      <div className="relative w-full flex flex-col items-center justify-end pb-0.5 select-none pointer-events-none" style={{ height: "clamp(116px, 22svh, 160px)" }}>
+                      <div className="relative w-full flex flex-col items-center justify-end pb-0.5 select-none pointer-events-none" style={{ height: "clamp(430px, 54svh, 520px)" }}>
+                      <div aria-hidden="true" className="absolute top-0 left-1/2 -translate-x-1/2 pointer-events-none opacity-80" style={{ width: "min(76vw, 300px)", height: "76%", background: isDark ? "rgba(226,232,240,0.16)" : "rgba(210,213,211,0.78)", clipPath: "polygon(50% 0%, 100% 88%, 64% 80%, 50% 100%, 36% 80%, 0% 88%)" }} />
                       <div
-                      className="relative pointer-events-auto" style={{ width: "min(348px, calc(100vw - 24px))", aspectRatio: "348 / 156" }}
+                      className="relative pointer-events-auto z-10" style={{ width: "min(348px, calc(100vw - 24px))", aspectRatio: "348 / 156" }}
                       onMouseLeave={() => setSelectedFanId(null)}
                       >
-                      {fanItems.map(({ id, label, shortLabel, angle, delayMs, tint, accentRing, Icon }) => {
+                      {fanItems.map(({ id, label, shortLabel, angle, delayMs, tint, accentRing, Icon }, fanIndex) => {
                       const isSelected = selectedFanId === id;
                       const hasSelection = selectedFanId !== null;
                       return (
@@ -1459,17 +1460,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       style={
                       {
                       '--petal-deg': `${angle}deg`,
-                      transform: `rotate(${angle}deg) ${
-                      isSelected ? 'scale(1.12)' : hasSelection ? 'scale(0.84)' : 'scale(1)'
-                      }`,
+                      transform: `scale(${isSelected ? 1.12 : hasSelection ? 0.9 : 1})`,
                       animationDelay: `${delayMs}ms`,
-                      left: '50%',
-                      bottom: '14.1%',
-                      width: isSelected ? '21.84%' : hasSelection ? '13.22%' : '14.94%',
-                      height: isSelected ? '100%' : hasSelection ? '67.95%' : '80.77%',
-                      marginLeft: isSelected ? '-10.92%' : hasSelection ? '-6.61%' : '-7.47%',
-                      paddingTop: isSelected ? '5.1%' : '2.5%',
-                      transformOrigin: '50% 100%',
+                      left: ['9%', '27%', '45%', '63%', '81%'][fanIndex],
+                      bottom: ['18%', '42%', '48%', '42%', '18%'][fanIndex],
+                      width: '13%',
+                      height: 'auto',
+                      aspectRatio: '1',
+                      marginLeft: 0,
+                      paddingTop: 0,
+                      transformOrigin: 'center',
                       } as React.CSSProperties
                       }
                       className={`fan-petal-item group absolute flex flex-col items-center justify-start cursor-pointer focus:outline-none transition-all duration-300 ease-[cubic-bezier(0.22,1.3,0.36,1)] ${
@@ -1483,18 +1483,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       title={label}
                       >
                       <span
-                      className={`absolute inset-0 bg-gradient-to-b ${tint} transition-all duration-300 ${
+                      className={`absolute inset-0 rounded-full bg-gradient-to-b ${tint} transition-all duration-300 ${
                       isSelected
                       ? 'opacity-100 shadow-[0_12px_28px_rgba(13,14,18,0.22)]'
                       : 'opacity-95 shadow-[0_3px_10px_rgba(13,14,18,0.08)] group-hover:brightness-95'
                       }`}
                       style={{
-                      clipPath: 'polygon(50% 100%, 4% 22%, 18% 4%, 50% 0%, 82% 4%, 96% 22%)',
-                      borderRadius: isSelected ? '38px 38px 8px 8px' : '26px 26px 6px 6px',
+                      clipPath: 'none',
+                      borderRadius: '9999px',
                       }}
                       />
                       <span
-                      className={`absolute top-0 left-0 rounded-full bg-gradient-to-b ${tint} transition-all duration-300 ${
+                      className={`absolute inset-0 rounded-full bg-gradient-to-b ${tint} transition-all duration-300 ${
                       isSelected
                       ? `w-full aspect-square opacity-100 ring-[3px] ${accentRing} shadow-[0_8px_20px_rgba(13,14,18,0.18)]`
                       : hasSelection
@@ -1516,7 +1516,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       </span>
                       <span
                       style={{ transform: `rotate(${-angle}deg)` }}
-                      className={`relative z-20 mt-1 rounded-full whitespace-nowrap leading-none transition-all duration-200 ${
+                      className={`hidden relative z-20 mt-1 rounded-full whitespace-nowrap leading-none transition-all duration-200 ${
                       isSelected
                       ? 'bg-[#111216] text-white text-[clamp(6px,2.4vw,9.5px)] font-extrabold px-1.5 py-[3px] shadow-md max-w-full overflow-hidden text-ellipsis'
                       : hasSelection
