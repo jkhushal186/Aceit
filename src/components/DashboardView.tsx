@@ -1435,8 +1435,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   )}
                 </button>
                 {fanOpen && (
-                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 z-50 w-screen pointer-events-none">
-                    <div className="pointer-events-auto">
+                  <div className="absolute bottom-[calc(100%+24px)] left-1/2 -translate-x-1/2 z-50 w-screen pointer-events-none">
+                    <span aria-hidden="true" className="absolute left-1/2 bottom-[-24px] -translate-x-1/2 z-0 h-6 w-4 rounded-b-md bg-gradient-to-b from-[#AAB5C2] via-[#7B8797] to-[#DCE3EA] shadow-[0_3px_7px_rgba(13,14,18,0.12)]" />
+                    <div className="relative z-10 pointer-events-auto">
                       {fanOpen && (
                       <>
                       {/* Enhanced Interactive 5-Petal Radial Fan with Single Non-Overlapping Label on Hover */}
