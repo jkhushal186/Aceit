@@ -1235,7 +1235,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
 
             {/* Positions Pill | Centered 4-Dot Nav | Orders Pill */}
-            <div className="grid grid-cols-3 items-center px-3.5 pt-3 pb-2 gap-2">
+            <div className="relative grid grid-cols-3 items-center px-3.5 pt-3 pb-2 gap-2">
               <button
                 type="button"
                 onClick={() => onOpenDrawer('positions')}
@@ -1462,7 +1462,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         ) : (
           /* Enhanced Interactive 5-Petal Radial Fan with Single Non-Overlapping Label on Hover */
-          <div className="absolute left-1/2 bottom-0 -translate-x-1/2 z-30 h-[160px] w-[348px] flex flex-col items-center justify-end pb-0.5 select-none pointer-events-none">
+          <div className="absolute left-1/2 bottom-[6px] -translate-x-1/2 z-30 h-[160px] w-[348px] flex flex-col items-center justify-end pb-0.5 select-none pointer-events-none">
             <div
               className="relative w-[348px] h-[156px] pointer-events-auto"
               onMouseLeave={() => setSelectedFanId(null)}
