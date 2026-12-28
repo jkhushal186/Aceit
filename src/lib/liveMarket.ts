@@ -99,6 +99,8 @@ export async function fetchLiveQuotes(
     try {
       const resp = await fetch(`/api/quotes?symbols=${encodeURIComponent(chunk.join(','))}`, {
         signal,
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache' },
       });
       if (!resp.ok) continue;
       const data = (await resp.json()) as { quotes?: Record<string, LiveQuote> };
