@@ -572,6 +572,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     return sortInstruments(filtered, idxSortKey, idxSortDir);
   }, [expandedIndex, rawExpandedConstituents, idxFilter, idxSortKey, idxSortDir]);
 
+  const volumeShockers = useMemo(() => {
+    const pool = assetInstruments.filter((item) => item.assetClass !== 'Index');
+    const source = pool.length > 0 ? pool : recentlyViewed;
+    return [...source]
+      .sort((a, b) => parseVolumeValue(b.volume) - parseVolumeValue(a.volume))
+      .slice(0, 8);
+  }, [assetInstruments, recentlyViewed]);
+
   const handleIdxSortClick = (key: SortKey) => {
     if (idxSortKey === key) setIdxSortDir((d) => (d === 'desc' ? 'asc' : 'desc'));
     else {
@@ -910,6 +918,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     { id: 'gainers', label: `Gainers (${expandedBreadth.adv})` },
                     { id: 'losers', label: `Losers (${expandedBreadth.dec})` },
                     { id: '5x', label: `5x (${expandedBreadth.fiveX})` },
+                    { id: 'volume', label: 'Volume Shockers' },
                     { id: 'active', label: 'Most Active' },
                   ] as const
                 ).map((chip) => {
@@ -1174,6 +1183,56 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <div className="relative z-10 shrink-0 pb-2.5 pt-0">
         {(
           <div className="flex flex-col animate-fade-in">
+            {!fanOpen && (
+              <>
+                {/* Volume Shockers strip */}
+                {volumeShockers.length > 0 && (
+                  <div className="mb-2.5">
+                    <div className="flex items-center justify-between px-4 pb-1">
+                      <div className="flex items-center gap-1">
+                        <Flame className="w-3.5 h-3.5 text-[#EA580C]" />
+                        <span className={`text-[11.5px] font-bold ${isDark ? 'text-slate-100' : 'text-[#111216]'}`}>Volume shockers</span>
+                      </div>
+                      <button type="button" onClick={() => onOpenDrawer('allstocks')} className={`text-[11px] font-medium cursor-pointer ${isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'}`}>Show All</button>
+                    </div>
+                    <div className="px-3.5 py-0.5 overflow-x-auto no-scrollbar">
+                      <div className="flex items-center gap-2 w-max">
+                        {volumeShockers.map((stk) => {
+                          const up = stk.change >= 0;
+                          return (
+                            <button key={`vol-${stk.id}`} type="button" onClick={() => onOpenInstrument(stk.id)} className={`flex items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-2xl border shrink-0 cursor-pointer active:scale-95 transition-all ${isDark ? 'bg-[#141C2B]/90 border-white/10 hover:bg-[#1A2438]' : 'bg-white/85 border-black/8 hover:bg-white shadow-[0_2px_8px_rgba(13,14,18,0.06)]'}`}>
+                              <StockCircleBadge badgeKey={stk.badgeKey} symbol={stk.symbol} size="sm" isPositive={up} />
+                              <div className="text-left leading-tight">
+                                <div className="flex items-center gap-1">
+                                  <span className={`text-[11px] font-extrabold ${isDark ? 'text-white' : 'text-[#0D0E12]'}`}>{stk.symbol}</span>
+                                  <span className={`text-[9.5px] font-mono font-bold ${up ? 'text-emerald-600' : 'text-rose-600'}`}>{up ? '+' : ''}{stk.changePercent.toFixed(1)}%</span>
+                                </div>
+                                <div className={`text-[9.5px] font-mono tabular-nums font-semibold ${isDark ? 'text-amber-300/90' : 'text-[#9A3412]'}`}>Vol {stk.volume || '—'}</div>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Recently Viewed strip */}
+                <div className="flex items-center justify-between px-4 pb-1">
+                  <span className={`text-[11.5px] font-bold ${isDark ? 'text-slate-100' : 'text-[#111216]'}`}>Recently viewed</span>
+                  <button type="button" onClick={() => onOpenDrawer('recentlyviewed')} className={`text-[11px] font-medium cursor-pointer transition-colors ${isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'}`}>Show All</button>
+                </div>
+                <div className="px-3.5 py-1.5 overflow-x-auto no-scrollbar">
+                  <div className="flex items-center gap-3 w-max sm:mx-auto">
+                    {recentlyViewed.map((stk) => (
+                      <div key={stk.id} className="relative shrink-0">
+                        <StockCircleBadge badgeKey={stk.badgeKey} symbol={stk.symbol} weight={stk.weight} isPositive={stk.change >= 0} storyRing={true} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
             {/* Positions Pill | Centered 4-Dot Nav | Orders Pill */}
             <div className="grid grid-cols-3 items-center px-3.5 pt-3 pb-2 gap-2">
               <button
