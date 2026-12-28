@@ -842,26 +842,26 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           style={{ clipPath: "polygon(50% 1%, 3.1% 86.5%, 33.1% 74.2%, 50% 97.8%, 66.9% 74.2%, 96.9% 86.5%)" }}
           aria-label={`Open ${sec.name} stocks sorted by gain`}
         />
-        <div className="pointer-events-none absolute inset-0 z-[1] flex flex-col items-center justify-center text-center px-[15%] pt-[1%] pb-[8%] gap-y-[clamp(2px,0.55svh,5px)]">
-          <span className="inline-flex items-center gap-0.5 px-1.5 py-[1px] rounded-full bg-black/30 backdrop-blur-xs text-white text-[clamp(6px,1.7vw,8px)] font-extrabold uppercase tracking-wider whitespace-nowrap">
-            {isTop ? <TrendingUp className="w-2.5 h-2.5 text-[#86EFAC]" /> : <TrendingDown className="w-2.5 h-2.5 text-[#FCA5A5]" />}
+        <div className="pointer-events-none absolute inset-0 z-[1] flex flex-col items-center justify-center text-center min-w-0 max-h-full overflow-hidden px-[23%] pt-[4%] pb-[12%] gap-y-[clamp(1px,0.35svh,3px)]">
+          <span className="inline-flex max-w-full min-w-0 items-center justify-center gap-0.5 px-1.5 py-[2px] rounded-full bg-black/30 backdrop-blur-xs text-white text-[clamp(5.5px,1.45vw,7px)] font-extrabold uppercase tracking-tight whitespace-nowrap shrink-0">
+            {isTop ? <TrendingUp className="w-2 h-2 shrink-0 text-[#86EFAC]" /> : <TrendingDown className="w-2 h-2 shrink-0 text-[#FCA5A5]" />}
             <span>#{slide.rank} {isTop ? 'Top' : 'Weak'}</span>
           </span>
-          <div className="w-full max-w-full text-[clamp(7px,2.25vw,10px)] font-extrabold text-white leading-[1.12] whitespace-normal break-normal drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
+          <div className="w-full min-w-0 max-w-full text-[clamp(6px,1.9vw,8.5px)] font-extrabold text-white leading-tight whitespace-normal break-words [overflow-wrap:anywhere] drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
             {sec.name.replace('Nifty ', '')}
           </div>
-          <div className="text-[clamp(12px,4.2vw,17px)] font-extrabold font-mono tabular-nums leading-none max-w-full" style={{ color: palette.line }}>
+          <div className="max-w-full min-w-0 text-[clamp(10px,3.2vw,14px)] font-extrabold font-mono tabular-nums leading-none break-words" style={{ color: palette.line }}>
             {pos ? '+' : ''}{sec.changePercent.toFixed(2)}%
           </div>
-          <svg viewBox="0 0 136 42" className="w-[clamp(54px,23vw,86px)] h-[clamp(16px,5svh,23px)] shrink-0">
+          <svg viewBox="0 0 136 42" className="w-[clamp(46px,18vw,68px)] h-[clamp(13px,3.8svh,18px)] max-w-full shrink-0">
             <path d={spark.area} fill={`url(#${areaId})`} />
             <path d={spark.line} fill="none" stroke={palette.line} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
             <circle cx={spark.last.x} cy={spark.last.y} r="3.4" fill="#FFFFFF" stroke={palette.line} strokeWidth="1.5" />
           </svg>
-          <div className="w-full max-w-full whitespace-normal break-words text-[clamp(5.5px,1.65vw,7.5px)] font-mono tabular-nums font-bold text-white leading-tight text-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]">
+          <div className="w-full min-w-0 max-w-full whitespace-normal break-words [overflow-wrap:anywhere] text-[clamp(5px,1.35vw,6.5px)] font-mono tabular-nums font-bold text-white leading-tight text-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]">
             {sec.advances} Adv · {sec.declines} Decline
           </div>
-          <div className="w-full max-w-full whitespace-normal break-words text-[clamp(5.5px,1.5vw,7px)] font-semibold text-white leading-tight text-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]">
+          <div className="w-full min-w-0 max-w-full whitespace-normal break-words text-[clamp(5px,1.3vw,6px)] font-semibold text-white leading-tight text-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]">
             Tap to view more
           </div>
         </div>
