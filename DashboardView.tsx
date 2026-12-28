@@ -979,13 +979,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             maximumFractionDigits: 2,
                           })}
                         </div>
-                        <div
-                          className={`text-[10px] font-bold ${
-                            up ? 'text-emerald-600' : 'text-rose-600'
-                          }`}
-                        >
-                          {up ? '+' : ''}
-                          {item.changePercent.toFixed(2)}%
+                        <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+                          <span
+                            className={`text-[10px] font-bold ${
+                              up ? 'text-emerald-600' : 'text-rose-600'
+                            }`}
+                          >
+                            {up ? '+' : ''}
+                            {item.changePercent.toFixed(2)}%
+                          </span>
+                          <span className="text-[9px] font-medium opacity-55">
+                            Vol {item.volume || '—'}
+                          </span>
                         </div>
                       </div>
                       <ChevronRight className="w-4 h-4 opacity-40 shrink-0" />
