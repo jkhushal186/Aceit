@@ -668,25 +668,35 @@ export default function App() {
 
   const activeSectors = useMemo(() => {
     const base = ASSET_SECTORS_BY_CLASS[activeAsset] ?? ASSET_SECTORS_BY_CLASS.Stocks;
-    const withLiveAvg = (list: SectorInfo[]): SectorInfo[] =>
-      list.map((sec) => {
-        const tag = SECTOR_ID_TO_TAG[sec.id];
-        if (!tag) return sec;
-        const members = assetInstruments.filter((s) => s.sector === tag && s.isLive);
-        if (members.length === 0) return sec;
-        const advances = members.filter((member) => member.changePercent > 0).length;
-        const declines = members.filter((member) => member.changePercent < 0).length;
-        const avg = members.reduce((sum, m) => sum + m.changePercent, 0) / members.length;
-        return {
-          ...sec,
-          changePercent: Number(avg.toFixed(2)),
-          advances,
-          declines,
-        };
-      });
+    // Build the treemap only from instruments with a successfully refreshed live quote.
+    // Never fall back to the demo/static sector percentages when live members are absent.
+    const liveSectors = [...base.top, ...base.weak].flatMap((sector) => {
+      const tag = SECTOR_ID_TO_TAG[sector.id];
+      if (!tag) return [];
+      const members = assetInstruments.filter(
+        (instrument) =>
+          instrument.sector === tag &&
+          instrument.isLive &&
+          Number.isFinite(instrument.changePercent),
+      );
+      if (members.length === 0) return [];
+      const advances = members.filter((member) => member.changePercent > 0).length;
+      const declines = members.filter((member) => member.changePercent < 0).length;
+      const avg = members.reduce((sum, member) => sum + member.changePercent, 0) / members.length;
+      const strongest = members.reduce((best, member) =>
+        member.changePercent > best.changePercent ? member : best,
+      );
+      return [{
+        ...sector,
+        changePercent: Number(avg.toFixed(2)),
+        advances,
+        declines,
+        topStockId: strongest.id,
+      }];
+    });
     return {
-      top: withLiveAvg(base.top),
-      weak: withLiveAvg(base.weak),
+      top: liveSectors.filter((sector) => sector.changePercent >= 0).sort((a, b) => b.changePercent - a.changePercent),
+      weak: liveSectors.filter((sector) => sector.changePercent < 0).sort((a, b) => a.changePercent - b.changePercent),
     };
   }, [activeAsset, assetInstruments]);
 
