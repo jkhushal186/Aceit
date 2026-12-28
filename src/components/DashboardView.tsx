@@ -1183,7 +1183,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <div className="relative z-10 shrink-0 pb-2.5 pt-0">
         {(
           <div className="flex flex-col animate-fade-in">
-            {!fanOpen && (
+            <div className={fanOpen ? "invisible pointer-events-none" : ""}>
               <>
                 {/* Volume Shockers strip */}
                 {volumeShockers.length > 0 && (
@@ -1232,7 +1232,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </div>
                 </div>
               </>
-            )}
+            </div>
             {/* Positions Pill | Centered 4-Dot Nav | Orders Pill */}
             <div className="grid grid-cols-3 items-center px-3.5 pt-3 pb-2 gap-2">
               <button
