@@ -103,7 +103,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'options',
       label: 'Options Chain',
       shortLabel: 'Options',
-      angle: -144,
+      angle: -162,
       delayMs: 0,
       tint: 'from-[#DCFCE7] via-[#E5E7EB] to-[#FEE2E2]',
       accentRing: 'ring-[#16A34A]/65',
@@ -113,7 +113,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'ipo',
       label: 'IPO Hub',
       shortLabel: 'IPO',
-      angle: -72,
+      angle: -90,
       delayMs: 45,
       tint: 'from-[#DBEAFE] via-[#E2E4EC] to-[#D6D8E4]',
       accentRing: 'ring-[#2563EB]/65',
@@ -123,7 +123,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'portfolio',
       label: 'Portfolio',
       shortLabel: 'Portfolio',
-      angle: 0,
+      angle: -18,
       delayMs: 85,
       tint: 'from-[#FEF3C7] via-[#E5E6EB] to-[#DCFCE7]',
       accentRing: 'ring-[#D97706]/65',
@@ -133,7 +133,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'commodities',
       label: 'Commodities',
       shortLabel: 'Commodities',
-      angle: 72,
+      angle: 54,
       delayMs: 45,
       tint: 'from-[#FEF9C3] via-[#E5E5EA] to-[#FFEDD5]',
       accentRing: 'ring-[#EA580C]/65',
@@ -143,7 +143,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'screener',
       label: 'Intraday Screener',
       shortLabel: 'Screener',
-      angle: 144,
+      angle: 126,
       delayMs: 0,
       tint: 'from-[#E2E8F0] via-[#E4E4EA] to-[#DCFCE7]',
       accentRing: 'ring-[#0F766E]/65',
@@ -175,7 +175,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'portfolio',
       label: 'Crypto Portfolio',
       shortLabel: 'Portfolio',
-      angle: 0,
+      angle: -18,
       delayMs: 85,
       tint: 'from-[#FEF3C7] via-[#E5E6EB] to-[#DCFCE7]',
       accentRing: 'ring-[#D97706]/65',
@@ -227,7 +227,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'portfolio',
       label: 'MF & ETF Portfolio',
       shortLabel: 'Portfolio',
-      angle: 0,
+      angle: -18,
       delayMs: 85,
       tint: 'from-[#FEF3C7] via-[#E5E6EB] to-[#DCFCE7]',
       accentRing: 'ring-[#D97706]/65',
@@ -279,7 +279,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'portfolio',
       label: 'US Portfolio',
       shortLabel: 'Portfolio',
-      angle: 0,
+      angle: -18,
       delayMs: 85,
       tint: 'from-[#FEF3C7] via-[#E5E6EB] to-[#DCFCE7]',
       accentRing: 'ring-[#D97706]/65',
@@ -1462,7 +1462,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         ) : (
           /* Enhanced Interactive 5-Petal Radial Fan with Single Non-Overlapping Label on Hover */
-          <div className="absolute left-1/2 bottom-[-95px] -translate-x-1/2 z-30 h-[348px] w-[348px] flex items-center justify-center select-none pointer-events-none">
+          <div className="fixed left-1/2 bottom-[-66px] -translate-x-1/2 z-30 h-[348px] w-[348px] flex items-center justify-center select-none pointer-events-none">
             <div
               className="relative w-[348px] h-[348px] pointer-events-auto"
               onMouseLeave={() => setSelectedFanId(null)}
