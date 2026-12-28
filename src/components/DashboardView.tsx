@@ -1441,7 +1441,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <>
                       {/* Enhanced Interactive 5-Petal Radial Fan with Single Non-Overlapping Label on Hover */}
                       <div className="relative w-full flex flex-col items-center justify-end pb-0.5 select-none pointer-events-none" style={{ height: "clamp(430px, 54svh, 520px)" }}>
-                      <div aria-hidden="true" className="absolute top-0 left-1/2 -translate-x-1/2 pointer-events-none opacity-80" style={{ width: "min(76vw, 300px)", height: "76%", background: isDark ? "rgba(226,232,240,0.16)" : "rgba(210,213,211,0.78)", clipPath: "polygon(50% 0%, 100% 88%, 64% 80%, 50% 100%, 36% 80%, 0% 88%)" }} />
+                      <div aria-hidden="true" className="absolute top-[5%] left-1/2 -translate-x-1/2 pointer-events-none z-0 transition-transform duration-200" style={{ width: "min(24vw, 104px)", aspectRatio: "320 / 356", transform: "translateX(-50%) scale(1.06)" }}>
+                         <svg viewBox="0 0 320 356" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                           <defs>
+                             <linearGradient id="navRocketWingLeft" x1="160" y1="6" x2="20" y2="338" gradientUnits="userSpaceOnUse">
+                               <stop offset="0%" stopColor="#064E3B" />
+                               <stop offset="50%" stopColor="#047857" />
+                               <stop offset="100%" stopColor="#10B981" />
+                             </linearGradient>
+                             <linearGradient id="navRocketWingRight" x1="160" y1="6" x2="300" y2="338" gradientUnits="userSpaceOnUse">
+                               <stop offset="0%" stopColor="#065F46" />
+                               <stop offset="52%" stopColor="#10B981" />
+                               <stop offset="100%" stopColor="#84CC16" />
+                             </linearGradient>
+                           </defs>
+                           <polygon points="160,4 10,308 106,264 160,348" fill="url(#navRocketWingLeft)" />
+                           <polygon points="160,4 310,308 214,264 160,348" fill="url(#navRocketWingRight)" />
+                           <line x1="160" y1="4" x2="160" y2="348" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.45" />
+                           <polygon points="160,4 10,308 106,264 160,348 214,264 310,308" fill="none" stroke="#A7F3D0" strokeWidth="1.6" strokeOpacity="0.72" />
+                         </svg>
+                       </div>
                       <div
                       className="relative pointer-events-auto z-10" style={{ width: "min(348px, calc(100vw - 24px))", aspectRatio: "348 / 156" }}
                       onMouseLeave={() => setSelectedFanId(null)}
