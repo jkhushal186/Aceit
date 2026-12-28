@@ -293,7 +293,7 @@ export default function App() {
 
     const syncQuotes = async () => {
       // Never let a slow quote response overlap the next polling cycle.
-      if (!mounted || quoteSyncInFlight) return;
+      if (!mounted || quoteSyncInFlight || document.visibilityState === 'hidden') return;
       quoteSyncInFlight = true;
       try {
         const symbolList = [
@@ -312,14 +312,22 @@ export default function App() {
       }
     };
 
+    const handleVisible = () => {
+      if (document.visibilityState === 'visible') syncQuotes();
+    };
     syncQuotes();
-    const pollInterval = window.setInterval(syncQuotes, 15_000);
+    // Keep the asset-selector treemap fresh while the app is open, and
+    // immediately refresh after a tab/app returns from the background.
+    const pollInterval = window.setInterval(syncQuotes, 10_000);
+    window.addEventListener('focus', syncQuotes);
+    document.addEventListener('visibilitychange', handleVisible);
 
-        return () => {
+    return () => {
       mounted = false;
       controller.abort();
       window.clearInterval(pollInterval);
-      window.clearInterval(fallbackInterval);
+      window.removeEventListener('focus', syncQuotes);
+      document.removeEventListener('visibilitychange', handleVisible);
     };
   }, []);
 
