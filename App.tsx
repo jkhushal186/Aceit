@@ -691,18 +691,41 @@ export default function App() {
 
   const activeSectors = useMemo(() => {
     const base = ASSET_SECTORS_BY_CLASS[activeAsset] ?? ASSET_SECTORS_BY_CLASS.Stocks;
-    const withLiveAvg = (list: SectorInfo[]): SectorInfo[] =>
+    const withLiveStats = (list: SectorInfo[]): SectorInfo[] =>
       list.map((sec) => {
         const tag = SECTOR_ID_TO_TAG[sec.id];
         if (!tag) return sec;
-        const members = assetInstruments.filter((s) => s.sector === tag && s.isLive);
+
+        // Only use successfully refreshed provider quotes; never let the demo fallback
+        // price drift affect the sector map.
+        const members = assetInstruments.filter(
+          (instrument) =>
+            instrument.sector === tag &&
+            instrument.isLive &&
+            Number.isFinite(instrument.changePercent),
+        );
         if (members.length === 0) return sec;
-        const avg = members.reduce((sum, m) => sum + m.changePercent, 0) / members.length;
-        return { ...sec, changePercent: Number(avg.toFixed(2)) };
+
+        const averageChange =
+          members.reduce((sum, member) => sum + member.changePercent, 0) / members.length;
+        const advances = members.filter((member) => member.changePercent >= 0).length;
+        const declines = members.length - advances;
+        const strongestMember = members.reduce((best, member) =>
+          member.changePercent > best.changePercent ? member : best,
+        );
+
+        return {
+          ...sec,
+          changePercent: Number(averageChange.toFixed(2)),
+          advances,
+          declines,
+          topStockId: strongestMember.id,
+        };
       });
+
     return {
-      top: withLiveAvg(base.top),
-      weak: withLiveAvg(base.weak),
+      top: withLiveStats(base.top),
+      weak: withLiveStats(base.weak),
     };
   }, [activeAsset, assetInstruments]);
 
