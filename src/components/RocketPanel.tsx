@@ -927,7 +927,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           />
         )}
 
-        <div className={`animate-rocket-hover relative h-auto max-h-full aspect-[320/356] shrink-0 flex items-end justify-center pb-1 mb-0 ${compact ? 'w-[min(72%,380px,42svh)]' : navigationOpen ? 'w-[min(77%,400px,46svh)] scale-[1.015]' : 'w-[min(76%,400px,46svh)]'}`}>
+        <div className={`animate-rocket-hover relative h-auto max-h-full aspect-[320/356] shrink-0 flex items-end justify-center pb-1 mb-0 ${compact ? 'w-[min(72%,380px,42svh)]' : navigationOpen ? 'w-[min(58%,300px,34svh)] scale-[0.92] -translate-y-[clamp(24px,7svh,48px)]' : 'w-[min(76%,400px,46svh)]'}`}>
           {/* Volumetric billowing smoke plume directly below triangle base (pure cool mist, NO fire) */}
           <div
             className={`pointer-events-none absolute left-1/2 bottom-1 -translate-x-1/2 w-44 h-20 z-0 transition-transform duration-300 ${
