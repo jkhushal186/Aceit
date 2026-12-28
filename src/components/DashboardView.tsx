@@ -1410,7 +1410,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   }
                   className={`relative flex items-center justify-center transition-all duration-200 cursor-pointer select-none active:scale-95 ${
                     fanOpen
-                      ? 'w-[48px] h-[48px] rounded-full bg-white border border-slate-200 shadow-[0_5px_16px_rgba(13,14,18,0.18)]'
+                      ? 'w-[48px] h-[48px] rounded-[14px] bg-white border border-slate-200 shadow-[0_5px_16px_rgba(13,14,18,0.18)]'
                       : 'w-[58px] h-[52px] rounded-[16px] border backdrop-blur-2xl overflow-hidden group shadow-[0_10px_24px_rgba(13,14,18,0.24),inset_0_2px_0_rgba(255,255,255,0.98),inset_0_-3px_5px_rgba(30,41,59,0.24)] ' + (gridBtnColor ? 'border-white/75' : 'bg-[linear-gradient(145deg,#FFFFFF_0%,#DCE3EA_18%,#9AA7B7_38%,#657386_52%,#D8E0E8_72%,#FFFFFF_100%)] border-[#E8EDF3] hover:brightness-110')
                   }`}
                   aria-label="Open trading tools fan menu (long press to change color)"
