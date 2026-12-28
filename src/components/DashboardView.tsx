@@ -112,7 +112,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'options',
       label: 'Options Chain',
       shortLabel: 'Options',
-      angle: -96,
+      angle: -102,
       delayMs: 0,
       tint: 'from-[#DCFCE7] via-[#E5E7EB] to-[#FEE2E2]',
       accentRing: 'ring-[#16A34A]/65',
@@ -122,7 +122,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'ipo',
       label: 'IPO Hub',
       shortLabel: 'IPO',
-      angle: -52,
+      angle: -58,
       delayMs: 45,
       tint: 'from-[#DBEAFE] via-[#E2E4EC] to-[#D6D8E4]',
       accentRing: 'ring-[#2563EB]/65',
@@ -142,7 +142,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'commodities',
       label: 'Commodities',
       shortLabel: 'Commodities',
-      angle: 52,
+      angle: 58,
       delayMs: 45,
       tint: 'from-[#FEF9C3] via-[#E5E5EA] to-[#FFEDD5]',
       accentRing: 'ring-[#EA580C]/65',
@@ -152,7 +152,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'screener',
       label: 'Intraday Screener',
       shortLabel: 'Screener',
-      angle: 96,
+      angle: 102,
       delayMs: 0,
       tint: 'from-[#E2E8F0] via-[#E4E4EA] to-[#DCFCE7]',
       accentRing: 'ring-[#0F766E]/65',
@@ -1435,14 +1435,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   )}
                 </button>
                 {fanOpen && (
-                  <div className="absolute bottom-[calc(100%+20px)] left-1/2 -translate-x-1/2 z-50 w-screen pointer-events-none">
+                  <div className="absolute bottom-[calc(100%+44px)] left-1/2 -translate-x-1/2 z-50 w-screen pointer-events-none">
                     <div className="pointer-events-auto">
                       {fanOpen && (
                       <>
                       {/* Enhanced Interactive 5-Petal Radial Fan with Single Non-Overlapping Label on Hover */}
-                      <div className="relative w-full flex flex-col items-center justify-end pb-0.5 select-none pointer-events-none" style={{ height: "clamp(96px, 15svh, 124px)" }}>
+                      <div className="relative w-full flex flex-col items-center justify-end pb-0.5 select-none pointer-events-none" style={{ height: "clamp(112px, 17svh, 144px)" }}>
                       <div
-                      className="relative pointer-events-auto" style={{ width: "min(420px, calc(100vw - 12px))", aspectRatio: "420 / 124" }}
+                      className="relative pointer-events-auto" style={{ width: "min(460px, calc(100vw - 12px))", aspectRatio: "460 / 144" }}
                       onMouseLeave={() => setSelectedFanId(null)}
                       >
                       {fanItems.map(({ id, label, shortLabel, angle, delayMs, tint, accentRing, Icon }) => {
@@ -1465,10 +1465,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       animationDelay: `${delayMs}ms`,
                       left: '50%',
                       bottom: '0%',
-                      width: isSelected ? '21%' : hasSelection ? '15.5%' : '17%',
-                      height: isSelected ? '100%' : hasSelection ? '82%' : '94%',
-                      marginLeft: isSelected ? '-10.5%' : hasSelection ? '-7.75%' : '-8.5%',
-                      paddingTop: isSelected ? '5.5%' : '3.5%',
+                      width: isSelected ? '20%' : hasSelection ? '15%' : '16.5%',
+                      height: isSelected ? '112%' : hasSelection ? '96%' : '108%',
+                      marginLeft: isSelected ? '-10%' : hasSelection ? '-7.5%' : '-8.25%',
+                      paddingTop: isSelected ? '5%' : '3.5%',
                       transformOrigin: '50% 100%',
                       } as React.CSSProperties
                       }
