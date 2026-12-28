@@ -1278,6 +1278,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             onSquareOffAll={onSquareOffAll}
             boostFire={boostFire}
             compact={false}
+            navigationOpen={fanOpen}
             onboardingMode={onboardingMode}
             onSetOnboardingMode={onSetOnboardingMode}
             onCompleteOnboarding={onCompleteOnboarding}
