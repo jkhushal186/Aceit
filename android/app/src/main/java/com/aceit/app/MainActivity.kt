@@ -76,7 +76,7 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        private const val APP_HOST = "aceit-live-ota-jkhushal186-2626.vercel.app"
-        private const val APP_URL = "https://aceit-live-ota-jkhushal186-2626.vercel.app/"
+        private const val APP_HOST = "aceit-live-ota.vercel.app"
+        private const val APP_URL = "https://aceit-live-ota.vercel.app/"
     }
 }
