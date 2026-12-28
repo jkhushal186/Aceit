@@ -93,22 +93,24 @@ export const IndexBadge: React.FC<IndexBadgeProps> = ({ instrument }) => {
   };
 
   return (
-    <div className="w-full h-full rounded-full bg-white flex flex-col items-center justify-center px-1 text-center overflow-hidden relative">
-      <span className="pointer-events-none absolute top-[2px] left-[16%] right-[16%] h-[34%] rounded-full bg-gradient-to-b from-black/[0.03] to-transparent" />
-      <div className="relative z-10 flex flex-col items-center justify-center">
-        {renderBrandHeader()}
-        <span className="text-[10px] font-extrabold font-mono tabular-nums text-[#0D0E12] tracking-tight leading-none mt-1">
+    <div className="w-full h-full rounded-full bg-white flex flex-col items-center justify-center px-2 text-center overflow-hidden relative">
+      <span className="pointer-events-none absolute top-[3px] left-[20%] right-[20%] h-[30%] rounded-full bg-gradient-to-b from-black/[0.03] to-transparent" />
+      <div className="relative z-10 flex w-full max-w-[58px] flex-col items-center justify-center gap-[3px] overflow-hidden">
+        <div className="flex w-full min-w-0 items-center justify-center overflow-hidden">
+          {renderBrandHeader()}
+        </div>
+        <span className="max-w-full text-[9px] font-extrabold font-mono tabular-nums text-[#0D0E12] tracking-tight leading-none whitespace-nowrap">
           {showCurr ? instrument.currency : ''}
           {formattedPrice}
         </span>
         <span
-          className={`text-[7.5px] font-bold font-mono tabular-nums whitespace-nowrap mt-0.5 leading-none ${deltaColor}`}
+          className={`max-w-full text-[7px] font-bold font-mono tabular-nums whitespace-nowrap leading-none ${deltaColor}`}
         >
           {sign}
           {instrument.change.toFixed(instrument.price < 10 ? 2 : 1)}
         </span>
         <span
-          className={`text-[7px] font-bold font-mono tabular-nums whitespace-nowrap mt-0.5 leading-none ${deltaColor}`}
+          className={`max-w-full text-[6.5px] font-bold font-mono tabular-nums whitespace-nowrap leading-none ${deltaColor}`}
         >
           ({sign}
           {instrument.changePercent.toFixed(2)}%)
