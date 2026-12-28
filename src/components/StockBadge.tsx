@@ -40,13 +40,13 @@ export const IndexBadge: React.FC<IndexBadgeProps> = ({ instrument }) => {
       case 'banknifty':
         return (
           <div className="flex items-center gap-0.5 leading-none">
-            <svg viewBox="0 0 36 28" className="w-4 h-3 shrink-0" fill="none">
+            <svg viewBox="0 0 36 28" className="w-3.5 h-2.5 shrink-0" fill="none">
               <rect x="3" y="13" width="5" height="11" rx="1" fill="#F97316" />
               <rect x="10" y="8" width="5" height="16" rx="1" fill="#EA580C" />
               <rect x="17" y="4" width="5" height="20" rx="1" fill="#F97316" />
               <path d="M2 24 Q16 18 30 7" stroke="#374151" strokeWidth="3" strokeLinecap="round" />
             </svg>
-            <span className="text-[9px] font-black tracking-tight text-[#1F2937]">
+            <span className="text-[8px] font-black tracking-tight text-[#1F2937] whitespace-nowrap">
               BankNifty
             </span>
           </div>
