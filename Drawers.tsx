@@ -489,13 +489,18 @@ export const Drawers: React.FC<DrawersProps> = ({
                 maximumFractionDigits: 2,
               })}
             </div>
-            <div
-              className={`text-[10.5px] font-mono tabular-nums font-semibold ${
-                isUp ? 'text-[#15803D]' : 'text-[#DC2626]'
-              }`}
-            >
-              {isUp ? '+' : ''}
-              {item.changePercent.toFixed(2)}%
+            <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+              <span
+                className={`text-[10.5px] font-mono tabular-nums font-semibold ${
+                  isUp ? 'text-[#15803D]' : 'text-[#DC2626]'
+                }`}
+              >
+                {isUp ? '+' : ''}
+                {item.changePercent.toFixed(2)}%
+              </span>
+              <span className="text-[9.5px] font-mono tabular-nums font-medium text-[#8A9099]">
+                Vol {item.volume || '—'}
+              </span>
             </div>
           </button>
 
