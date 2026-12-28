@@ -1435,7 +1435,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   )}
                 </button>
                 {fanOpen && (
-                  <div className="absolute bottom-[calc(100%+18px)] left-1/2 -translate-x-1/2 z-50 w-screen pointer-events-none">
+                  <div className="absolute bottom-[100%] left-1/2 -translate-x-1/2 z-50 w-screen pointer-events-none">
                     <div className="pointer-events-auto">
                       {fanOpen && (
                       <>
@@ -1464,7 +1464,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       }`,
                       animationDelay: `${delayMs}ms`,
                       left: '50%',
-                      bottom: '14.1%',
+                      bottom: '0%',
                       width: isSelected ? '21.84%' : hasSelection ? '13.22%' : '14.94%',
                       height: isSelected ? '100%' : hasSelection ? '67.95%' : '80.77%',
                       marginLeft: isSelected ? '-10.92%' : hasSelection ? '-6.61%' : '-7.47%',
