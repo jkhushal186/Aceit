@@ -1462,9 +1462,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         ) : (
           /* Enhanced Interactive 5-Petal Radial Fan with Single Non-Overlapping Label on Hover */
-          <div className="relative h-[160px] w-full flex flex-col items-center justify-end pb-0.5 select-none">
+          <div className="absolute left-1/2 bottom-0 -translate-x-1/2 z-30 h-[160px] w-[348px] flex flex-col items-center justify-end pb-0.5 select-none pointer-events-none">
             <div
-              className="relative w-[348px] h-[156px]"
+              className="relative w-[348px] h-[156px] pointer-events-auto"
               onMouseLeave={() => setSelectedFanId(null)}
             >
               {fanItems.map(({ id, label, shortLabel, angle, delayMs, tint, accentRing, Icon }) => {
