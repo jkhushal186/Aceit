@@ -1151,32 +1151,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </button>
 
-        {/* Rotating 3D Paper-Plane Rocket Hero with Live Gain & Tappable Sectors */}
-        <div className="flex items-end justify-center flex-1 w-full px-1 pt-1 pb-0.5 min-h-0">
-          <RocketPanel
-            topSectors={topSectors}
-            underperformingSectors={underperformingSectors}
-            showArrows={true}
-            onSelectSectorStock={onOpenInstrument}
-            onOpenSector={onOpenSector}
-            onOpenPositions={() => onOpenDrawer('positions')}
-            totalGain={totalGain}
-            totalGainPercent={totalGainPercent}
-            positionsCount={positionsCount}
-            positionRows={rocketPositions}
-            currency={currencyGlyph as '₹' | '$'}
-            onSquareOffAll={onSquareOffAll}
-            boostFire={boostFire}
-            compact={false}
-            navigationOpen={fanOpen}
-            onboardingMode={onboardingMode}
-            onSetOnboardingMode={onSetOnboardingMode}
-            onCompleteOnboarding={onCompleteOnboarding}
-            onGuestLogin={onGuestLogin}
-            userProfile={userProfile}
-            isDark={isDark}
-          />
-        </div>
+        {/* Rocket hero removed to keep the dashboard clear and prevent overlap. */}
       </div>
 
       {/* Bottom Zone: Recently viewed + Dead-Center Glossy Grid Button + Search Bar */}
@@ -1225,9 +1200,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <div className="px-3.5 py-1.5 overflow-x-auto no-scrollbar">
                   <div className="flex items-center gap-3 w-max sm:mx-auto">
                     {recentlyViewed.map((stk) => (
-                      <div key={stk.id} className="relative shrink-0">
+                      <button key={stk.id} type="button" onClick={() => onOpenInstrument(stk.id)} aria-label={`Open ${stk.symbol}`} className="relative shrink-0 cursor-pointer active:scale-95 transition-transform">
                         <StockCircleBadge badgeKey={stk.badgeKey} symbol={stk.symbol} weight={stk.weight} isPositive={stk.change >= 0} storyRing={true} />
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -1441,7 +1416,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <>
                       {/* Enhanced Interactive 5-Petal Radial Fan with Single Non-Overlapping Label on Hover */}
                       <div className="relative w-full flex flex-col items-center justify-end pb-0.5 select-none pointer-events-none" style={{ height: "clamp(430px, 54svh, 520px)" }}>
-                      <div aria-hidden="true" className="absolute top-[5%] left-1/2 -translate-x-1/2 pointer-events-none z-0 transition-transform duration-200" style={{ width: "min(24vw, 104px)", aspectRatio: "320 / 356", transform: "translateX(-50%) scale(1.06)" }}>
+                      <div aria-hidden="true" className="absolute top-0 left-1/2 -translate-x-1/2 pointer-events-none z-0 transition-transform duration-200" style={{ width: "min(19vw, 78px)", aspectRatio: "320 / 356", transform: "translateX(-50%) scale(1.06)" }}>
                          <svg viewBox="0 0 320 356" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
                            <defs>
                              <linearGradient id="navRocketWingLeft" x1="160" y1="6" x2="20" y2="338" gradientUnits="userSpaceOnUse">
