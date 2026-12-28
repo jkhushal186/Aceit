@@ -1108,7 +1108,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {/* Bottom Zone: Recently viewed + Dead-Center Glossy Grid Button + Search Bar */}
       <div className="relative z-10 shrink-0 pb-2.5 pt-0">
-        {!fanOpen ? (
+        <>
+
           <div className="flex flex-col animate-fade-in">
             {/* Volume Shockers strip — positioned cleanly above Recently viewed */}
             {volumeShockers.length > 0 && (
@@ -1436,6 +1437,29 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <rect x="15.7" y="15.7" width="7.8" height="7.8" rx="3.2" />
                   </svg>
                 </button>
+                {fanOpen && (
+                  <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 h-[348px] w-[348px] flex items-center justify-center select-none pointer-events-none">
+                    <div className="relative w-[348px] h-[348px] pointer-events-auto" onMouseLeave={() => setSelectedFanId(null)}>
+                      {fanItems.map(({ id, label, shortLabel, angle, delayMs, tint, accentRing, Icon }) => {
+                        const isSelected = selectedFanId === id;
+                        const hasSelection = selectedFanId !== null;
+                        return (
+                          <button key={id} type="button" onMouseEnter={() => setSelectedFanId(id)} onFocus={() => setSelectedFanId(id)} onBlur={() => setSelectedFanId((curr) => (curr === id ? null : curr))} onClick={() => onOpenDrawer(id)}
+                            style={{ animationDelay: `${delayMs}ms`, left: '50%', top: '50%', transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-94px) rotate(-${angle}deg) ${isSelected ? 'scale(1.12)' : hasSelection ? 'scale(0.84)' : 'scale(1)'}`, transformOrigin: '50% 50%' } as React.CSSProperties}
+                            className={`fan-petal-item group absolute flex flex-col items-center justify-start cursor-pointer focus:outline-none transition-all duration-300 ease-[cubic-bezier(0.22,1.3,0.36,1)] ${isSelected ? 'z-30 w-[76px] h-[156px] pt-2 opacity-100' : hasSelection ? 'z-10 w-[46px] h-[106px] pt-1 opacity-55 hover:opacity-85' : 'z-10 w-[52px] h-[126px] pt-1.5 opacity-100 hover:h-[136px]'}`}
+                            aria-label={label} title={label}>
+                            <span className={`absolute inset-0 bg-gradient-to-b ${tint} transition-all duration-300 ${isSelected ? 'opacity-100 shadow-[0_12px_28px_rgba(13,14,18,0.22)]' : 'opacity-95 shadow-[0_3px_10px_rgba(13,14,18,0.08)] group-hover:brightness-95'}`} style={{ clipPath: 'polygon(50% 100%, 4% 22%, 18% 4%, 50% 0%, 82% 4%, 96% 22%)', borderRadius: isSelected ? '38px 38px 8px 8px' : '26px 26px 6px 6px' }} />
+                            <span className={`absolute top-0 left-0 rounded-full bg-gradient-to-b ${tint} transition-all duration-300 ${isSelected ? `w-[76px] h-[76px] opacity-100 ring-[3px] ${accentRing} shadow-[0_8px_20px_rgba(13,14,18,0.18)]` : hasSelection ? 'w-[46px] h-[46px] opacity-90 shadow-xs' : 'w-[52px] h-[52px] opacity-95 shadow-xs'}`} />
+                            <span style={{ transform: `rotate(-${angle}deg)` }} className={`relative z-10 rounded-full shadow-sm ring-1 ring-black/6 bg-white flex items-center justify-center transition-all duration-300 ${isSelected ? 'w-[60px] h-[60px] scale-105 shadow-lg' : hasSelection ? 'w-[34px] h-[34px]' : 'w-[38px] h-[38px] group-hover:scale-108 group-active:scale-95'}`}><Icon /></span>
+                            <span style={{ transform: `rotate(-${angle}deg)` }} className={`relative z-20 mt-1 rounded-full whitespace-nowrap leading-none transition-all duration-200 ${isSelected ? 'bg-[#111216] text-white text-[9.5px] font-extrabold px-2 py-[3px] shadow-md' : hasSelection ? 'opacity-0 pointer-events-none' : 'bg-white/92 text-[#111216] text-[7.5px] font-bold px-1.5 py-[2px] shadow-[0_1px_3px_rgba(0,0,0,0.08)]'}`}>{shortLabel}</span>
+                          </button>
+                        );
+                      })}
+                      <button type="button" onClick={() => onToggleFan(false)} className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-[46px] h-[46px] rounded-full border flex items-center justify-center hover:brightness-98 active:scale-90 transition-all cursor-pointer ${isDark ? 'bg-[#1A2233] border-white/15 text-slate-100 shadow-[0_8px_20px_rgba(0,0,0,0.5)]' : 'bg-gradient-to-b from-white to-[#F1F1EB] border-white text-[#0D0E12] shadow-[0_6px_14px_rgba(0,0,0,0.14),inset_0_1.5px_1px_rgba(255,255,255,0.9)]'}`} aria-label="Close tools menu"><X className="w-5.5 h-5.5 stroke-[2.2]" /></button>
+                    </div>
+                  </div>
+                )}
+
               </div>
 
               <button
@@ -1460,109 +1484,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </button>
             </div>
           </div>
-        ) : (
-          /* Enhanced Interactive 5-Petal Radial Fan with Single Non-Overlapping Label on Hover */
-          <div className="fixed left-1/2 bottom-[-66px] -translate-x-1/2 z-30 h-[348px] w-[348px] flex items-center justify-center select-none pointer-events-none">
-            <div
-              className="relative w-[348px] h-[348px] pointer-events-auto"
-              onMouseLeave={() => setSelectedFanId(null)}
-            >
-              {fanItems.map(({ id, label, shortLabel, angle, delayMs, tint, accentRing, Icon }) => {
-                const isSelected = selectedFanId === id;
-                const hasSelection = selectedFanId !== null;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onMouseEnter={() => setSelectedFanId(id)}
-                    onFocus={() => setSelectedFanId(id)}
-                    onBlur={() => setSelectedFanId((curr) => (curr === id ? null : curr))}
-                    onClick={() => onOpenDrawer(id)}
-                    style={
-                      {
-                        '--petal-deg': `${angle}deg`,
-                        animationDelay: `${delayMs}ms`,
-                        left: '50%',
-                        top: '50%',
-                        marginLeft: 0,
-                        transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-94px) rotate(${-angle}deg) ${isSelected ? 'scale(1.12)' : hasSelection ? 'scale(0.84)' : 'scale(1)'}`,
-                        transformOrigin: '50% 50%',
-                      } as React.CSSProperties
-                    }
-                    className={`fan-petal-item group absolute flex flex-col items-center justify-start cursor-pointer focus:outline-none transition-all duration-300 ease-[cubic-bezier(0.22,1.3,0.36,1)] ${
-                      isSelected
-                        ? 'z-30 w-[76px] h-[156px] pt-2 opacity-100'
-                        : hasSelection
-                        ? 'z-10 w-[46px] h-[106px] pt-1 opacity-55 hover:opacity-85'
-                        : 'z-10 w-[52px] h-[126px] pt-1.5 opacity-100 hover:h-[136px]'
-                    }`}
-                    aria-label={label}
-                    title={label}
-                  >
-                    <span
-                      className={`absolute inset-0 bg-gradient-to-b ${tint} transition-all duration-300 ${
-                        isSelected
-                          ? 'opacity-100 shadow-[0_12px_28px_rgba(13,14,18,0.22)]'
-                          : 'opacity-95 shadow-[0_3px_10px_rgba(13,14,18,0.08)] group-hover:brightness-95'
-                      }`}
-                      style={{
-                        clipPath: 'polygon(50% 100%, 4% 22%, 18% 4%, 50% 0%, 82% 4%, 96% 22%)',
-                        borderRadius: isSelected ? '38px 38px 8px 8px' : '26px 26px 6px 6px',
-                      }}
-                    />
-                    <span
-                      className={`absolute top-0 left-0 rounded-full bg-gradient-to-b ${tint} transition-all duration-300 ${
-                        isSelected
-                          ? `w-[76px] h-[76px] opacity-100 ring-[3px] ${accentRing} shadow-[0_8px_20px_rgba(13,14,18,0.18)]`
-                          : hasSelection
-                          ? 'w-[46px] h-[46px] opacity-90 shadow-xs'
-                          : 'w-[52px] h-[52px] opacity-95 shadow-xs'
-                      }`}
-                    />
-                    <span
-                      style={{ transform: `rotate(${-angle}deg)` }}
-                      className={`relative z-10 rounded-full shadow-sm ring-1 ring-black/6 bg-white flex items-center justify-center transition-all duration-300 ${
-                        isSelected
-                          ? 'w-[60px] h-[60px] scale-105 shadow-lg'
-                          : hasSelection
-                          ? 'w-[34px] h-[34px]'
-                          : 'w-[38px] h-[38px] group-hover:scale-108 group-active:scale-95'
-                      }`}
-                    >
-                      <Icon />
-                    </span>
-                    <span
-                      style={{ transform: `rotate(${-angle}deg)` }}
-                      className={`relative z-20 mt-1 rounded-full whitespace-nowrap leading-none transition-all duration-200 ${
-                        isSelected
-                          ? 'bg-[#111216] text-white text-[9.5px] font-extrabold px-2 py-[3px] shadow-md'
-                          : hasSelection
-                          ? 'opacity-0 pointer-events-none'
-                          : 'bg-white/92 text-[#111216] text-[7.5px] font-bold px-1.5 py-[2px] shadow-[0_1px_3px_rgba(0,0,0,0.08)]'
-                      }`}
-                    >
-                      {shortLabel}
-                    </span>
-                  </button>
-                );
-              })}
-
-              {/* Center Glossy White Circle X Close Button */}
-              <button
-                type="button"
-                onClick={() => onToggleFan(false)}
-                className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-[46px] h-[46px] rounded-full border flex items-center justify-center hover:brightness-98 active:scale-90 transition-all cursor-pointer ${
-                  isDark
-                    ? 'bg-[#1A2233] border-white/15 text-slate-100 shadow-[0_8px_20px_rgba(0,0,0,0.5)]'
-                    : 'bg-gradient-to-b from-white to-[#F1F1EB] border-white text-[#0D0E12] shadow-[0_6px_14px_rgba(0,0,0,0.14),inset_0_1.5px_1px_rgba(255,255,255,0.9)]'
-                }`}
-                aria-label="Close tools menu"
-              >
-                <X className="w-5.5 h-5.5 stroke-[2.2]" />
-              </button>
-            </div>
-          </div>
-        )}
+        </>
 
         {/* Bottom Bar: Hamburger Menu (≡) + Search Capsule + Glowing Cobalt Ring Orb */}
         <div className="flex items-center justify-between gap-2.5 px-3.5 pt-1 pb-0.5 shrink-0">
