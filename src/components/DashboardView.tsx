@@ -1337,7 +1337,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       return;
                     }
                     setGridColorOpen(false);
-                    onToggleFan(true);
+                    onToggleFan(!fanOpen);
                   }}
                   style={
                     gridBtnColor
@@ -1360,20 +1360,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <span className="pointer-events-none absolute inset-[1px] rounded-[15px] bg-gradient-to-br from-white/65 via-white/10 to-transparent opacity-90" />
                   <span className="pointer-events-none absolute -top-3 -left-2 h-7 w-14 rotate-[-28deg] rounded-full bg-white/55 blur-md" />
                   {!isDark && <span className="pointer-events-none absolute inset-x-2 bottom-2 h-px bg-gradient-to-r from-transparent via-[#A9A18F]/35 to-transparent" />}
-                  <svg
-                    viewBox="0 0 28 28"
-                    className="relative z-10 w-[24px] h-[24px] group-hover:scale-105 transition-transform"
-                    fill={
-                      gridBtnColor
-                        ? getContrastColor(gridBtnColor)
-                        : '#263342'
-                    }
-                  >
-                    <rect x="4.5" y="4.5" width="7.8" height="7.8" rx="3.2" />
-                    <rect x="15.7" y="4.5" width="7.8" height="7.8" rx="3.2" />
-                    <rect x="4.5" y="15.7" width="7.8" height="7.8" rx="3.2" />
-                    <rect x="15.7" y="15.7" width="7.8" height="7.8" rx="3.2" />
-                  </svg>
+                  {fanOpen ? (
+                    <X className="relative z-10 w-[25px] h-[25px] stroke-[2.5] transition-transform duration-200" style={{ color: gridBtnColor ? getContrastColor(gridBtnColor) : '#263342' }} />
+                  ) : (
+                    <svg
+                      viewBox="0 0 28 28"
+                      className="relative z-10 w-[24px] h-[24px] group-hover:scale-105 transition-transform"
+                      fill={gridBtnColor ? getContrastColor(gridBtnColor) : '#263342'}
+                    >
+                      <rect x="4.5" y="4.5" width="7.8" height="7.8" rx="3.2" />
+                      <rect x="15.7" y="4.5" width="7.8" height="7.8" rx="3.2" />
+                      <rect x="4.5" y="15.7" width="7.8" height="7.8" rx="3.2" />
+                      <rect x="15.7" y="15.7" width="7.8" height="7.8" rx="3.2" />
+                    </svg>
+                  )}
                 </button>
                 {fanOpen && (
                   <div className="absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 z-50 w-screen pointer-events-none">
@@ -1471,19 +1471,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       );
                       })}
                       
-                      {/* Center Glossy White Circle X Close Button */}
-                      <button
-                      type="button"
-                      onClick={() => onToggleFan(false)}
-                      className={`absolute left-1/2 -translate-x-1/2 bottom-[2px] z-40 w-[46px] h-[46px] rounded-full border flex items-center justify-center hover:brightness-98 active:scale-90 transition-all cursor-pointer ${
-                      isDark
-                      ? 'bg-[#1A2233] border-white/15 text-slate-100 shadow-[0_8px_20px_rgba(0,0,0,0.5)]'
-                      : 'bg-gradient-to-b from-white to-[#F1F1EB] border-white text-[#0D0E12] shadow-[0_6px_14px_rgba(0,0,0,0.14),inset_0_1.5px_1px_rgba(255,255,255,0.9)]'
-                      }`}
-                      aria-label="Close tools menu"
-                      >
-                      <X className="w-5.5 h-5.5 stroke-[2.2]" />
-                      </button>
+
                       </div>
                       </div>
                       
