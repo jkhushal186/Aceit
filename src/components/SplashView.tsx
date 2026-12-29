@@ -84,18 +84,18 @@ export const SplashView: React.FC<SplashViewProps> = ({
   const isBusy = fillingTarget !== null;
 
   return (
-    <div className="relative w-full h-full overflow-hidden bg-[#f3f6f9]">
+    <div className="relative w-full h-full overflow-hidden bg-[#0b0c0f]">
       {/* Full-bleed Ace of Spades trading chart background */}
       <img
         src="/assets/welcome-bg.jpg"
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover object-[76%_50%] brightness-[0.72] pointer-events-none select-none"
+        className="absolute inset-0 w-full h-full object-cover object-[76%_50%] brightness-[0.72] opacity-[0.90] pointer-events-none select-none"
       />
 
       {/* Centered hero crest, staggered wordmark, and crisp white sign-in card */}
       <div className="welcome-overlay absolute inset-0 overflow-auto flex flex-col items-center py-4">
-        <div className="flex-none w-full flex flex-col items-center justify-center pb-[18px] bg-[radial-gradient(ellipse_60%_55%_at_50%_50%,rgba(243,246,249,0.9)_45%,rgba(243,246,249,0)_100%)]">
+        <div className="flex-none w-full flex flex-col items-center justify-center pb-[18px]">
           <svg
             viewBox="0 0 700 880"
             role="img"
