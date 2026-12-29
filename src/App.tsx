@@ -318,7 +318,7 @@ export default function App() {
     syncQuotes();
     // Keep the asset-selector treemap fresh while the app is open, and
     // immediately refresh after a tab/app returns from the background.
-    const pollInterval = window.setInterval(syncQuotes, 10_000);
+    const pollInterval = window.setInterval(syncQuotes, 7_500);
     window.addEventListener('focus', syncQuotes);
     document.addEventListener('visibilitychange', handleVisible);
 
