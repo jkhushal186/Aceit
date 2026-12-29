@@ -18,6 +18,7 @@ import {
 interface RealEstateViewProps {
   onBack: () => void;
   onNotify?: (message: string) => void;
+  landFormRequest?: number;
 }
 
 const CATEGORIES: ('All' | RealEstateCategory)[] = [
@@ -48,6 +49,7 @@ function formatArea(sqft: number): string {
 export const RealEstateView: React.FC<RealEstateViewProps> = ({
   onBack,
   onNotify,
+  landFormRequest = 0,
 }) => {
   const [category, setCategory] = useState<'All' | RealEstateCategory>('All');
   const [sortBy, setSortBy] = useState<RealEstateSort>('yield');
@@ -71,6 +73,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
   const [owned, setOwned] = useState<OwnedProperty[]>(() => { try { const v = JSON.parse(localStorage.getItem('ace_it_owned_v1') || '[]'); return Array.isArray(v) ? v.map((p: any) => ({ id: String(p.id || `owned-${Date.now()}`), listingId: p.listingId, name: String(p.name || ''), category: p.category, location: p.location, city: p.city, quantity: Number(p.quantity || p.units || 1), averagePrice: Number(p.averagePrice || 0), totalValue: Number(p.totalValue || 0), registrationNo: p.registrationNo, reraNo: p.reraNo, units: p.units })) : []; } catch { return []; } });
   useEffect(() => { try { localStorage.setItem('ace_it_owned_v1', JSON.stringify(owned)); } catch { onNotify?.('Could not save holdings'); } }, [owned]);
   const [showLandForm, setShowLandForm] = useState(false);
+  useEffect(() => { if (landFormRequest > 0) setShowLandForm(true); }, [landFormRequest]);
   const [sellTarget, setSellTarget] = useState<OwnedProperty | null>(null);
   const [sellQuantity, setSellQuantity] = useState('1');
   const confirmSell = () => {
@@ -402,7 +405,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
               <div className="w-9 h-9 rounded-xl bg-[#E8F3EE] text-[#176B4D] flex items-center justify-center"><Building2 className="w-4.5 h-4.5" /></div>
               <div className="min-w-0"><p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#718078]">Portfolio</p><h2 className="text-[15px] font-bold leading-tight text-[#202923]">My Holdings <span className="text-[11px] font-semibold text-[#8A938D]">· {owned.length} assets</span></h2></div>
             </div>
-            <div className="flex items-center gap-2"><span className="hidden sm:inline text-[10px] font-medium text-[#7A847D] whitespace-nowrap">Everything you buy appears here</span><button type="button" onClick={() => setShowLandForm(true)} className="h-8 px-3 rounded-lg bg-[#176B4D] hover:bg-[#12583F] text-white text-[11px] font-bold inline-flex items-center gap-1.5"><span className="text-base leading-none">+</span> Add Physical Land</button></div>
+            <div className="flex items-center gap-2"><span className="hidden sm:inline text-[10px] font-medium text-[#7A847D] whitespace-nowrap">Everything you buy appears here</span><span className="text-[10px] font-semibold text-[#718078]">Property assets</span></div>
           </div>
           {owned.length ? (
             <div className="grid grid-flow-col auto-cols-[minmax(240px,1fr)] sm:auto-cols-[minmax(280px,1fr)] lg:auto-cols-[minmax(320px,1fr)] gap-3 overflow-x-auto no-scrollbar pb-1">
