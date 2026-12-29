@@ -1416,14 +1416,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   className={`relative z-[80] pointer-events-auto flex items-center justify-center transition-all duration-200 cursor-pointer select-none active:scale-95 ${
                     fanOpen
                       ? 'w-[48px] h-[48px] rounded-full bg-white border border-slate-200 shadow-[0_5px_16px_rgba(13,14,18,0.18)]'
-                      : 'w-[58px] h-[52px] rounded-[18px] border backdrop-blur-2xl overflow-hidden group shadow-[0_12px_26px_rgba(10,18,32,0.28),inset_0_2px_0_rgba(255,255,255,0.96),inset_0_-3px_7px_rgba(25,39,58,0.28)] ' + (gridBtnColor ? 'border-white/80' : 'bg-[linear-gradient(145deg,#FFFFFF_0%,#E7EDF5_14%,#AAB9CB_34%,#52647C_58%,#D5DFEA_82%,#FFFFFF_100%)] border-[#F3F7FC] hover:brightness-110 hover:shadow-[0_14px_30px_rgba(10,18,32,0.34),inset_0_2px_0_rgba(255,255,255,1),inset_0_-3px_7px_rgba(25,39,58,0.28)]')
+                      : 'w-[54px] h-[54px] rounded-[21px] border backdrop-blur-2xl overflow-hidden group shadow-[0_12px_26px_rgba(10,18,32,0.28),inset_0_2px_0_rgba(255,255,255,0.96),inset_0_-3px_7px_rgba(25,39,58,0.28)] ' + (gridBtnColor ? 'border-white/80' : 'bg-[linear-gradient(145deg,#FFFFFF_0%,#E7EDF5_14%,#AAB9CB_34%,#52647C_58%,#D5DFEA_82%,#FFFFFF_100%)] border-[#F3F7FC] hover:brightness-110 hover:shadow-[0_14px_30px_rgba(10,18,32,0.34),inset_0_2px_0_rgba(255,255,255,1),inset_0_-3px_7px_rgba(25,39,58,0.28)]')
                   }`}
                   aria-label={fanOpen ? "Close trading tools fan menu" : "Open trading tools fan menu (long press to change color)"}
                   title="Tap for tools · Long-press to change color"
                 >
-                  {!fanOpen && <span className="pointer-events-none absolute inset-[1px] rounded-[17px] border border-white/55 bg-gradient-to-br from-white/70 via-white/10 to-transparent opacity-95" />}
+                  {!fanOpen && <span className="pointer-events-none absolute inset-[1px] rounded-[20px] border border-white/55 bg-gradient-to-br from-white/70 via-white/10 to-transparent opacity-95" />}
                   {!fanOpen && <span className="pointer-events-none absolute inset-x-[9px] top-[3px] h-px rounded-full bg-white/90 opacity-90" />}
-                  {!fanOpen && <span className="pointer-events-none absolute inset-[5px] rounded-[13px] ring-1 ring-slate-500/10" />}
+                  {!fanOpen && <span className="pointer-events-none absolute inset-[5px] rounded-[16px] ring-1 ring-slate-500/10" />}
                   {!fanOpen && <span className="pointer-events-none absolute -top-3 -left-2 h-7 w-14 rotate-[-28deg] rounded-full bg-white/55 blur-md" />}
                   {!fanOpen && !isDark && <span className="pointer-events-none absolute inset-x-2 bottom-2 h-px bg-gradient-to-r from-transparent via-[#A9A18F]/35 to-transparent" />}
                   {fanOpen ? (
