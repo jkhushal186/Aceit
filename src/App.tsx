@@ -205,6 +205,7 @@ export default function App() {
     saved.userProfile ?? null,
   );
   const [activeDrawer, setActiveDrawer] = useState<DrawerType>(null);
+  const [realEstateLandFormRequest, setRealEstateLandFormRequest] = useState(0);
   const [selectedSector, setSelectedSector] = useState<SectorInfo | null>(null);
   const [boostFire, setBoostFire] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -667,14 +668,44 @@ export default function App() {
     [instruments, activeAsset],
   );
 
+  const realEstateIndices = useMemo<Instrument[]>(() => {
+    const base = indices[0];
+    const specs = [
+      ['re-idx-residential','RESI','Residential','Residential', 1.24],
+      ['re-idx-commercial','COMM','Commercial','Commercial', 0.86],
+      ['re-idx-reit','REIT','REIT Index','REITs', 1.12],
+      ['re-idx-land','LAND','Land & Plots','Land', 1.58],
+      ['re-idx-warehouse','INDUS','Industrial','Industrial', 0.72],
+    ] as const;
+    return specs.map(([id,symbol,name,shortName,changePercent],i) => ({
+      ...base, id, symbol, name, shortName, exchange: 'PROPERTY', assetClass: 'Index' as const,
+      price: 1000 + i * 125, open: 1000 + i * 125, high: 1000 + i * 125, low: 1000 + i * 125,
+      prevClose: 1000 + i * 125, change: changePercent, changePercent, volume: '—', currency: '₹' as const,
+      badgeKey: ['residential','commercial','reit','land','industrial'][i], yahooSymbol: undefined, isLive: false,
+    }));
+  }, [indices]);
+
   const activeTopIndices = useMemo(() => {
+    if (activeAsset === 'Real Estate') return realEstateIndices;
     if (activeAsset === 'US Stocks') return usIndices;
     if (activeAsset === 'Crypto') return assetInstruments.slice(0, 5);
     if (activeAsset === 'MF/ETF') return assetInstruments.slice(0, 5);
     return indices;
-  }, [activeAsset, indices, usIndices, assetInstruments]);
+  }, [activeAsset, indices, usIndices, assetInstruments, realEstateIndices]);
 
   const activeSectors = useMemo(() => {
+    if (activeAsset === 'Real Estate') return {
+      top: [
+        { id:'re-residential', name:'Residential Markets', changePercent:1.42, advances:8, declines:2, topStockId:'', sparkline:[10,12,13,15,16,18,20,22] },
+        { id:'re-land', name:'Land & Plots', changePercent:1.18, advances:6, declines:2, topStockId:'', sparkline:[10,11,13,14,16,17,19,21] },
+        { id:'re-reit', name:'REITs', changePercent:0.86, advances:4, declines:1, topStockId:'', sparkline:[10,11,12,13,14,15,16,18] },
+      ],
+      weak: [
+        { id:'re-retail', name:'Retail Spaces', changePercent:-0.92, advances:2, declines:5, topStockId:'', sparkline:[22,20,19,18,17,15,14,12] },
+        { id:'re-office', name:'Office Leasing', changePercent:-0.64, advances:2, declines:4, topStockId:'', sparkline:[21,20,19,18,17,16,15,14] },
+        { id:'re-industrial', name:'Industrial Parks', changePercent:-0.38, advances:3, declines:4, topStockId:'', sparkline:[20,19,18,17,16,15,14,13] },
+      ],
+    };
     const base = ASSET_SECTORS_BY_CLASS[activeAsset] ?? ASSET_SECTORS_BY_CLASS.Stocks;
     // Build the treemap only from instruments with a successfully refreshed live quote.
     // Never fall back to the demo/static sector percentages when live members are absent.
@@ -893,6 +924,7 @@ export default function App() {
             onQuickTrade={handleQuickTrade}
             onOpenStory={(id) => setStoryInstrumentId(id)}
             onOpenDrawer={(drawer) => setActiveDrawer(drawer)}
+            onOpenPhysicalLand={() => setRealEstateLandFormRequest((n) => n + 1)}
             onGoToAssets={() => setScreen('assets')}
             boostFire={boostFire}
             fundsBalance={fundsBalance}
@@ -920,6 +952,7 @@ export default function App() {
         <RealEstateView
           onBack={() => setScreen('assets')}
           onNotify={showToast}
+          landFormRequest={realEstateLandFormRequest}
         />
       )}
 
