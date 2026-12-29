@@ -27,7 +27,8 @@ export type DrawerType =
   | 'nfos'
   | 'bonds'
   | 'usipos'
-  | 'usetfs';
+  | 'usetfs'
+  | 'physicalLand';
 
 export type OrderSide = 'BUY' | 'SELL';
 export type OrderType = 'MARKET' | 'LIMIT';
