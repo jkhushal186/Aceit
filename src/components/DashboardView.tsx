@@ -643,7 +643,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div
-      className={`relative w-full h-full min-h-0 flex flex-col ${expandedIndex ? "justify-start overflow-hidden" : "justify-between overflow-hidden"} animate-screen-enter transition-colors duration-300 ${
+      className={`relative w-full h-full min-h-0 flex flex-col ${expandedIndex || activeAsset === 'Real Estate' ? "justify-start overflow-hidden" : "justify-between overflow-hidden"} animate-screen-enter transition-colors duration-300 ${
         isDark ? 'bg-[#0B0E14] text-slate-100' : 'bg-[#EDEFD9] text-[#0D0E12]'
       }`}
     >
@@ -848,7 +848,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       </div>
 
-      {actionContent}
+      {activeAsset !== 'Real Estate' && actionContent}
 
       {/* Full-screen Index Constituents Panel (Stocks ONLY) */}
       {expandedIndex && (
@@ -1123,7 +1123,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       )}
       <>
           {/* Middle Zone: Events Pill (left) + Neutral White Watchlist Pill (right) + Rotating Rocket */}
-          <div className={`relative z-10 flex-1 flex flex-col justify-end min-h-[clamp(168px,30svh,220px)] pt-1 pb-0 ${expandedIndex ? "hidden" : ""}`}>
+          <div className={`relative z-10 flex flex-col justify-end pt-1 pb-0 ${expandedIndex ? "hidden" : activeAsset === 'Real Estate' ? "h-[clamp(150px,23svh,190px)] shrink-0" : "flex-1 min-h-[clamp(168px,30svh,220px)]"}`}>
         {/* Enhanced Glossy Events Edge Pill (left) with miniature live calendar date */}
         <button
           type="button"
@@ -1230,8 +1230,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
+      {activeAsset === 'Real Estate' && (
+        <div className="relative z-10 flex-1 min-h-0 overflow-hidden">
+          {actionContent}
+        </div>
+      )}
+
       {/* Bottom Zone: Recently viewed + Dead-Center Glossy Grid Button + Search Bar */}
-      <div className="relative z-10 shrink-0 pb-2.5 pt-0">
+      <div className={`relative z-10 shrink-0 pb-2.5 pt-0 ${activeAsset === 'Real Estate' ? 'hidden' : ''}`}>
         {(
           <div className="flex flex-col animate-fade-in">
             <div className={fanOpen ? "invisible pointer-events-none" : ""}>
