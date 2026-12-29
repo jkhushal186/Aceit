@@ -72,6 +72,7 @@ interface DashboardViewProps {
   onQuickTrade: (instrumentId: string, side: 'BUY' | 'SELL', qty: number) => void;
   onOpenStory?: (instrumentId: string) => void;
   onOpenDrawer: (drawer: DrawerType) => void;
+  onOpenPhysicalLand?: () => void;
   onGoToAssets: () => void;
   boostFire: boolean;
   fundsBalance: number;
@@ -320,7 +321,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'portfolio',
       label: 'Property Portfolio',
       shortLabel: 'Portfolio',
-      angle: -72,
+      angle: -75,
       delayMs: 0,
       tint: 'from-[#FEF3C7] via-[#E5E6EB] to-[#DCFCE7]',
       accentRing: 'ring-[#D97706]/65',
@@ -330,7 +331,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'watchlist',
       label: 'Property Watchlist',
       shortLabel: 'Watchlist',
-      angle: -36,
+      angle: -45,
       delayMs: 45,
       tint: 'from-[#DBEAFE] via-[#E2E4EC] to-[#D6D8E4]',
       accentRing: 'ring-[#2563EB]/65',
@@ -340,7 +341,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'events',
       label: 'Property Events',
       shortLabel: 'Events',
-      angle: 0,
+      angle: -15,
       delayMs: 85,
       tint: 'from-[#FEF3C7] via-[#E5E6EB] to-[#DCFCE7]',
       accentRing: 'ring-[#D97706]/65',
@@ -350,7 +351,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'funds',
       label: 'Funds',
       shortLabel: 'Funds',
-      angle: 36,
+      angle: 15,
       delayMs: 45,
       tint: 'from-[#D1FAE5] via-[#E2E4EC] to-[#ECFDF5]',
       accentRing: 'ring-[#047857]/65',
@@ -360,11 +361,21 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'screener',
       label: 'Property Screener',
       shortLabel: 'Screener',
-      angle: 72,
+      angle: 45,
       delayMs: 0,
       tint: 'from-[#E2E8F0] via-[#E4E4EA] to-[#DCFCE7]',
       accentRing: 'ring-[#0F766E]/65',
       Icon: ScreenerFanIcon,
+    },
+    {
+      id: 'physicalLand',
+      label: 'Add Physical Land',
+      shortLabel: 'Physical Land',
+      angle: 75,
+      delayMs: 0,
+      tint: 'from-[#D1FAE5] via-[#E5E7EB] to-[#FEF3C7]',
+      accentRing: 'ring-[#047857]/70',
+      Icon: PortfolioFanIcon,
     },
   ],
 };
@@ -385,6 +396,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onOpenInstrument,
   onQuickTrade,
   onOpenDrawer,
+  onOpenPhysicalLand,
   onGoToAssets,
   boostFire,
   positionsCount,
@@ -819,7 +831,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             return next;
                           });
                           setIdxFilter('all');
-                        } else {
+                        } else if (activeAsset !== 'Real Estate') {
                           onOpenInstrument(idx.id);
                         }
                       }}
@@ -1519,7 +1531,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       onMouseEnter={() => setSelectedFanId(id)}
                       onFocus={() => setSelectedFanId(id)}
                       onBlur={() => setSelectedFanId((curr) => (curr === id ? null : curr))}
-                      onClick={() => onOpenDrawer(id)}
+                      onClick={() => id === 'physicalLand' ? onOpenPhysicalLand?.() : onOpenDrawer(id)}
                       style={
                       {
                       '--petal-deg': `${angle}deg`,
