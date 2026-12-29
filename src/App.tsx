@@ -879,14 +879,7 @@ export default function App() {
           />
         )}
 
-        {screen === 'dashboard' && activeAsset === 'Real Estate' && (
-          <RealEstateView
-            onBack={() => setScreen('assets')}
-            onNotify={showToast}
-          />
-        )}
-
-        {screen === 'dashboard' && activeAsset !== 'Real Estate' && (
+        {screen === 'dashboard' && (
           <DashboardView
             activeAsset={activeAsset}
             indices={activeTopIndices}
@@ -923,6 +916,13 @@ export default function App() {
             onSquareOffAll={handleSquareOffAll}
             actionContent={
               <>
+      {activeAsset === 'Real Estate' && (
+        <RealEstateView
+          onBack={() => setScreen('assets')}
+          onNotify={showToast}
+        />
+      )}
+
       {/* Instagram-style Stock News Story Modal */}
       {storyInstrument && (
         <NewsStoryModal
