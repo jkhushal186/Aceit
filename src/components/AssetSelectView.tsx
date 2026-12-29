@@ -376,14 +376,13 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           className="relative z-10 h-[55%] min-h-0 shrink-0 flex flex-col items-center justify-center px-6 pt-[max(env(safe-area-inset-top,8px),10px)] pb-3 overflow-hidden"
         >
           <div className="relative z-[2] flex flex-col items-center px-7 py-4">
-            <div className="pointer-events-none absolute -inset-x-8 top-1/2 -translate-y-1/2 h-40 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.82)_0%,rgba(255,255,255,0.28)_42%,rgba(255,255,255,0)_76%)] blur-xl" />
             <AceCrest
-              className="relative z-10 w-[72px] h-[90px] drop-shadow-[0_8px_20px_rgba(13,14,18,0.34)]"
-              leftRayColor="#9C223B"
-              rightRayColor="#0D0E12"
+              className="relative z-10 w-[88px] h-[112px] drop-shadow-[0_4px_5px_rgba(0,0,0,0.38)] drop-shadow-[0_0_18px_rgba(245,158,11,0.38)]"
+              leftRayColor="#B91C3B"
+              rightRayColor="#111827"
             />
-            <div className="relative z-10 mt-2 drop-shadow-[0_2px_10px_rgba(255,255,255,0.55)]">
-              <AceWordmark size="lg" />
+            <div className="relative z-10 mt-2 [text-shadow:0_2px_3px_rgba(0,0,0,0.22),0_0_18px_rgba(245,158,11,0.24)]">
+              <AceWordmark size="lg" className="text-[60px] sm:text-[64px]" />
             </div>
           </div>
         </motion.div>
