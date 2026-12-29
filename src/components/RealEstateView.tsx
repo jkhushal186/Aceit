@@ -180,7 +180,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
     : 0;
 
   return (
-    <div className="w-full h-full bg-[#FAF9F5] text-[#1C1917] flex flex-col overflow-hidden">
+    <div className="w-full h-full min-h-0 bg-[#FAF9F5] text-[#1C1917] flex flex-col overflow-hidden">
       {/* Simple, Clean Sticky Top Header */}
       <header className="shrink-0 bg-[#FAF9F5]/95 backdrop-blur-md border-b border-[#E7E5E0] px-4 sm:px-6 pt-[max(env(safe-area-inset-top,14px),14px)] pb-3">
         <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-3">
@@ -221,7 +221,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
 
       {/* Scrollable listings workspace — holdings dock stays outside this scroll area */}
       <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 pt-4 pb-5">
-        <div className="max-w-4xl mx-auto space-y-4">
+        <div className="w-full max-w-none mx-0 space-y-4">
           {/* Search Input */}
           <div className="relative">
             <Search className="w-4 h-4 text-[#78716C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
