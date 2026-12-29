@@ -823,12 +823,12 @@ export default function App() {
 
   return (
     <div
-      className={`w-full min-h-[100dvh] h-[100dvh] overflow-hidden transition-colors duration-300 ${
+      className={`flex w-full min-h-[100dvh] h-[100dvh] justify-center overflow-hidden bg-[#0D0E12] ${
         screen === 'dashboard' && isCryptoDark ? 'bg-[#0B0E14]' : 'bg-[#EDEFD9]'
       }`}
     >
       <main
-        className={`relative w-full h-full overflow-hidden transition-colors duration-300 ${
+        className={`relative mx-auto w-full max-w-[430px] h-full overflow-hidden shadow-[0_0_48px_rgba(0,0,0,0.28)] border-x border-black/10 transition-colors duration-300 ${
           screen === 'dashboard' && isCryptoDark ? 'bg-[#0B0E14]' : 'bg-[#EDEFD9]'
         }`}
       >
