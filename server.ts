@@ -330,6 +330,11 @@ const app = express();
 app.disable('x-powered-by');
 
 app.get('/api/quotes', async (req, res) => {
+  // Quote responses must never be held by a browser or intermediary cache:
+  // the asset-selector heatmap polls this endpoint continuously.
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
   const rawSymbols = typeof req.query.symbols === 'string' ? req.query.symbols : '';
   const symbols = rawSymbols
     .split(',')
