@@ -408,11 +408,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onSquareOffAll,
   actionContent,
 }) => {
-  const estateHeader=useRef<HTMLDivElement>(null);
   const estate=activeAsset==='Real Estate';
   const [destination,setDestination]=useState('');
-  const [headerHeight,setHeaderHeight]=useState(150);
-  useEffect(()=>{const el=estateHeader.current;if(!estate||!el)return;const sync=()=>setHeaderHeight(el.offsetHeight);sync();const obs=new ResizeObserver(sync);obs.observe(el);return ()=>obs.disconnect()},[estate]);
   const [notice,setNotice]=useState('');
   const readList=(key:string)=>{try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch{return []}};
   const [historyIds,setHistoryIds]=useState<string[]>(()=>readList('ace_estate_recent'));
@@ -428,7 +425,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const openProperty=(target:string)=>{onToggleFan(false);setDestination(target)};
   const onOpenDrawer=(id:DrawerType)=>{ if(estate)setDestination('');
     if(!estate||id==='profile'||id==='funds'||id==='menu'){baseonOpenDrawer(id);return}
-    openProperty(id==='portfolio'?'positions':id==='quicktrade'?'physicalLand':id==='events'?'all':id||'all')
+    openProperty(id==='portfolio'?'positions':id==='quicktrade'?'physicalLand':id==='events'?'explore':id||'all')
   };
   const onOpenInstrument=(id:string)=>estate?openProperty(id):baseonOpenInstrument(id);
   const onOpenSector=(s:SectorInfo)=>estate?openProperty(s.name):baseonOpenSector(s);
@@ -701,7 +698,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* Top Zone: Non-overlapping 3-Column Header + Live Indices Story Rings */}
-      <div ref={estateHeader} className="relative z-10 shrink-0">
+      <div className="relative z-10 shrink-0">
         <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 px-3.5 pt-[max(env(safe-area-inset-top,8px),8px)] pb-0.5 min-h-[54px]">
           {/* Left: Ace Wordmark + Crypto Dark Mode ON/OFF pill */}
           <div className="flex items-center gap-1.5 min-w-0 justify-self-start">
@@ -1151,7 +1148,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           )}
         </div>
       )}
-      <>
+      {estate&&notice&&<div role="status" className="absolute z-[99] bottom-5 inset-x-5 bg-black text-white p-3 rounded-xl text-xs">{notice}</div>}
+      {estate && destination ? <div className="relative z-20 flex-1 min-h-0 bg-white"><RealEstateView key={destination} destination={destination} historyIds={historyIds} onViewed={viewed} landFormRequest={destination==='physicalLand'?1:0} onNotify={setNotice} onBack={()=>setDestination('')}/></div> : <>
           {/* Middle Zone: Events Pill (left) + Neutral White Watchlist Pill (right) + Rotating Rocket */}
           <div className={`relative z-10 flex flex-col justify-end pt-1 pb-0 ${expandedIndex ? "hidden" : "flex-1 min-h-[clamp(168px,30svh,220px)]"}`}>
         {/* Enhanced Glossy Events Edge Pill (left) with miniature live calendar date */}
@@ -1163,7 +1161,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               ? 'bg-[#151C2A]/90 backdrop-blur-md border-white/12 shadow-[0_8px_20px_rgba(0,0,0,0.45)]'
               : 'bg-gradient-to-b from-white via-[#FEFEFB] to-[#F3F3EC] border-white shadow-[0_6px_16px_rgba(13,14,18,0.12),inset_0_1.5px_0_rgba(255,255,255,0.95),inset_0_-2px_4px_rgba(0,0,0,0.04)]'
           }`}
-          aria-label="Open market events calendar"
+          aria-label={estate?"Explore":"Open market events calendar"}
         >
           {!isDark && (
             <span className="pointer-events-none absolute top-0 left-0 right-2 h-[42%] rounded-r-full bg-gradient-to-b from-white/80 to-transparent" />
@@ -1260,9 +1258,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
-      {estate && destination && <div style={{top:headerHeight}} className="absolute inset-x-0 bottom-0 z-[45] bg-white"><RealEstateView key={destination} destination={destination} historyIds={historyIds} onViewed={viewed} landFormRequest={destination==='physicalLand'?1:0} onNotify={setNotice} onBack={()=>setDestination('')}/></div>}
-      {estate&&notice&&<div role="status" className="absolute z-[99] bottom-5 inset-x-5 bg-black text-white p-3 rounded-xl text-xs">{notice}</div>}
-
       {/* Bottom Zone: Recently viewed + Dead-Center Glossy Grid Button + Search Bar */}
       <div className={`relative z-10 shrink-0 pb-2.5 pt-0 `}>
         {(
@@ -1277,7 +1272,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <Flame className="w-3.5 h-3.5 text-[#EA580C]" />
                         <span className={`text-[11.5px] font-bold ${isDark ? 'text-slate-100' : 'text-[#111216]'}`}>{estate?'Highest rental yield':'Volume shockers'}</span>
                       </div>
-                      <button type="button" onClick={() => onOpenDrawer('allstocks')} className={`text-[11px] font-medium cursor-pointer ${isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'}`}>Show All</button>
+                      <button type="button" onClick={() => estate ? openProperty('yield') : onOpenDrawer('allstocks')} className={`text-[11px] font-medium cursor-pointer ${isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'}`}>Show All</button>
                     </div>
                     <div className="px-3.5 py-0.5 overflow-x-auto no-scrollbar">
                       <div className="flex items-center gap-2 w-max">
@@ -1546,7 +1541,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       onMouseEnter={() => setSelectedFanId(id)}
                       onFocus={() => setSelectedFanId(id)}
                       onBlur={() => setSelectedFanId((curr) => (curr === id ? null : curr))}
-                      onClick={() => id === 'physicalLand' ? openProperty('physicalLand') : onOpenDrawer(id)}
+                      onClick={() => id === 'physicalLand' ? openProperty('physicalLand') : estate && id==='events' ? openProperty('allstocks') : onOpenDrawer(id)}
                       style={
                       {
                       '--petal-deg': `${angle}deg`,
@@ -1697,7 +1692,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         <div className="h-[env(safe-area-inset-bottom,2px)]" />
       </div>
-      </>
+      </>}
     </div>
   );
 };
