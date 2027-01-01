@@ -2,6 +2,7 @@ import { REAL_ESTATE_LISTINGS as listings } from '../data/realEstateData';
 import { RealEstateView } from './RealEstateView';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  MapPin, List, SlidersHorizontal, Coins, Calculator, Globe, Layers, ScrollText, TrendingUp, ChartNoAxesCombined,
   ArrowDown,
   ArrowUp,
   ArrowUpRight,
@@ -646,12 +647,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     }
   };
 
-  const fanUid = React.useId().replace(/:/g,"");
   const fanItems = FAN_ITEMS_BY_ASSET[activeAsset] ?? FAN_ITEMS_BY_ASSET.Stocks;
 
   return (
     <div
-      className={`relative w-full h-full min-h-0 flex flex-col ${expandedIndex ? "justify-start overflow-hidden" : "justify-between overflow-hidden"} animate-screen-enter transition-colors duration-300 ${
+      className={`ace-desk relative w-full h-full min-h-0 flex flex-col ${expandedIndex ? "justify-start overflow-hidden" : "justify-between overflow-hidden"} animate-screen-enter transition-colors duration-300 ${
         isDark ? 'bg-[#0B0E14] text-slate-100' : 'bg-[#EDEFD9] text-[#0D0E12]'
       }`}
     >
@@ -1475,7 +1475,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   }
                   className={`relative z-[80] pointer-events-auto flex items-center justify-center transition-all duration-200 cursor-pointer select-none active:scale-95 ${
                     fanOpen
-                      ? 'w-[48px] h-[48px] rounded-full bg-white border border-slate-200 shadow-[0_5px_16px_rgba(13,14,18,0.18)]'
+                      ? 'w-[48px] h-[48px] rounded-full border border-current/30'
                       : 'w-[54px] h-[54px] rounded-[21px] border backdrop-blur-2xl overflow-hidden group shadow-[0_12px_26px_rgba(10,18,32,0.28),inset_0_2px_0_rgba(255,255,255,0.96),inset_0_-3px_7px_rgba(25,39,58,0.28)] ' + (gridBtnColor ? 'border-white/80' : 'bg-[linear-gradient(145deg,#FFFFFF_0%,#E7EDF5_14%,#AAB9CB_34%,#52647C_58%,#D5DFEA_82%,#FFFFFF_100%)] border-[#F3F7FC] hover:brightness-110 hover:shadow-[0_14px_30px_rgba(10,18,32,0.34),inset_0_2px_0_rgba(255,255,255,1),inset_0_-3px_7px_rgba(25,39,58,0.28)]')
                   }`}
                   aria-label={fanOpen ? "Close trading tools fan menu" : "Open trading tools fan menu (long press to change color)"}
@@ -1487,7 +1487,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   {!fanOpen && <span className="pointer-events-none absolute -top-3 -left-2 h-7 w-14 rotate-[-28deg] rounded-full bg-white/55 blur-md" />}
                   {!fanOpen && !isDark && <span className="pointer-events-none absolute inset-x-2 bottom-2 h-px bg-gradient-to-r from-transparent via-[#A9A18F]/35 to-transparent" />}
                   {fanOpen ? (
-                    <X className="relative z-10 w-[25px] h-[25px] stroke-[2.5] text-[#111111] transition-transform duration-200" />
+                    <X className="relative z-10 w-[25px] h-[25px] stroke-[2.5] text-current transition-transform duration-200" />
                   ) : (
                     <svg
                       viewBox="0 0 28 28"
@@ -1512,12 +1512,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       className="relative pointer-events-auto" style={{ width: "min(400px, calc(100vw - 28px))", aspectRatio: "400 / 144" }}
                       onMouseLeave={() => setSelectedFanId(null)}
                       >
-                      {fanItems.map(({ id, label, shortLabel, angle, delayMs, Icon }, i) => {
-                      const uid = fanUid+'petal'+i;
-                      const [pearl, edge] = [
-                        ['#bdebe4','#357d80'], ['#ccd9ff','#5766a7'], ['#ffe2bc','#a56144'],
-                        ['#f1cff0','#995a88'], ['#bbe4fc','#35678b']
-                      ][i%5];
+                      {fanItems.map(({ id, label, shortLabel, angle, delayMs }, i) => {
+                      const Glyph = estate ? [MapPin,SlidersHorizontal,List][i] : ({
+                        Options:CandlestickChart, IPO:TrendingUp, Portfolio:Briefcase, Commodities:Coins, Screener:SlidersHorizontal,
+                        Altcoins:Coins, Futures:ChartNoAxesCombined, 'SIP Calc':Calculator, NFOs:Layers, Bonds:ScrollText, 'US IPOs':Globe, ETFs:Layers
+                      } as Record<string,typeof Briefcase>)[shortLabel] || Briefcase;
+                      const ink=isDark?'#9ff0db':'#105747';
                       const isSelected = selectedFanId === id;
                       const hasSelection = selectedFanId !== null;
                       return (
@@ -1554,51 +1554,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       aria-label={label}
                       title={label}
                       >
-                      <svg aria-hidden="true" viewBox="0 0 100 220" preserveAspectRatio="none"
-                        className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
-                        style={{filter:isSelected?'drop-shadow(0 6px 7px #12213b40)':'drop-shadow(0 3px 3px #11254233)'}}>
-                        <defs>
-                          <linearGradient id={uid} x1="0" y1="0" x2="1" y2=".18">
-                            <stop stopColor={edge}/><stop offset=".12" stopColor={pearl}/>
-                            <stop offset=".38" stopColor="#fff"/><stop offset=".56" stopColor={pearl}/>
-                            <stop offset=".89" stopColor={edge} stopOpacity=".86"/><stop offset="1" stopColor={pearl}/>
-                          </linearGradient>
-                          <linearGradient id={uid+'fold'} x2="0" y2="1">
-                            <stop stopColor="white" stopOpacity=".64"/><stop offset=".47" stopColor={pearl} stopOpacity=".38"/>
-                            <stop offset="1" stopColor={edge} stopOpacity=".86"/>
-                          </linearGradient>
-                        </defs>
-                        <path id={uid+'body'} d="M50 219 C46 185 2 110 2 54 Q2 14 50 1 Q98 14 98 54 C98 110 54 185 50 219Z"
-                          fill={'url(#'+uid+')'} stroke={edge} strokeOpacity=".42" strokeWidth="1.6"/>
-                        <use href={'#'+uid+'body'} fill={'url(#'+uid+'fold)'}/>
-                        <path d="M34 145 Q-29 23 50 4 Q76 11 87 28 Q70 14 50 10 C6 24 0 60 34 145Z" fill="white" opacity=".76"/>
-                        <path d="M50 214 Q49 147 85 97 Q60 153 50 214Z" fill={edge} opacity=".24"/>
-                        <path d="M50 210 Q46 153 25 108 Q51 146 50 210Z" fill="white" opacity=".64"/>
+                      <svg aria-hidden="true" viewBox="0 0 100 220" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none">
+                        <path d="M50 218 C48 174 4 109 4 57 Q4 18 50 3 Q96 18 96 57 C96 109 52 174 50 218Z"
+                          stroke={ink} strokeOpacity={isSelected?1:.56} strokeWidth={isSelected?2.8:1.6} fill={ink} fillOpacity={isSelected ? .16 : .045}/>
                       </svg>
-                      <span
-                      style={{ transform: `rotate(${-angle}deg)`,background:"linear-gradient(145deg,#fff 35%,"+pearl+")",boxShadow:"inset 0 2px 2px white, 0 2px 4px #17243b30, 0 0 0 1px #ffffffbf" }}
-                      className={`relative z-10 rounded-full shadow-sm ring-1 ring-black/6 bg-white flex items-center justify-center transition-all duration-300 ${
-                      isSelected
-                      ? 'w-[79%] aspect-square scale-105 shadow-lg'
-                      : hasSelection
-                      ? 'w-[74%] aspect-square'
-                      : 'w-[73%] aspect-square group-hover:scale-108 group-active:scale-95'
-                      }`}
-                      >
-                      <span className="block w-full h-full [&_svg]:w-full [&_svg]:h-full"><Icon /></span>
+                      <span style={{transform:'rotate('+(-angle)+'deg)',color:ink}} className="relative mt-2 flex items-center justify-center">
+                        <Glyph size={22} strokeWidth={1.85}/>
                       </span>
-                      <span
-                      style={{fontSize:'clamp(8px,2.35vw,10px)',padding:'3px 4px',lineHeight:1.2,maxWidth:'none',overflow:'visible',whiteSpace:'nowrap', transform: `rotate(${-angle}deg)` }}
-                      className={`relative z-20 mt-1 rounded-full whitespace-nowrap leading-none transition-all duration-200 ${
-                      isSelected
-                      ? 'bg-[#111216] text-white text-[clamp(6px,2.4vw,9.5px)] font-extrabold px-1.5 py-[3px] shadow-md max-w-full overflow-hidden text-ellipsis'
-                      : hasSelection
-                      ? 'opacity-0 pointer-events-none'
-                      : 'bg-white/92 text-[#111216] text-[clamp(6px,2vw,7.5px)] font-bold px-1 py-[2px] shadow-[0_1px_3px_rgba(0,0,0,0.08)] max-w-full overflow-hidden text-ellipsis'
-                      }`}
-                      >
-                      {shortLabel}
-                      </span>
+                      <span style={{transform:'rotate('+(-angle)+'deg)',fontSize:'clamp(8px,2.45vw,10px)'}}
+                        className="relative mt-2 font-semibold whitespace-nowrap leading-tight">{shortLabel}</span>
                       </button>
                       );
                       })}
