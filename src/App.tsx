@@ -162,7 +162,7 @@ export default function App() {
   const [fanOpen, setFanOpen] = useState(false);
   const [onboardingMode, setOnboardingMode] = useState(false);
   const [cryptoDarkMode, setCryptoDarkMode] = useState<boolean>(
-    saved.cryptoDarkMode ?? true,
+    false,
   );
   const isCryptoDark = activeAsset === 'Crypto' && cryptoDarkMode;
 
@@ -247,7 +247,10 @@ export default function App() {
     setWatchlistIds(Array.from(new Set(customWatchlists.flatMap((w) => w.instrumentIds))));
   }, [customWatchlists]);
 
-  // Real-time live market data sync (polls /api/quotes every 15s for all indices & stocks)
+  const [quoteStatus,setQuoteStatus]=useState('Checking quotes…');
+  const lastCheck=useRef(0);
+  const clock=(time:number)=>new Date(time).toLocaleTimeString('en-GB',{hour12:false});
+  // Publish each successful quote batch without waiting for slower markets.
   useEffect(() => {
     const controller = new AbortController();
     let mounted = true;
@@ -302,12 +305,21 @@ export default function App() {
           ...US_INDICES.map(getYahooSymbol),
           ...INITIAL_INSTRUMENTS.map(getYahooSymbol),
         ];
-        const quotes = await fetchLiveQuotes(symbolList, controller.signal);
+        const received = await fetchLiveQuotes(symbolList, controller.signal, quotes=>{
         if (!mounted || Object.keys(quotes).length === 0) return;
 
         setIndices((prev) => prev.map((idx) => applyQuote(idx, quotes[getYahooSymbol(idx)])));
         setUsIndices((prev) => prev.map((idx) => applyQuote(idx, quotes[getYahooSymbol(idx)])));
         setInstruments((prev) => prev.map((stk) => applyQuote(stk, quotes[getYahooSymbol(stk)])));
+      });
+      if (!mounted) return;
+      const values=Object.values(received);
+      if(values.length){
+        lastCheck.current=Date.now();
+        const newest=Math.max(...values.map(q=>q.timestamp||0))*1000;
+        const stamp=newest?new Date(newest).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'unknown';
+        setQuoteStatus('Checked '+clock(lastCheck.current)+' · Latest quote '+stamp);
+      } else setQuoteStatus(lastCheck.current?'Retrying · Last check '+clock(lastCheck.current):'Quotes unavailable · Retrying');
       } finally {
         quoteSyncInFlight = false;
       }
@@ -882,7 +894,7 @@ export default function App() {
         )}
 
         {screen === 'assets' && (
-          <AssetSelectView links={links} setLinks={setLinks}
+          <AssetSelectView quoteStatus={quoteStatus} links={links} setLinks={setLinks}
             selectedAsset={activeAsset}
             marketHeatmap={[...indices, ...usIndices, ...instruments]
               .filter((item) => item.isLive && Number.isFinite(item.changePercent))
