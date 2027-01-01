@@ -273,7 +273,7 @@ const ExpandedMarketHeatmap: React.FC<{
   };
   return (
     <motion.div initial={{opacity:0}} animate={{opacity:1}} className="absolute inset-0 z-20 flex flex-col overflow-hidden">
-      <div className="shrink-0 flex justify-center items-center gap-2 pt-[max(env(safe-area-inset-top,8px),8px)] pb-2">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-center items-center gap-2 pt-[max(env(safe-area-inset-top,8px),8px)] pb-2 drop-shadow-[0_1px_2px_rgba(255,255,255,.8)]">
         <AceCrest className="w-9 h-[46px]" leftRayColor="#B91C3B" rightRayColor="#111827"/>
         <AceWordmark size="sm" className="text-[26px]"/>
       </div>
@@ -284,7 +284,7 @@ const ExpandedMarketHeatmap: React.FC<{
         onPointerDown={e=>{if(e.pointerType!=='mouse'||e.button!==0)return; const el=e.currentTarget; if(el.scrollWidth<=el.clientWidth)return; dragRef.current={pointerId:e.pointerId,x:e.clientX,left:el.scrollLeft};el.setPointerCapture(e.pointerId);el.style.scrollSnapType='none';el.style.cursor='grabbing';}}
         onPointerMove={e=>{const drag=dragRef.current;if(drag?.pointerId===e.pointerId)e.currentTarget.scrollLeft=drag.left+drag.x-e.clientX;}}
         onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}
-        className="flex flex-1 min-h-0 w-full overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory touch-pan-x thin-scrollbar select-none cursor-grab focus:outline-none">
+        className="absolute inset-0 z-10 flex h-full w-full overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory touch-pan-x thin-scrollbar select-none cursor-grab focus:outline-none">
         {pages.map((group, i) => (
           <div key={i} className="relative h-full w-full shrink-0 snap-start overflow-hidden" aria-label={`Heatmap page ${i+1}`}>
             {group.length === 0 && <div className="absolute inset-0 grid place-items-center text-sm text-slate-700">Market data unavailable</div>}
@@ -296,7 +296,7 @@ const ExpandedMarketHeatmap: React.FC<{
               return (
                 <div key={tile.symbol}
                   className="absolute overflow-hidden"
-                  style={{left:`${tile.x}%`,top:`${tile.y}%`,width:`${tile.width}%`,height:`${tile.height}%`,background:positive?'#A9D8B2':'#E6AAAF',outline:'0.5px solid rgba(38,51,54,.20)',outlineOffset:'-0.5px'}}
+                  style={{left:`${tile.x}%`,top:`${tile.y}%`,width:`${tile.width}%`,height:`${tile.height}%`,background:'#FFFFFF',outline:'0.5px solid rgba(38,51,54,.20)',outlineOffset:'-0.5px'}}
                   aria-label={`${tile.symbol} ${tile.changePercent>0?'+':''}${tile.changePercent.toFixed(2)}%`}>
                   <motion.div className="absolute inset-x-0 bottom-0" initial={false}
                     animate={animateTile?{height:[`${Math.max(8,fill-2)}%`,`${Math.min(92,fill+2)}%`,`${fill}%`]}:{height:`${fill}%`}}
@@ -321,9 +321,9 @@ const ExpandedMarketHeatmap: React.FC<{
           </div>
         ))}
       </div>
-      <div className="relative shrink-0 flex items-center justify-center px-4 pt-2 pb-[max(env(safe-area-inset-bottom,10px),10px)]">
-        <button type="button" aria-label="Reopen asset selector" onClick={onRestore} className="w-10 h-10 grid place-items-center rounded-full border border-[#263342]/30 bg-[#EDEFD9] text-[#263342] shadow-sm"><ChevronUp size={23}/></button>
-        {pages.length>1 && <span className="absolute right-4 text-[11px] tabular-nums text-[#263342]" aria-live="polite">{currentPage+1}/{pages.length}</span>}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-center justify-center px-4 pt-2 pb-[max(env(safe-area-inset-bottom,10px),10px)]">
+        <button type="button" aria-label="Reopen asset selector" onClick={onRestore} className="pointer-events-auto w-10 h-10 grid place-items-center rounded-full border border-[#263342]/30 bg-white/90 text-[#263342] shadow-sm"><ChevronUp size={23}/></button>
+        {pages.length>1 && <span className="absolute right-4 text-[11px] tabular-nums font-semibold text-[#263342] [text-shadow:0_1px_2px_white]" aria-live="polite">{currentPage+1}/{pages.length}</span>}
       </div>
     </motion.div>
   );
