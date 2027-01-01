@@ -52,8 +52,10 @@ function formatArea(sqft: number): string {
 export const RealEstateView: React.FC<RealEstateViewProps> = ({
   onBack,
   onNotify,
-  landFormRequest = 0, destination='all', historyIds=[], onViewed,
+  landFormRequest = 0, destination:route='all', historyIds=[], onViewed,
 }) => {
+  const fromCircle=route.startsWith('circle:');
+  const destination=fromCircle?route.slice(7):route;
   const [category, setCategory] = useState<'All' | RealEstateCategory>(CATEGORIES.find(c=>c===destination) ?? 'All');
   const [sortBy, setSortBy] = useState<RealEstateSort>('yield');
   const [query, setQuery] = useState('');
@@ -233,7 +235,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
 </div>
           </div>
 {owned.length ? (
-<PropertyRail label="Holdings">
+<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 pb-3">
               {owned.map((p) => (
                 <article key={p.id} className="min-w-0 rounded-xl bg-[#FAFCFA] border border-[#E3EAE5] px-3.5 py-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -250,14 +252,14 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
                   </div>
                 </article>
               ))}
-</PropertyRail>
+            </div>
           ) : (
             <div className="rounded-xl border border-dashed border-[#D8E2DB] bg-[#FAFCFA] px-4 py-3 text-[11px] text-[#7A847D]">No holdings yet. Buy any listed asset and it will appear here automatically.</div>
           )}
         </div>
       </section>
     ):browsing?(
-<div className="overflow-y-auto px-4 py-4"><PropertyRail label="Explore categories" compact>{CATEGORIES.slice(1).map(cat=><button key={cat} type="button" onClick={()=>setCategory(cat)} className="flex flex-col items-start justify-center rounded-2xl border border-emerald-900/15 bg-[#FAFCFA] p-4 gap-2 text-left hover:border-emerald-700"><Building2 className="w-5 h-5 text-emerald-700"/><span className="font-semibold text-sm">{cat}</span><span className="text-xs text-gray-500">{REAL_ESTATE_LISTINGS.filter(p=>p.category===cat).length} listings ›</span></button>)}</PropertyRail></div>
+      <div className="overflow-y-auto px-4">{CATEGORIES.slice(1).map(cat=><button key={cat} type="button" onClick={()=>setCategory(cat)} className="flex items-center w-full py-5 border-b gap-3 text-left"><Building2 className="w-5 h-5 text-emerald-700"/><span className="flex-1 font-semibold">{cat}</span><span className="text-xs text-gray-500">{REAL_ESTATE_LISTINGS.filter(p=>p.category===cat).length} listings ›</span></button>)}</div>
     ):(
     <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-4">
       {['search','screener'].includes(destination)&&<>
@@ -286,7 +288,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
       </>}
       {['allstocks','screener'].includes(destination)&&<>
           {/* Clean Underline Category Tabs */}
-          <div className="flex items-center gap-5 border-b border-[#E7E5E0] overflow-x-auto snap-x">
+          <div className="flex items-center gap-5 border-b border-[#E7E5E0] overflow-x-auto no-scrollbar">
             {CATEGORIES.map((cat) => {
               const active = category === cat;
               return (
@@ -294,7 +296,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
                   key={cat}
                   type="button"
                   onClick={() => setCategory(cat)}
-                  className={`shrink-0 pb-2.5 text-[13.5px] font-semibold whitespace-nowrap border-b-2 cursor-pointer transition-colors ${
+                  className={`pb-2.5 text-[13.5px] font-semibold whitespace-nowrap border-b-2 cursor-pointer transition-colors ${
                     active
                       ? 'border-[#78350F] text-[#1C1917]'
                       : 'border-transparent text-[#78716C] hover:text-[#1C1917]'
@@ -340,10 +342,23 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
               </p>
             </div>
           ) : (
-<PropertyRail label="Properties" key={JSON.stringify([category,query,sortBy])}>
+            <div className={fromCircle?"flex flex-col w-full min-w-0 divide-y divide-stone-200":"grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4"}>
               {filtered.map((item) => {
                 const isSaved = savedIds.includes(item.id);
                 const isInquired = inquiredIds.includes(item.id);
+                if(fromCircle) return (
+                  <article key={item.id} className="flex w-full min-w-0 items-center gap-1">
+                    <button type="button" className="flex items-center gap-2 flex-1 min-w-0 text-left py-3 leading-snug [overflow-wrap:anywhere]" onClick={()=>{setSelected(item);setInvestAmount(item.category==='REITs'?250000:1000000)}}>
+                      <span className="flex-1 min-w-0 text-[13px] font-semibold">{item.name}
+                        <span className="block font-normal text-[11px] text-stone-500">{item.city} · {item.status}</span>
+                      </span>
+                      <span className="max-w-[42%] text-right text-xs font-semibold tabular-nums">{item.priceLabel}
+                        <span className="block text-[11px] text-emerald-700">{item.yieldPercent>0?item.yieldPercent+'% yield':item.expectedRoi+'% est. ROI'}</span>
+                      </span>
+                    </button>
+                    <button type="button" aria-label={isSaved?'Remove bookmark':'Save property'} onClick={e=>toggleSave(item.id,e)} className="p-2 text-emerald-800"><Bookmark size={17} fill={isSaved?'currentColor':'none'}/></button>
+                  </article>
+                );
                 return (
                   <article
                     key={item.id}
@@ -431,7 +446,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
                   </article>
                 );
               })}
-</PropertyRail>
+            </div>
           )}
       </>}
     </div>)}</>}
@@ -625,28 +640,3 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
     </div>
   );
 };
-
-
-function PropertyRail({children,label,compact=false}:{children:React.ReactNode;label:string;compact?:boolean}){
- const ref=React.useRef<HTMLDivElement>(null);
- const [edges,setEdges]=useState({left:false,right:false});
- useEffect(()=>{
-  const el=ref.current;if(!el)return;
-  const sync=()=>setEdges({left:el.scrollLeft>2,right:el.scrollLeft+el.clientWidth<el.scrollWidth-2});
-  const observer=new ResizeObserver(sync);observer.observe(el);sync();
-  el.addEventListener('scroll',sync,{passive:true});
-  return ()=>{observer.disconnect();el.removeEventListener('scroll',sync)};
- },[React.Children.count(children)]);
- const slide=(dir:number)=>{const el=ref.current;if(el)el.scrollBy({left:dir*((el.firstElementChild?.getBoundingClientRect().width||el.clientWidth)+12),behavior:'smooth'})};
- return <div className="w-full min-w-0">
- <div ref={ref} role="region" aria-label={label} tabIndex={0}
- onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();slide(e.key==='ArrowLeft'?-1:1)}}}
- className="grid grid-flow-col gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-2 [&>*]:snap-start [&>*]:min-w-0"
- style={{gridAutoColumns:React.Children.count(children)===1?'min(100%,420px)':compact?'min(148px, 46%)':'min(380px, 91%)',scrollbarWidth:'thin',scrollbarColor:'#92ad9f transparent'}}>
- {children}
- </div>
- {(edges.left||edges.right)&&<div className="flex justify-end items-center gap-2 mt-2">
- {[-1,1].map(dir=><button key={dir} type="button" aria-label={(dir<0?'Previous ':'Next ')+label} disabled={dir<0?!edges.left:!edges.right} onClick={()=>slide(dir)} className="rounded-full border border-emerald-900/20 size-10 text-lg text-emerald-900 disabled:opacity-30">{dir<0?'←':'→'}</button>)}
- </div>}
- </div>
-}
