@@ -202,14 +202,14 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
   const goBack=()=>destination==='explore'&&category!=='All'?setCategory('All'):onBack();
   useEffect(()=>{if((direct&&!selected)||(destination==='physicalLand'&&!showLandForm))onBack()},[selected,showLandForm,direct,destination]);
   return (
-  <div className="estate-page relative h-full min-h-0 flex flex-col bg-white text-[#1C1917] overflow-hidden">
+  <div className="estate-page relative h-full min-h-0 flex flex-col bg-transparent text-[#1C1917] overflow-hidden">
 <style>{`
 .estate-page{container-type:inline-size;overflow-wrap:anywhere}
 .estate-page :is(article,article div,header h1,label,input,select,.estate-metrics>div){min-width:0}
 .estate-page :is(input,select){max-width:100%}
 .estate-page button{line-height:1.3;max-width:100%;text-wrap:pretty}
 .estate-page button svg{flex-shrink:0}
-.estate-page .estate-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:8px;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:white}
+.estate-page .estate-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:8px;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:#EDEFD9}
 .estate-page .estate-actions button{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;min-height:44px;height:auto;padding:10px 8px;white-space:normal}
 .estate-actions button:last-child{grid-column:1/-1}
 .estate-page .estate-metrics{display:grid;grid-template-columns:minmax(0,1fr);gap:12px 8px}
@@ -226,7 +226,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
     {!selected&&!showLandForm&&!sellTarget&&!direct&&destination!=='physicalLand'&&<>
     <header className="shrink-0 flex items-center justify-between border-b px-4 py-3"><h1 className="font-bold text-lg">{title}</h1><button type="button" className="p-2 text-xs font-semibold" onClick={goBack}>Back</button></header>
     {destination==='positions'?(
-      <section className="flex-1 min-h-0 overflow-y-auto z-30 w-full px-4 sm:px-7 lg:px-10 pt-3 pb-[max(env(safe-area-inset-bottom,10px),10px)] border-t border-[#E7E5E0] bg-white/95 backdrop-blur-2xl shadow-[0_-12px_30px_rgba(28,25,23,0.08)]">
+      <section className="flex-1 min-h-0 overflow-y-auto z-30 w-full px-4 sm:px-7 lg:px-10 pt-3 pb-[max(env(safe-area-inset-bottom,10px),10px)] border-t border-[#E7E5E0] bg-transparent shadow-[0_-12px_30px_rgba(28,25,23,0.08)]">
         <div className="max-w-[1440px] mx-auto">
           <div className="flex items-center justify-between gap-3 mb-2.5">
             <div className="min-w-0 flex items-center gap-2.5">
@@ -452,7 +452,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
       </>}
     </div>)}</>}
       {sellTarget && (
-        <div className="absolute inset-0 z-[70] bg-white flex items-start justify-center overflow-y-auto" onClick={() => setSellTarget(null)}>
+        <div className="absolute inset-0 z-[70] stock-paper flex items-start justify-center overflow-y-auto" onClick={() => setSellTarget(null)}>
           <div className="w-full max-w-[400px] rounded-t-[22px] sm:rounded-[22px] bg-white p-5 shadow-none" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#B42318]">Portfolio action</p><h3 className="text-[18px] font-bold mt-1">Sell holding</h3><p className="text-[12px] text-[#78716C] mt-1">{sellTarget.name}</p></div><button type="button" onClick={() => setSellTarget(null)} className="shrink-0 w-8 h-8 rounded-full hover:bg-[#F5F5F4] flex items-center justify-center"><X className="w-4 h-4"/></button></div>
             <div className="mt-4"><label className="text-[11px] font-semibold text-[#57534E]">Quantity to sell (held: {Math.max(1, Number(sellTarget.quantity || 1))})</label><input type="number" min="1" max={Math.max(1, Number(sellTarget.quantity || 1))} step="1" value={sellQuantity} onChange={(e) => setSellQuantity(e.target.value)} className="mt-1 w-full h-11 rounded-lg border border-[#E7E5E0] px-3 text-[13px] outline-none focus:border-[#B42318]"/></div>
@@ -462,7 +462,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
         </div>
       )}
       {showLandForm && (
-        <div className="absolute inset-0 z-[60] bg-white flex items-start justify-center overflow-y-auto" onClick={() => setShowLandForm(false)}>
+        <div className="absolute inset-0 z-[60] stock-paper flex items-start justify-center overflow-y-auto" onClick={() => setShowLandForm(false)}>
           <div className="w-full max-w-[540px] h-full max-h-full overflow-y-auto rounded-t-[24px] sm:rounded-[22px] bg-white p-5 shadow-none" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3 mb-4"><div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#176B4D]">My Holdings</p><h3 className="text-[19px] font-bold mt-1">Add Physical Land</h3><p className="text-[11px] text-[#78716C] mt-1">Enter registry identifiers to attach the land record.</p></div><button type="button" onClick={() => setShowLandForm(false)} className="shrink-0 w-8 h-8 rounded-full hover:bg-[#F5F5F4] flex items-center justify-center"><X className="w-4 h-4"/></button></div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -476,7 +476,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
       {/* Simple Property Detail Modal */}
       {selected && (
         <div
-          className="absolute inset-0 z-50 flex items-start justify-center bg-white"
+          className="absolute inset-0 z-50 flex items-start justify-center stock-paper"
           onClick={closeDetails}
         >
           <div
