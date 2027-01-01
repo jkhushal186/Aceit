@@ -864,11 +864,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           className={`fixed z-20 inset-x-0 bottom-0 min-h-0 flex flex-col rounded-none border-0 shadow-none overflow-y-auto overscroll-contain animate-fade-in ${
             isDark
               ? 'bg-[#0F1522] text-slate-100'
-              : 'bg-white text-[#101828]'
+              : 'stock-paper text-[#101828]'
           }`}
           style={{ top: indexPanelTop || undefined }}
         >
-          <div className={`sticky top-0 z-30 px-3 pt-2 pb-2 border-b shrink-0 ${isDark ? 'bg-[#0F1522] border-white/10' : 'bg-white border-[#E8EAF0]'}`}>
+          <div className={`sticky top-0 z-30 px-3 pt-2 pb-2 border-b shrink-0 ${isDark ? 'bg-[#0F1522] border-white/10' : 'bg-[#EDEFD9] border-[#E8EAF0]'}`}>
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-x-2.5 gap-y-0.5 whitespace-nowrap overflow-hidden">
@@ -1130,7 +1130,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       )}
       {estate&&notice&&<div role="status" className="absolute z-[99] bottom-5 inset-x-5 bg-black text-white p-3 rounded-xl text-xs">{notice}</div>}
-      {estate && destination ? <div className="relative z-20 flex-1 min-h-0 bg-white"><RealEstateView key={destination} destination={destination} historyIds={historyIds} onViewed={viewed} landFormRequest={destination==='physicalLand'?1:0} onNotify={setNotice} onBack={()=>setDestination('')}/></div> : <>
+      {estate && destination ? <div className="relative z-20 flex-1 min-h-0 bg-transparent"><RealEstateView key={destination} destination={destination} historyIds={historyIds} onViewed={viewed} landFormRequest={destination==='physicalLand'?1:0} onNotify={setNotice} onBack={()=>setDestination('')}/></div> : <>
           {/* Middle Zone: Events Pill (left) + Neutral White Watchlist Pill (right) + Rotating Rocket */}
           <div className={`relative z-10 flex flex-col justify-end pt-1 pb-0 ${expandedIndex ? "hidden" : "flex-1 min-h-[clamp(168px,30svh,220px)]"}`}>
         {/* Enhanced Glossy Events Edge Pill (left) with miniature live calendar date */}
