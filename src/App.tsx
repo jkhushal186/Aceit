@@ -155,6 +155,7 @@ export default function App() {
   // Always show the login/front page on a fresh app launch.
   // Saved market data and profile remain intact; navigation after sign-in works as before.
   const [screen, setScreen] = useState<AppScreen>('splash');
+  const [links,setLinks]=useState<Record<string,{name:string,amount:number}>>({});
   const [activeAsset, setActiveAsset] = useState<AssetClass>(
     saved.activeAsset ?? 'Stocks',
   );
@@ -844,7 +845,7 @@ export default function App() {
         screen === 'dashboard' && isCryptoDark ? 'bg-[#0B0E14]' : 'bg-[#EDEFD9]'
       }`}
     >
-      <main
+      <main data-desk={screen} data-panel={selectedInstrument?"trade":activeDrawer?"drawer":"none"}
         className={`relative mx-auto w-full max-w-[430px] h-full overflow-hidden shadow-[0_0_48px_rgba(0,0,0,0.28)] border-x border-black/10 transition-colors duration-300 ${
           screen === 'dashboard' && isCryptoDark ? 'bg-[#0B0E14]' : 'bg-[#EDEFD9]'
         }`}
@@ -881,7 +882,7 @@ export default function App() {
         )}
 
         {screen === 'assets' && (
-          <AssetSelectView
+          <AssetSelectView links={links} setLinks={setLinks}
             selectedAsset={activeAsset}
             marketHeatmap={[...indices, ...usIndices, ...instruments]
               .filter((item) => item.isLive && Number.isFinite(item.changePercent))
@@ -1016,7 +1017,7 @@ export default function App() {
           setActiveDrawer(null);
           setFanOpen(false);
           setOnboardingMode(false);
-          setScreen('splash');
+          setLinks({});setScreen('splash');
         }}
         onStartOnboarding={() => {
           setScreen('dashboard');
