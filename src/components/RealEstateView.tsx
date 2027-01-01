@@ -19,6 +19,9 @@ interface RealEstateViewProps {
   onBack: () => void;
   onNotify?: (message: string) => void;
   landFormRequest?: number;
+  destination?: string;
+  historyIds?: string[];
+  onViewed?: (id:string)=>void;
 }
 
 const CATEGORIES: ('All' | RealEstateCategory)[] = [
@@ -49,12 +52,12 @@ function formatArea(sqft: number): string {
 export const RealEstateView: React.FC<RealEstateViewProps> = ({
   onBack,
   onNotify,
-  landFormRequest = 0,
+  landFormRequest = 0, destination='all', historyIds=[], onViewed,
 }) => {
-  const [category, setCategory] = useState<'All' | RealEstateCategory>('All');
+  const [category, setCategory] = useState<'All' | RealEstateCategory>(CATEGORIES.find(c=>c===destination) ?? 'All');
   const [sortBy, setSortBy] = useState<RealEstateSort>('yield');
   const [query, setQuery] = useState('');
-  const [showSavedOnly, setShowSavedOnly] = useState(false);
+  const [showSavedOnly, setShowSavedOnly] = useState(destination==="watchlist");
   const [selected, setSelected] = useState<RealEstateListing | null>(null);
   const [investAmount, setInvestAmount] = useState<number>(1000000);
   const [savedIds, setSavedIds] = useState<string[]>(() => {
@@ -138,10 +141,16 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
     onNotify?.(`Interest registered for ${item.name}`);
   };
 
+  useEffect(()=>{
+    const item=REAL_ESTATE_LISTINGS.find(p=>p.id===destination);
+    if(item){setSelected(item); setInvestAmount(item.category==='REITs'?250000:1000000)}
+  },[destination]);
+  useEffect(()=>{if(selected) onViewed?.(selected.id)},[selected]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = REAL_ESTATE_LISTINGS.filter((item) => {
       
+      if(destination==="recentlyviewed" && !historyIds.includes(item.id)) return false;
       if (showSavedOnly && !savedIds.includes(item.id)) return false;
       if (category !== 'All' && item.category !== category) return false;
       if (!q) return true;
@@ -172,7 +181,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
       }
     });
     return copy;
-  }, [category, query, sortBy, showSavedOnly, savedIds]);
+  }, [category, query, sortBy, showSavedOnly, savedIds, destination, historyIds]);
 
   const estAnnualRent = selected
     ? Math.round((investAmount * selected.yieldPercent) / 100)
@@ -191,7 +200,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
             <div className="flex items-center gap-2.5 flex-wrap">
               <h1 className="text-[19px] sm:text-[21px] font-bold tracking-[-0.02em] leading-tight flex items-center gap-1.5">
                 <Building2 className="w-5 h-5 text-[#78350F] shrink-0" />
-                <span>Real Estate</span>
+                <span>{destination==='recentlyviewed'?'Recently viewed':destination==='positions'?'Holdings':'Real Estate'}</span>
               </h1>
               <div className="flex items-center gap-1.5">
                 <button
@@ -199,7 +208,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
                   onClick={onBack}
                   className="h-8 px-2.5 rounded-lg bg-white border border-[#E5E7EB] text-[#475467] inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold cursor-pointer hover:bg-[#F8F8F6] active:scale-[0.98] transition-all"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" /> Exit
+                  <ArrowLeft className="w-3.5 h-3.5" /> Back
                 </button>
                 <button
                   type="button"
@@ -223,7 +232,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
       </header>
 
       {/* Scrollable listings workspace — holdings dock stays outside this scroll area */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 pt-4 pb-5">
+      <div className={destination==="positions"?"hidden":"flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 pt-4 pb-5"}>
         <div className="w-full max-w-none mx-0 space-y-4">
           {/* Search Input */}
           <div className="relative">
@@ -232,7 +241,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search city, REIT, developer, or project..."
+              autoFocus={destination==="search"} placeholder="Search city, REIT, developer, or project..."
               className="w-full h-11 pl-10 pr-9 rounded-xl bg-white border border-[#E5E2DC] text-[13.5px] text-[#1C1917] placeholder:text-[#A8A29E] focus:outline-none focus:border-[#78350F]/60 focus:ring-2 focus:ring-[#78350F]/10"
             />
             {query && (
@@ -398,7 +407,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
             </>
       </div>
       </div>
-      <section className="shrink-0 z-30 w-full px-4 sm:px-7 lg:px-10 pt-3 pb-[max(env(safe-area-inset-bottom,10px),10px)] border-t border-[#E7E5E0] bg-white/95 backdrop-blur-2xl shadow-[0_-12px_30px_rgba(28,25,23,0.08)]">
+      <section className="shrink-0 max-h-full overflow-y-auto z-30 w-full px-4 sm:px-7 lg:px-10 pt-3 pb-[max(env(safe-area-inset-bottom,10px),10px)] border-t border-[#E7E5E0] bg-white/95 backdrop-blur-2xl shadow-[0_-12px_30px_rgba(28,25,23,0.08)]">
         <div className="max-w-[1440px] mx-auto">
           <div className="flex items-center justify-between gap-3 mb-2.5">
             <div className="min-w-0 flex items-center gap-2.5">
