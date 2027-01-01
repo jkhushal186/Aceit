@@ -4,7 +4,6 @@ import {
   Briefcase,
   Building2,
   ChevronRight,
-  ChevronLeft,
   ChevronDown,
   ChevronUp,
   CreditCard,
@@ -250,6 +249,7 @@ const ExpandedMarketHeatmap: React.FC<{
   onRestore: () => void;
 }> = ({ items, onRestore }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{pointerId:number; x:number; left:number} | null>(null);
   const [page, setPage] = useState(0);
   const unique = [...new Map(items.filter(item => Number.isFinite(item.changePercent)).map(item => [item.symbol, item])).values()];
   const pageSize = 8;
@@ -262,6 +262,15 @@ const ExpandedMarketHeatmap: React.FC<{
     const next = Math.max(0, Math.min(pages.length - 1, Math.round(el.scrollLeft / Math.max(1, el.clientWidth)) + direction));
     el.scrollTo({left: next * el.clientWidth, behavior: 'smooth'});
   };
+  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragRef.current?.pointerId !== e.pointerId) return;
+    const el = e.currentTarget;
+    dragRef.current = null;
+    el.style.scrollSnapType = '';
+    el.style.cursor = '';
+    if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+    el.scrollTo({left:Math.round(el.scrollLeft / Math.max(1,el.clientWidth))*el.clientWidth,behavior:'smooth'});
+  };
   return (
     <motion.div initial={{opacity:0}} animate={{opacity:1}} className="absolute inset-0 z-20 flex flex-col overflow-hidden">
       <div className="shrink-0 flex justify-center items-center gap-2 pt-[max(env(safe-area-inset-top,8px),8px)] pb-2">
@@ -272,23 +281,37 @@ const ExpandedMarketHeatmap: React.FC<{
         role="region" aria-label="Full screen market heatmap" tabIndex={0}
         onScroll={e => {const el=e.currentTarget; setPage(Math.round(el.scrollLeft / Math.max(1,el.clientWidth)));}}
         onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();movePage(e.key==='ArrowLeft'?-1:1);}}}
-        className="flex flex-1 min-h-0 w-full overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory touch-pan-x thin-scrollbar focus:outline-none">
+        onPointerDown={e=>{if(e.pointerType!=='mouse'||e.button!==0)return; const el=e.currentTarget; if(el.scrollWidth<=el.clientWidth)return; dragRef.current={pointerId:e.pointerId,x:e.clientX,left:el.scrollLeft};el.setPointerCapture(e.pointerId);el.style.scrollSnapType='none';el.style.cursor='grabbing';}}
+        onPointerMove={e=>{const drag=dragRef.current;if(drag?.pointerId===e.pointerId)e.currentTarget.scrollLeft=drag.left+drag.x-e.clientX;}}
+        onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}
+        className="flex flex-1 min-h-0 w-full overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory touch-pan-x thin-scrollbar select-none cursor-grab focus:outline-none">
         {pages.map((group, i) => (
           <div key={i} className="relative h-full w-full shrink-0 snap-start overflow-hidden" aria-label={`Heatmap page ${i+1}`}>
             {group.length === 0 && <div className="absolute inset-0 grid place-items-center text-sm text-slate-700">Market data unavailable</div>}
             {buildHeatmapLayout(group, true).map(tile => {
               const positive = tile.changePercent >= 0;
               const fill = Math.max(12, Math.min(88, 12 + Math.abs(tile.changePercent) / maxMove * 76));
+              const animateTile = Math.abs(i-currentPage)<=1;
               const liquid = positive ? 'linear-gradient(180deg,#35FF78 0%,#00E85D 48%,#00C853 100%)' : 'linear-gradient(180deg,#FF5268 0%,#FF1744 48%,#E6002E 100%)';
               return (
                 <div key={tile.symbol}
-                  className="absolute overflow-hidden border border-[#EDEFD9]/70"
-                  style={{left:`${tile.x}%`,top:`${tile.y}%`,width:`${tile.width}%`,height:`${tile.height}%`,background:positive?'rgba(0,200,83,.09)':'rgba(255,23,68,.09)'}}
+                  className="absolute overflow-hidden"
+                  style={{left:`${tile.x}%`,top:`${tile.y}%`,width:`${tile.width}%`,height:`${tile.height}%`,background:positive?'#A9D8B2':'#E6AAAF',outline:'0.5px solid rgba(38,51,54,.20)',outlineOffset:'-0.5px'}}
                   aria-label={`${tile.symbol} ${tile.changePercent>0?'+':''}${tile.changePercent.toFixed(2)}%`}>
-                  <motion.div className="absolute inset-x-0 bottom-0" initial={false} animate={{height:`${fill}%`}} transition={{duration:.35}} style={{background:liquid}} aria-hidden="true">
-                    <motion.div className="absolute -top-[6px] left-[-10%] w-[120%] h-[12px] rounded-[45%]" style={{background:positive?'rgba(209,250,229,.54)':'rgba(255,228,230,.56)'}} animate={{x:['-3%','3%','-3%']}} transition={{duration:4,repeat:Infinity,ease:'easeInOut'}}/>
+                  <motion.div className="absolute inset-x-0 bottom-0" initial={false}
+                    animate={animateTile?{height:[`${Math.max(8,fill-2)}%`,`${Math.min(92,fill+2)}%`,`${fill}%`]}:{height:`${fill}%`}}
+                    transition={animateTile?{duration:4.2+(Math.abs(tile.symbol.length)%5)*.35,repeat:Infinity,ease:'easeInOut'}:{duration:.25}}
+                    style={{height:`${fill}%`,background:liquid}} aria-hidden="true">
+                    <motion.div className="absolute -top-[10px] left-[-18%] h-[20px] w-[136%] rounded-[46%]"
+                      style={{background:positive?'rgba(62,234,120,.76)':'rgba(255,99,119,.78)'}}
+                      animate={animateTile?{x:['-7%','5%','-7%'],scaleX:[1,1.08,1],scaleY:[.72,1.12,.72],rotate:[-1.5,1.5,-1.5],borderRadius:['46% 54% 48% 52%','54% 46% 56% 44%','46% 54% 48% 52%']}:undefined}
+                      transition={animateTile?{duration:3.1+(tile.symbol.length%4)*.38,repeat:Infinity,ease:'easeInOut'}:undefined}/>
+                    <motion.div className="absolute -top-[6px] left-[-22%] h-[15px] w-[144%] rounded-[50%]"
+                      style={{background:positive?'rgba(0,158,64,.54)':'rgba(204,0,44,.48)'}}
+                      animate={animateTile?{x:['5%','-6%','5%'],scaleX:[1.06,.94,1.06],scaleY:[1,.68,1]}:undefined}
+                      transition={animateTile?{duration:4.2+(tile.symbol.length%3)*.45,repeat:Infinity,ease:'easeInOut'}:undefined}/>
                   </motion.div>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center p-1 text-center text-[#10251C] [text-shadow:0_1px_1px_rgba(255,255,255,.65)]">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center p-1 text-center text-[#10251C] [text-shadow:0_1px_1px_rgba(255,255,255,.22)]">
                     <span className="max-w-full break-all text-[clamp(10px,3vw,15px)] leading-tight font-bold">{tile.symbol}</span>
                     <span className="whitespace-nowrap font-black tabular-nums text-[clamp(12px,3.8vw,19px)]">{tile.changePercent>0?'+':''}{tile.changePercent.toFixed(2)}%</span>
                   </div>
@@ -298,13 +321,9 @@ const ExpandedMarketHeatmap: React.FC<{
           </div>
         ))}
       </div>
-      <div className="shrink-0 flex items-center justify-between gap-2 px-4 pt-2 pb-[max(env(safe-area-inset-bottom,10px),10px)]">
-        <button type="button" aria-label="Previous heatmap page" disabled={currentPage===0} onClick={()=>movePage(-1)} className="w-9 h-9 grid place-items-center rounded-full border border-[#263342]/20 text-[#263342] disabled:opacity-25"><ChevronLeft size={21}/></button>
-        <div className="flex items-center gap-3">
-          <button type="button" aria-label="Reopen asset selector" onClick={onRestore} className="w-10 h-10 grid place-items-center rounded-full border border-[#263342]/30 bg-[#EDEFD9] text-[#263342] shadow-sm"><ChevronUp size={23}/></button>
-          {pages.length>1 && <span className="text-[11px] tabular-nums text-[#263342]" aria-live="polite">{currentPage+1}/{pages.length}</span>}
-        </div>
-        <button type="button" aria-label="Next heatmap page" disabled={currentPage>=pages.length-1} onClick={()=>movePage(1)} className="w-9 h-9 grid place-items-center rounded-full border border-[#263342]/20 text-[#263342] disabled:opacity-25"><ChevronRight size={21}/></button>
+      <div className="relative shrink-0 flex items-center justify-center px-4 pt-2 pb-[max(env(safe-area-inset-bottom,10px),10px)]">
+        <button type="button" aria-label="Reopen asset selector" onClick={onRestore} className="w-10 h-10 grid place-items-center rounded-full border border-[#263342]/30 bg-[#EDEFD9] text-[#263342] shadow-sm"><ChevronUp size={23}/></button>
+        {pages.length>1 && <span className="absolute right-4 text-[11px] tabular-nums text-[#263342]" aria-live="polite">{currentPage+1}/{pages.length}</span>}
       </div>
     </motion.div>
   );
