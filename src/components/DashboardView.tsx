@@ -1559,9 +1559,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       const midTone = mixFanColor(pastel.shade, navTint, .25);
                       const bottomTone = mixFanColor(pastel.shade, gridBtnColor || '#52647C', .26);
                       const edgeTone = mixFanColor(pastel.edge, navTint, .32);
-                      // Outer leaves turn gently toward the centre instead of flaring out.
-                      const bend = -Math.sign(angle) * Math.min(10, Math.abs(angle) / 7);
-                      const petalPath = `M50 218 C46 175 18 139 18 105 C17 73 ${5+bend*.45} 47 ${31+bend} 17 Q${50+bend} 1 ${69+bend} 17 C${95+bend*.45} 47 83 73 82 105 C82 139 54 175 50 218Z`;
+                      // Keep the original outer side curves; only the top lip bends inward.
+                      const petalPath = 'M50 218 C48 174 4 109 4 57 Q4 18 26 10 Q50 27 74 10 Q96 18 96 57 C96 109 52 174 50 218Z';
                       const ink='#263342';
                       const isSelected = selectedFanId === id;
                       const hasSelection = selectedFanId !== null;
