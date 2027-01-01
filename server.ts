@@ -166,6 +166,16 @@ async function exchangeQuotes():Promise<Map<string,QuotePayload>>{
       }}
     }catch{}
     await tonTask;
+    if(!results.has('TONUSDT'))try{
+      const r=await fetch('https://api.gateio.ws/api/v4/spot/tickers?currency_pair=TON_USDT',{signal:AbortSignal.timeout(3500)});
+      if(r.ok){const data=await r.json() as any[];const t=data.find(t=>t.currency_pair==='TON_USDT');
+        const receivedAt=Date.parse(r.headers.get('date')||'');
+        if(t&&Number.isFinite(receivedAt)){
+          const price=+t.last,pct=+t.change_percentage/100;
+          put('TONUSDT',price,price/(1+pct),+t.high_24h,+t.low_24h,+t.base_volume,Math.floor(receivedAt/1000),'Gate Spot snapshot');
+        }
+      }
+    }catch{}
     exchangeCache={until:Date.now()+7000,quotes:results};
     return results;
   })().finally(()=>{exchangeInFlight=undefined});
