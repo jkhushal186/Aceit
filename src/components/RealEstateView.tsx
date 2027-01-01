@@ -153,7 +153,6 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
     const q = query.trim().toLowerCase();
     const list = REAL_ESTATE_LISTINGS.filter((item) => {
       
-      if(destination==='physicalRent' && (!['Commercial','Residential','Plots'].includes(item.category) || item.yieldPercent<=0)) return false;
       if(destination==="recentlyviewed" && !historyIds.includes(item.id)) return false;
       if (showSavedOnly && !savedIds.includes(item.id)) return false;
       if (category !== 'All' && item.category !== category) return false;
@@ -199,7 +198,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
   const direct=REAL_ESTATE_LISTINGS.some(p=>p.id===destination);
   const closeDetails=()=>direct?onBack():setSelected(null);
   const browsing=destination==='explore' && category==='All';
-  const title=({explore:category==='All'?'Explore':category,watchlist:'Watchlist',positions:'Holdings',recentlyviewed:'Recently viewed',search:'Search',screener:'Property Screener',yield:'Highest rental yield',physicalRent:'Physical Rent',allstocks:'Listings'} as Record<string,string>)[destination]||destination;
+  const title=({explore:category==='All'?'Explore':category,watchlist:'Watchlist',positions:'Holdings',recentlyviewed:'Recently viewed',search:'Search',screener:'Property Screener',yield:'Highest rental yield',allstocks:'Listings'} as Record<string,string>)[destination]||destination;
   const goBack=()=>destination==='explore'&&category!=='All'?setCategory('All'):onBack();
   useEffect(()=>{if((direct&&!selected)||(destination==='physicalLand'&&!showLandForm))onBack()},[selected,showLandForm,direct,destination]);
   return (
@@ -344,7 +343,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
               </p>
             </div>
           ) : (
-            <div className={fromCircle?"flex flex-col w-full min-w-0 divide-y divide-stone-200":showAll||destination==='physicalRent'?"grid grid-cols-1 gap-4":"grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4"}>
+            <div className={fromCircle?"flex flex-col w-full min-w-0 divide-y divide-stone-200":showAll?"grid grid-cols-1 gap-4":"grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4"}>
               {filtered.map((item) => {
                 const isSaved = savedIds.includes(item.id);
                 const isInquired = inquiredIds.includes(item.id);
