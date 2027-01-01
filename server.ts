@@ -121,7 +121,45 @@ function getTimeframeParams(tf: string): { range: string; interval: string } {
   }
 }
 
+// Rolling 24-hour data from public spot market tickers.
+const cryptoPairs:Record<string,string> = {"BTC-USD":"BTCUSDT","ETH-USD":"ETHUSDT","SOL-USD":"SOLUSDT","BNB-USD":"BNBUSDT","XRP-USD":"XRPUSDT","DOGE-USD":"DOGEUSDT","ADA-USD":"ADAUSDT","AVAX-USD":"AVAXUSDT","LINK-USD":"LINKUSDT","SUI20947-USD":"SUIUSDT","TON11419-USD":"TONUSDT","TRX-USD":"TRXUSDT","DOT-USD":"DOTUSDT","UNI7083-USD":"UNIUSDT","AAVE-USD":"AAVEUSDT","NEAR-USD":"NEARUSDT","LTC-USD":"LTCUSDT","BCH-USD":"BCHUSDT","APT21794-USD":"APTUSDT","POL28321-USD":"POLUSDT","ARB11841-USD":"ARBUSDT","OP-USD":"OPUSDT","SHIB-USD":"SHIBUSDT","PEPE24478-USD":"PEPEUSDT","ATOM-USD":"ATOMUSDT","ICP-USD":"ICPUSDT","RENDER-USD":"RENDERUSDT","FIL-USD":"FILUSDT","INJ-USD":"INJUSDT"};
+let exchangeCache: {until:number; quotes:Map<string,QuotePayload>} | undefined;
+let exchangeInFlight:Promise<Map<string,QuotePayload>>|undefined;
+async function exchangeQuotes():Promise<Map<string,QuotePayload>>{
+  if(exchangeCache && exchangeCache.until>Date.now())return exchangeCache.quotes;
+  if(exchangeInFlight)return exchangeInFlight;
+  exchangeInFlight=(async()=>{
+    const results=new Map<string,QuotePayload>();
+    const pairs=new Set(Object.values(cryptoPairs));
+    const put=(symbol:string,price:number,prevClose:number,high:number,low:number,volume:number,timestamp:number,exchange:string)=>{
+      if(!pairs.has(symbol)||![price,prevClose,high,low,volume,timestamp].every(Number.isFinite)||price<=0||prevClose<=0||timestamp<=0||Math.abs(Date.now()-timestamp*1000)>180000)return;
+      results.set(symbol,{symbol,price,prevClose,open:prevClose,high,low,volume,change:price-prevClose,changePercent:Number(((price/prevClose-1)*100).toFixed(2)),currency:'$',exchange,marketState:'LIVE',timestamp});
+    };
+    try {
+      const r=await fetch('https://api.bybit.com/v5/market/tickers?category=spot',{signal:AbortSignal.timeout(4500)});
+      if(r.ok){const json=await r.json() as any;if(json.retCode===0)for(const t of json.result.list||[]){
+        put(t.symbol,+t.lastPrice,+t.prevPrice24h,+t.highPrice24h,+t.lowPrice24h,+t.volume24h,Math.floor(json.time/1000),'Bybit Spot');
+      }}
+    }catch{}
+    const missing=[...pairs].filter(p=>!results.has(p));
+    if(missing.length)try {
+      const r=await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(missing)),{signal:AbortSignal.timeout(4500)});
+      if(r.ok){const ticks=await r.json() as any[];for(const t of ticks){
+        put(t.symbol,+t.lastPrice,+t.openPrice,+t.highPrice,+t.lowPrice,+t.volume,Math.floor(t.closeTime/1000),'Binance Spot');
+      }}
+    }catch{}
+    exchangeCache={until:Date.now()+7000,quotes:results};
+    return results;
+  })().finally(()=>{exchangeInFlight=undefined});
+  return exchangeInFlight;
+}
+
 async function fetchYahooQuote(yahooSymbol: string): Promise<QuotePayload | null> {
+  const pair=cryptoPairs[yahooSymbol];
+  if(pair){
+    const quote=(await exchangeQuotes()).get(pair);
+    return quote?{...quote,symbol:yahooSymbol}:null;
+  }
   const cached = quoteCache.get(yahooSymbol);
   if (cached && cached.expiresAt > Date.now()) {
     return cached.data;
