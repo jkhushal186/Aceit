@@ -956,25 +956,3 @@ body,
   height: 0;
 }
 
-
-/* Keep the dashboard artwork visible when tools replace the content. */
-main[data-desk="dashboard"] :is(.bg-white,[class*=" bg-white/"],[class^="bg-white/"],[class*="bg-[#FFFFFF]"],[class*="bg-[#F5F6E8]"],[class*="bg-[#FAFBF2]"],[class*="bg-[#F8FAFC]"],[class*="bg-[#FAFCFA]"],[class*="bg-[#FAF9F5]"],[class*="bg-[#F7F8F5]"],[class*="bg-[#F2F3E6]"],[class*="bg-[#F2F2F7]"],[class*="bg-[#F3F4F6]"],[class*="bg-[#F5F5F4]"],[class*="bg-[#F4F5F2]"]),
-main[data-desk="assets"] .bg-white {background-color:transparent!important}
-main[data-panel="drawer"] .ace-desk > :nth-child(n+3):not(section),
-main[data-panel="trade"] .ace-desk > :not(:first-child):not(section.fixed),
-main[data-panel="trade"] .ace-desk > section:not(.fixed),
-.asset-stage:has(.asset-launch) > :not(:first-child):not(.asset-launch) {visibility:hidden;pointer-events:none}
-main[data-panel="drawer"] .ace-desk > :nth-child(2) {max-height:clamp(168px,24svh,188px);overflow:hidden}
-main[data-desk="dashboard"] .ace-desk > section > .ace-dark-sheet,
-main[data-desk="dashboard"] .ace-desk > section > .ace-dark-sheet > div {background-color:transparent!important}
-main[data-desk="dashboard"] .ace-desk:has(.fan-petal-item) .fan-petal-item {background:none;box-shadow:none}
-.fan-petal-item:focus-visible {outline:2px solid currentColor;outline-offset:2px}
-main[data-desk="dashboard"] .ace-desk:has(.fixed.z-20) .sticky.bg-white {position:relative;top:auto}
-
-main[data-desk="dashboard"] .ace-desk:has(> .fixed.z-20) > :nth-child(n+3):not(.fixed):not(section){visibility:hidden;pointer-events:none}
-main[data-desk="assets"] .asset-stage button:hover{background-color:rgb(16 87 71 / 6%)}
-
-.ace-desk .flat-action, .ace-desk .flat-action:hover{background:transparent!important;box-shadow:none!important}
-.ace-desk .flat-action.border-white{border-color:rgb(16 87 71 / 25%)}
-.ace-desk .flat-action > .pointer-events-none[class*="from-white"]{display:none}
-.ace-desk [class*="bg-[#F9F9F4]"], .ace-desk [class*="bg-[#FAFBF4]"]{background-color:transparent!important}
