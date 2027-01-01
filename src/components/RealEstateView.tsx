@@ -57,8 +57,8 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
   const [category, setCategory] = useState<'All' | RealEstateCategory>(CATEGORIES.find(c=>c===destination) ?? 'All');
   const [sortBy, setSortBy] = useState<RealEstateSort>('yield');
   const [query, setQuery] = useState('');
-  const [showSavedOnly, setShowSavedOnly] = useState(destination==="watchlist");
-  const [selected, setSelected] = useState<RealEstateListing | null>(null);
+  const showSavedOnly=destination==="watchlist";
+  const [selected, setSelected] = useState<RealEstateListing | null>(()=>REAL_ESTATE_LISTINGS.find(p=>p.id===destination)??null);
   const [investAmount, setInvestAmount] = useState<number>(1000000);
   const [savedIds, setSavedIds] = useState<string[]>(() => {
     try {
@@ -75,7 +75,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
   const [inquiredIds, setInquiredIds] = useState<string[]>([]);
   const [owned, setOwned] = useState<OwnedProperty[]>(() => { try { const v = JSON.parse(localStorage.getItem('ace_it_owned_v1') || '[]'); return Array.isArray(v) ? v.map((p: any) => ({ id: String(p.id || `owned-${Date.now()}`), listingId: p.listingId, name: String(p.name || ''), category: p.category, location: p.location, city: p.city, quantity: Number(p.quantity || p.units || 1), averagePrice: Number(p.averagePrice || 0), totalValue: Number(p.totalValue || 0), registrationNo: p.registrationNo, reraNo: p.reraNo, units: p.units })) : []; } catch { return []; } });
   useEffect(() => { try { localStorage.setItem('ace_it_owned_v1', JSON.stringify(owned)); } catch { onNotify?.('Could not save holdings'); } }, [owned]);
-  const [showLandForm, setShowLandForm] = useState(false);
+  const [showLandForm, setShowLandForm] = useState(destination==="physicalLand");
   useEffect(() => { if (landFormRequest > 0) setShowLandForm(true); }, [landFormRequest]);
   const [sellTarget, setSellTarget] = useState<OwnedProperty | null>(null);
   const [sellQuantity, setSellQuantity] = useState('1');
@@ -180,6 +180,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
           return 0;
       }
     });
+    if(destination==='recentlyviewed')copy.sort((a,b)=>historyIds.indexOf(a.id)-historyIds.indexOf(b.id));
     return copy;
   }, [category, query, sortBy, showSavedOnly, savedIds, destination, historyIds]);
 
@@ -191,49 +192,54 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
     ? Math.round(investAmount * Math.pow(1 + selected.expectedRoi / 100, 5))
     : 0;
 
+  const direct=REAL_ESTATE_LISTINGS.some(p=>p.id===destination);
+  const closeDetails=()=>direct?onBack():setSelected(null);
+  const browsing=destination==='explore' && category==='All';
+  const title=({explore:category==='All'?'Explore':category,watchlist:'Watchlist',positions:'Holdings',recentlyviewed:'Recently viewed',search:'Search',screener:'Property Screener',yield:'Highest rental yield',allstocks:'Listings'} as Record<string,string>)[destination]||destination;
+  const goBack=()=>destination==='explore'&&category!=='All'?setCategory('All'):onBack();
+  useEffect(()=>{if((direct&&!selected)||(destination==='physicalLand'&&!showLandForm))onBack()},[selected,showLandForm,direct,destination]);
   return (
-    <div className="w-full h-full min-h-0 bg-[#FAF9F5] text-[#1C1917] flex flex-col overflow-hidden">
-      {/* Simple, Clean Sticky Top Header */}
-      <header className="shrink-0 bg-[#FAF9F5]/95 backdrop-blur-md border-b border-[#E7E5E0] px-4 sm:px-6 pt-[max(env(safe-area-inset-top,14px),14px)] pb-3">
-        <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-[19px] sm:text-[21px] font-bold tracking-[-0.02em] leading-tight flex items-center gap-1.5">
-                <Building2 className="w-5 h-5 text-[#78350F] shrink-0" />
-                <span>{destination==='recentlyviewed'?'Recently viewed':destination==='positions'?'Holdings':'Real Estate'}</span>
-              </h1>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={onBack}
-                  className="h-8 px-2.5 rounded-lg bg-white border border-[#E5E7EB] text-[#475467] inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold cursor-pointer hover:bg-[#F8F8F6] active:scale-[0.98] transition-all"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" /> Back
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowSavedOnly((s) => !s)}
-                  className={`h-8 px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 border cursor-pointer transition-colors ${
-                    showSavedOnly
-                      ? 'bg-[#176B4D] text-white border-[#176B4D]'
-                      : 'bg-white text-[#475467] border-[#E5E7EB] hover:bg-[#F8F8F6]'
-                  }`}
-                >
-                  <Bookmark className={`w-3.5 h-3.5 ${showSavedOnly ? 'fill-white' : ''}`} />
-                  <span className="tabular-nums">Watchlist ({savedIds.length})</span>
-                </button>
-              </div>
+  <div className="relative h-full min-h-0 flex flex-col bg-white text-[#1C1917] overflow-hidden">
+    {!selected&&!showLandForm&&!sellTarget&&!direct&&destination!=='physicalLand'&&<>
+    <header className="shrink-0 flex items-center justify-between border-b px-4 py-3"><h1 className="font-bold text-lg">{title}</h1><button type="button" className="p-2 text-xs font-semibold" onClick={goBack}>Back</button></header>
+    {destination==='positions'?(
+      <section className="flex-1 min-h-0 overflow-y-auto z-30 w-full px-4 sm:px-7 lg:px-10 pt-3 pb-[max(env(safe-area-inset-bottom,10px),10px)] border-t border-[#E7E5E0] bg-white/95 backdrop-blur-2xl shadow-[0_-12px_30px_rgba(28,25,23,0.08)]">
+        <div className="max-w-[1440px] mx-auto">
+          <div className="flex items-center justify-between gap-3 mb-2.5">
+            <div className="min-w-0 flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#E8F3EE] text-[#176B4D] flex items-center justify-center"><Building2 className="w-4.5 h-4.5" /></div>
+              <div className="min-w-0"><p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#718078]">Portfolio</p><h2 className="text-[15px] font-bold leading-tight text-[#202923]">My Holdings <span className="text-[11px] font-semibold text-[#8A938D]">· {owned.length} assets</span></h2></div>
             </div>
-            <p className="text-[11.5px] text-[#78716C] truncate mt-0.5">
-              {REAL_ESTATE_LISTINGS.length} curated properties · India
-            </p>
+            <div className="flex items-center gap-2"><span className="hidden sm:inline text-[10px] font-medium text-[#7A847D] whitespace-nowrap">Everything you buy appears here</span><span className="text-[10px] font-semibold text-[#718078]">Property assets</span></div>
           </div>
+          {owned.length ? (
+            <div className="grid grid-flow-col auto-cols-[minmax(240px,1fr)] sm:auto-cols-[minmax(280px,1fr)] lg:auto-cols-[minmax(320px,1fr)] gap-3 overflow-x-auto no-scrollbar pb-1">
+              {owned.map((p) => (
+                <article key={p.id} className="min-w-0 rounded-xl bg-[#FAFCFA] border border-[#E3EAE5] px-3.5 py-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#39765B]">{p.category || 'Property'}</span>
+                    <span className="text-[9px] font-bold rounded-full bg-[#E8F3EE] text-[#176B4D] px-2 py-1">Owned</span>\n                    <button type="button" onClick={() => { setSellTarget(p); setSellQuantity(String(Math.max(1, Number(p.quantity || 1)))); }} className="text-[10px] font-bold rounded-lg border border-[#E7C9C5] bg-white text-[#B42318] px-2.5 py-1 hover:bg-[#FFF5F4]">Sell</button>
+                  </div>
+                  <div className="mt-1 text-[12px] font-bold text-[#252D28] truncate">{p.name}</div>
+                  <div className="mt-0.5 text-[10px] text-[#7C8780] truncate">{p.location ? `${p.location}, ${p.city || ''}` : 'Real estate investment'}</div>
+                  <div className="mt-2 grid grid-cols-3 gap-2 border-t border-[#E8EEE9] pt-2">
+                    <div><div className="text-[8px] text-[#89938C]">Quantity</div><div className="text-[11px] font-bold tabular-nums">{p.quantity || 1}</div></div>
+                    <div><div className="text-[8px] text-[#89938C]">Avg. buy</div><div className="text-[11px] font-bold tabular-nums">₹{(p.averagePrice || 0).toLocaleString('en-IN',{maximumFractionDigits:2})}</div></div>
+                    <div><div className="text-[8px] text-[#89938C]">Invested</div><div className="text-[11px] font-bold tabular-nums">₹{(p.totalValue || 0).toLocaleString('en-IN',{maximumFractionDigits:0})}</div></div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-[#D8E2DB] bg-[#FAFCFA] px-4 py-3 text-[11px] text-[#7A847D]">No holdings yet. Buy any listed asset and it will appear here automatically.</div>
+          )}
         </div>
-      </header>
-
-      {/* Scrollable listings workspace — holdings dock stays outside this scroll area */}
-      <div className={destination==="positions"?"hidden":"flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 pt-4 pb-5"}>
-        <div className="w-full max-w-none mx-0 space-y-4">
+      </section>
+    ):browsing?(
+      <div className="overflow-y-auto px-4">{CATEGORIES.slice(1).map(cat=><button key={cat} type="button" onClick={()=>setCategory(cat)} className="flex items-center w-full py-5 border-b gap-3 text-left"><Building2 className="w-5 h-5 text-emerald-700"/><span className="flex-1 font-semibold">{cat}</span><span className="text-xs text-gray-500">{REAL_ESTATE_LISTINGS.filter(p=>p.category===cat).length} listings ›</span></button>)}</div>
+    ):(
+    <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-4">
+      {['search','screener'].includes(destination)&&<>
           {/* Search Input */}
           <div className="relative">
             <Search className="w-4 h-4 text-[#78716C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -256,6 +262,8 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
             )}
           </div>
 
+      </>}
+      {['allstocks','screener'].includes(destination)&&<>
           {/* Clean Underline Category Tabs */}
           <div className="flex items-center gap-5 border-b border-[#E7E5E0] overflow-x-auto no-scrollbar">
             {CATEGORIES.map((cat) => {
@@ -276,14 +284,14 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
               );
             })}
           </div>
-
-          <>
+      </>}
+      {destination==='search'&&!query.trim()?null:<>
           {/* Count + Sort Row */}
           <div className="flex items-center justify-between gap-2">
             <span className="text-[12.5px] text-[#78716C] font-medium tabular-nums">
               {filtered.length} {filtered.length === 1 ? 'listing' : 'listings'}
             </span>
-            <label className="inline-flex items-center gap-2 text-[12px] text-[#57534E]">
+            {!['recentlyviewed','yield'].includes(destination)&&<label className="inline-flex items-center gap-2 text-[12px] text-[#57534E]">
               <span className="font-medium">Sort</span>
               <select
                 value={sortBy}
@@ -296,7 +304,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
                 <option value="priceHigh">Price: High to Low</option>
                 <option value="name">Name (A–Z)</option>
               </select>
-            </label>
+            </label>}
           </div>
 
           {/* Property Cards Grid */}
@@ -304,10 +312,10 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
             <div className="rounded-2xl bg-white border border-[#E5E2DC] py-12 px-6 text-center space-y-2">
               <Building2 className="w-8 h-8 text-[#A8A29E] mx-auto" />
               <div className="text-[15px] font-semibold text-[#1C1917]">
-                No matching properties
+                {showSavedOnly?'No saved properties yet':destination==='recentlyviewed'?'No recently viewed properties':'No matching properties'}
               </div>
               <p className="text-[12.5px] text-[#78716C]">
-                Try clearing your search filter or switching categories.
+                {showSavedOnly?'Bookmark a property to see it here.':destination==='recentlyviewed'?'Open a property to see it here.':'Try a different search or category.'}
               </p>
             </div>
           ) : (
@@ -404,47 +412,11 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
               })}
             </div>
           )}
-            </>
-      </div>
-      </div>
-      <section className="shrink-0 max-h-full overflow-y-auto z-30 w-full px-4 sm:px-7 lg:px-10 pt-3 pb-[max(env(safe-area-inset-bottom,10px),10px)] border-t border-[#E7E5E0] bg-white/95 backdrop-blur-2xl shadow-[0_-12px_30px_rgba(28,25,23,0.08)]">
-        <div className="max-w-[1440px] mx-auto">
-          <div className="flex items-center justify-between gap-3 mb-2.5">
-            <div className="min-w-0 flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#E8F3EE] text-[#176B4D] flex items-center justify-center"><Building2 className="w-4.5 h-4.5" /></div>
-              <div className="min-w-0"><p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#718078]">Portfolio</p><h2 className="text-[15px] font-bold leading-tight text-[#202923]">My Holdings <span className="text-[11px] font-semibold text-[#8A938D]">· {owned.length} assets</span></h2></div>
-            </div>
-            <div className="flex items-center gap-2"><span className="hidden sm:inline text-[10px] font-medium text-[#7A847D] whitespace-nowrap">Everything you buy appears here</span><span className="text-[10px] font-semibold text-[#718078]">Property assets</span></div>
-          </div>
-          {owned.length ? (
-            <div className="grid grid-flow-col auto-cols-[minmax(240px,1fr)] sm:auto-cols-[minmax(280px,1fr)] lg:auto-cols-[minmax(320px,1fr)] gap-3 overflow-x-auto no-scrollbar pb-1">
-              {owned.map((p) => (
-                <article key={p.id} className="min-w-0 rounded-xl bg-[#FAFCFA] border border-[#E3EAE5] px-3.5 py-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#39765B]">{p.category || 'Property'}</span>
-                    <span className="text-[9px] font-bold rounded-full bg-[#E8F3EE] text-[#176B4D] px-2 py-1">Owned</span>\n                    <button type="button" onClick={() => { setSellTarget(p); setSellQuantity(String(Math.max(1, Number(p.quantity || 1)))); }} className="text-[10px] font-bold rounded-lg border border-[#E7C9C5] bg-white text-[#B42318] px-2.5 py-1 hover:bg-[#FFF5F4]">Sell</button>
-                  </div>
-                  <div className="mt-1 text-[12px] font-bold text-[#252D28] truncate">{p.name}</div>
-                  <div className="mt-0.5 text-[10px] text-[#7C8780] truncate">{p.location ? `${p.location}, ${p.city || ''}` : 'Real estate investment'}</div>
-                  <div className="mt-2 grid grid-cols-3 gap-2 border-t border-[#E8EEE9] pt-2">
-                    <div><div className="text-[8px] text-[#89938C]">Quantity</div><div className="text-[11px] font-bold tabular-nums">{p.quantity || 1}</div></div>
-                    <div><div className="text-[8px] text-[#89938C]">Avg. buy</div><div className="text-[11px] font-bold tabular-nums">₹{(p.averagePrice || 0).toLocaleString('en-IN',{maximumFractionDigits:2})}</div></div>
-                    <div><div className="text-[8px] text-[#89938C]">Invested</div><div className="text-[11px] font-bold tabular-nums">₹{(p.totalValue || 0).toLocaleString('en-IN',{maximumFractionDigits:0})}</div></div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-xl border border-dashed border-[#D8E2DB] bg-[#FAFCFA] px-4 py-3 text-[11px] text-[#7A847D]">No holdings yet. Buy any listed asset and it will appear here automatically.</div>
-          )}
-        </div>
-      </section>
-
-
-
+      </>}
+    </div>)}</>}
       {sellTarget && (
-        <div className="fixed inset-0 z-[70] bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setSellTarget(null)}>
-          <div className="w-full max-w-[400px] rounded-t-[22px] sm:rounded-[22px] bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="absolute inset-0 z-[70] bg-white flex items-start justify-center overflow-y-auto" onClick={() => setSellTarget(null)}>
+          <div className="w-full max-w-[400px] rounded-t-[22px] sm:rounded-[22px] bg-white p-5 shadow-none" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#B42318]">Portfolio action</p><h3 className="text-[18px] font-bold mt-1">Sell holding</h3><p className="text-[12px] text-[#78716C] mt-1">{sellTarget.name}</p></div><button type="button" onClick={() => setSellTarget(null)} className="w-8 h-8 rounded-full hover:bg-[#F5F5F4] flex items-center justify-center"><X className="w-4 h-4"/></button></div>
             <div className="mt-4"><label className="text-[11px] font-semibold text-[#57534E]">Quantity to sell (held: {Math.max(1, Number(sellTarget.quantity || 1))})</label><input type="number" min="1" max={Math.max(1, Number(sellTarget.quantity || 1))} step="1" value={sellQuantity} onChange={(e) => setSellQuantity(e.target.value)} className="mt-1 w-full h-11 rounded-lg border border-[#E7E5E0] px-3 text-[13px] outline-none focus:border-[#B42318]"/></div>
             <p className="mt-3 rounded-lg bg-[#FFF7F6] p-3 text-[10.5px] leading-relaxed text-[#8D514B]">This updates your demo holdings only. It does not place a real property or market sell order.</p>
@@ -452,9 +424,9 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
           </div>
         </div>
       )}
-\n      {showLandForm && (
-        <div className="fixed inset-0 z-[60] bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setShowLandForm(false)}>
-          <div className="w-full max-w-[540px] max-h-[90dvh] overflow-y-auto rounded-t-[24px] sm:rounded-[22px] bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      {showLandForm && (
+        <div className="absolute inset-0 z-[60] bg-white flex items-start justify-center overflow-y-auto" onClick={() => setShowLandForm(false)}>
+          <div className="w-full max-w-[540px] h-full max-h-full overflow-y-auto rounded-t-[24px] sm:rounded-[22px] bg-white p-5 shadow-none" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3 mb-4"><div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#176B4D]">My Holdings</p><h3 className="text-[19px] font-bold mt-1">Add Physical Land</h3><p className="text-[11px] text-[#78716C] mt-1">Enter registry identifiers to attach the land record.</p></div><button type="button" onClick={() => setShowLandForm(false)} className="w-8 h-8 rounded-full hover:bg-[#F5F5F4] flex items-center justify-center"><X className="w-4 h-4"/></button></div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {([{key:'name',label:'Property / Land name',placeholder:'Name on registered deed'},{key:'registrationNo',label:'Registration / Deed number',placeholder:'Registration number'},{key:'reraNo',label:'RERA number (if applicable)',placeholder:'RERA ID'},{key:'mobile',label:'Registered mobile number',placeholder:'10-digit mobile'},{key:'area',label:'Land area',placeholder:'e.g. 2,400 sq.ft'},{key:'location',label:'Address / locality',placeholder:'Village, ward, locality'},{key:'city',label:'City / District',placeholder:'District, State'},{key:'value',label:'Purchase value (₹)',placeholder:'0'}] as const).map((f) => <label key={f.key} className="block"><span className="text-[11px] font-semibold text-[#57534E]">{f.label}</span><input value={landForm[f.key]} onChange={(e) => setLandForm((p) => ({...p,[f.key]:e.target.value}))} placeholder={f.placeholder} inputMode={f.key==='mobile'||f.key==='value'?'numeric':'text'} className="mt-1 w-full h-10 rounded-lg border border-[#E7E5E0] px-3 text-[12px] outline-none focus:border-[#176B4D]"/></label>)}
@@ -464,15 +436,15 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
           </div>
         </div>
       )}
-\n      {/* Simple Property Detail Modal */}
+      {/* Simple Property Detail Modal */}
       {selected && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-[2px] p-0 sm:p-4"
-          onClick={() => setSelected(null)}
+          className="absolute inset-0 z-50 flex items-start justify-center bg-white"
+          onClick={closeDetails}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[520px] max-h-[90dvh] rounded-t-[28px] sm:rounded-[24px] bg-white text-[#1C1917] shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-[520px] h-full max-h-full rounded-t-[28px] sm:rounded-[24px] bg-white text-[#1C1917] shadow-none flex flex-col overflow-hidden"
           >
             {/* Header */}
             <div className="px-5 pt-4 pb-3 border-b border-[#F0EDE8] flex items-start justify-between gap-3 shrink-0">
@@ -492,7 +464,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => setSelected(null)}
+                onClick={closeDetails}
                 className="w-9 h-9 rounded-full hover:bg-black/5 flex items-center justify-center shrink-0 cursor-pointer"
                 aria-label="Close property details"
               >
