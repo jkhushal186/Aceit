@@ -108,6 +108,38 @@ interface FanToolItem {
   Icon: React.FC;
 }
 
+// Matte pastel fan colors are chosen once per page load and shared by all asset classes.
+const FAN_PASTELS = [
+  { light: '#DDEFE2', shade: '#B6D8C1', edge: '#83AC93' },
+  { light: '#DCE9FA', shade: '#B5C9E7', edge: '#839DC8' },
+  { light: '#F7E2D2', shade: '#E8C4AB', edge: '#C59B80' },
+  { light: '#ECE3F6', shade: '#D3C0E8', edge: '#A992C6' },
+  { light: '#F5DFE7', shade: '#E5BFCF', edge: '#C593A8' },
+  { light: '#F5EDCE', shade: '#E5D5A4', edge: '#BDA76D' },
+] as const;
+const FAN_PASTEL_ORDER = (() => {
+  const key = 'ace_fan_pastel_order_v1';
+  let previous: number[] = [];
+  try { previous = JSON.parse(sessionStorage.getItem(key) || '[]'); } catch { /* storage optional */ }
+  const shuffle = () => {
+    const order = FAN_PASTELS.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    return order;
+  };
+  let order = shuffle();
+  const validPrevious = Array.isArray(previous) && previous.length === order.length &&
+    new Set(previous).size === order.length && previous.every(i => Number.isInteger(i) && i >= 0 && i < order.length);
+  if (validPrevious) {
+    for (let attempt = 0; attempt < 24 && order.some((i, pos) => i === previous[pos]); attempt++) order = shuffle();
+    if (order.some((i, pos) => i === previous[pos])) order = [...previous.slice(1), previous[0]];
+  }
+  try { sessionStorage.setItem(key, JSON.stringify(order)); } catch { /* storage optional */ }
+  return order.map(i => FAN_PASTELS[i]);
+})();
+
 const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
   Stocks: [
     {
@@ -1511,8 +1543,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       className="relative pointer-events-auto" style={{ width: "min(400px, calc(100vw - 28px))", aspectRatio: "400 / 144" }}
                       onMouseLeave={() => setSelectedFanId(null)}
                       >
-                      {fanItems.map(({ id, label, shortLabel, angle, delayMs, Icon }) => {
-                      const ink=isDark?'#9ff0db':'#105747';
+                      {fanItems.map(({ id, label, shortLabel, angle, delayMs, Icon }, index) => {
+                      const pastel = FAN_PASTEL_ORDER[index % FAN_PASTEL_ORDER.length];
+                      const gradientId = `ace-petal-matte-${index}`;
+                      const ink='#283933';
                       const isSelected = selectedFanId === id;
                       const hasSelection = selectedFanId !== null;
                       return (
@@ -1550,8 +1584,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       title={label}
                       >
                       <svg aria-hidden="true" viewBox="0 0 100 220" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none">
+                        <defs>
+                          <linearGradient id={gradientId} x1="0" y1="0" x2="0.85" y2="1">
+                            <stop offset="0%" stopColor={pastel.light}/>
+                            <stop offset="100%" stopColor={pastel.shade}/>
+                          </linearGradient>
+                        </defs>
                         <path d="M50 218 C48 174 4 109 4 57 Q4 18 50 3 Q96 18 96 57 C96 109 52 174 50 218Z"
-                          stroke={ink} strokeOpacity={isSelected?1:.56} strokeWidth={isSelected?2.8:1.6} fill={ink} fillOpacity={isSelected ? .16 : .045}/>
+                          stroke={pastel.edge} strokeOpacity={isSelected?1:.8} strokeWidth={isSelected?2.8:1.6} fill={`url(#${gradientId})`}/>
                       </svg>
                       <span style={{transform:'rotate('+(-angle)+'deg)',color:ink}}
                         className="absolute top-[24%] -mt-4 flex flex-col items-center gap-0.5">
