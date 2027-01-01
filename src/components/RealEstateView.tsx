@@ -211,7 +211,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
 .estate-page .estate-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:8px;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:white}
 .estate-page .estate-actions button{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;min-height:44px;height:auto;padding:10px 8px;white-space:normal}
 .estate-actions button:last-child{grid-column:1/-1}
-.estate-page .estate-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,106px),1fr));gap:12px 8px}
+.estate-page .estate-metrics{display:grid;grid-template-columns:minmax(0,1fr);gap:12px 8px}
 .estate-page .estate-metrics>div{text-align:left}
 .estate-page .estate-metrics .tabular-nums{font-family:inherit;font-size:13px;line-height:1.4}
 @container (max-width:365px){
@@ -511,7 +511,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
             {/* Body */}
             <div className="flex-1 overflow-y-auto min-h-0 px-4 py-4 space-y-5">
               {/* Key Metrics */}
-              <div className="grid grid-cols-2 gap-3 pb-4 border-b border-[#F0EDE8]">
+              <div className="grid grid-cols-1 gap-3 pb-4 border-b border-[#F0EDE8]">
                 <div>
                   <div className="text-[11px] text-[#78716C]">Price</div>
                   <div className="text-[15px] font-bold font-mono tabular-nums mt-0.5">
@@ -544,7 +544,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
 
               {/* Quick Yield & 5Y Return Estimator */}
               <div className="rounded-2xl bg-[#FAF9F5] border border-[#E7E5E0] p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-col items-start gap-2">
                   <span className="text-[12.5px] font-bold text-[#1C1917] inline-flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-[#78350F]" />
                     Return Estimator
