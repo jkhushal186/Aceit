@@ -249,6 +249,7 @@ export default function App() {
 
   const [quoteStatus,setQuoteStatus]=useState('Checking quotes…');
   const lastCheck=useRef(0);
+  const lastTonCheck=useRef(0);
   const [quoteTimes,setQuoteTimes]=useState<Record<string,number>>({});
   const clock=(time:number)=>new Date(time).toLocaleTimeString('en-GB',{hour12:false});
   // Publish each successful quote batch without waiting for slower markets.
@@ -318,9 +319,10 @@ export default function App() {
       const values=Object.values(received);
       if(values.length){
         lastCheck.current=Date.now();
+        if(received["TON11419-USD"])lastTonCheck.current=Date.now();
         const newest=Math.max(...values.map(q=>q.timestamp||0))*1000;
         const stamp=newest?new Date(newest).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'unknown';
-        setQuoteStatus('Checked '+clock(lastCheck.current)+' · Latest quote '+stamp);
+        setQuoteStatus('Checked '+clock(lastCheck.current)+' · Quote '+stamp+(Date.now()-lastTonCheck.current>180000?' · TON pending':''));
       } else setQuoteStatus(lastCheck.current?'Retrying · Last check '+clock(lastCheck.current):'Quotes unavailable · Retrying');
       } finally {
         quoteSyncInFlight = false;
