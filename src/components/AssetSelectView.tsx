@@ -15,6 +15,7 @@ import { AceCrest, AceWordmark } from './AceLogo';
 
 type Links=Record<string,{name:string,amount:number}>;
 interface AssetSelectViewProps {
+  quoteStatus:string;
   links:Links;
   setLinks:React.Dispatch<React.SetStateAction<Links>>;
   selectedAsset: AssetClass;
@@ -244,7 +245,7 @@ const LIABILITY_ROWS = [
  * iris wipe and precision reticle reveal when launching any asset desk.
  */
 export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
-  selectedAsset, links, setLinks,
+  selectedAsset, links, setLinks, quoteStatus,
   onSelectAsset,
   marketHeatmap,
 }) => {
@@ -367,10 +368,11 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           })}
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(237,239,217,0.015)_0%,rgba(237,239,217,0.02)_58%,rgba(237,239,217,0.48)_100%)]" />
           {marketHeatmap.length === 0 && (
-            <div className="absolute top-3 right-3 text-[8px] font-bold tracking-[0.12em] text-[#647067]">LIVE MARKET DATA CONNECTING</div>
+            <div className="absolute top-3 right-3 text-[10px] text-slate-800">{quoteStatus}</div>
           )}
         </div>
 
+        {marketHeatmap.length>0 && <div data-quote-check="" className="absolute z-20 left-1/2 -translate-x-1/2 bottom-[46%] whitespace-nowrap text-[10px] tabular-nums font-medium rounded-full bg-[#EDEFD9]/95 text-[#263342] py-1 px-3">{quoteStatus}</div>}
         {/* Top Brand Stage */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -395,7 +397,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           initial={{ y: 28, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 h-[45%] min-h-0 shrink-0 w-full max-w-[560px] mx-auto bg-white rounded-t-[30px] px-4 sm:px-6 pt-3 pb-[max(env(safe-area-inset-bottom,10px),12px)] shadow-[0_-10px_36px_rgba(13,14,18,0.07)] flex flex-col"
+          className="relative z-10 h-[45%] min-h-0 shrink-0 w-full max-w-[560px] mx-auto stock-paper rounded-t-[30px] px-4 sm:px-6 pt-3 pb-[max(env(safe-area-inset-bottom,10px),12px)] shadow-[0_-10px_36px_rgba(13,14,18,0.07)] flex flex-col"
         >
           {/* Two Centered Circular Toggles: ASSETS & LIABILITIES */}
           <div className="flex items-center justify-center gap-8 pb-2.5 shrink-0">
@@ -584,7 +586,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
             <motion.div
               key={launching.asset}
               className="fixed inset-0 z-[95] flex flex-col items-center justify-center overflow-hidden"
-              style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F8F9F3 100%)' }}
+              style={{ background: '#EDEFD9' }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
