@@ -135,6 +135,16 @@ async function exchangeQuotes():Promise<Map<string,QuotePayload>>{
       if(!pairs.has(symbol)||![price,prevClose,high,low,volume,timestamp].every(Number.isFinite)||price<=0||prevClose<=0||timestamp<=0||Math.abs(Date.now()-timestamp*1000)>180000)return;
       results.set(symbol,{symbol,price,prevClose,open:prevClose,high,low,volume,change:price-prevClose,changePercent:Number(((price/prevClose-1)*100).toFixed(2)),currency:'$',exchange,marketState:'LIVE',timestamp});
     };
+    // Dedicated TON request avoids skipping the coin when a bulk exchange feed omits it.
+    const tonTask=(async()=>{try{
+      const r=await fetch('https://api.bitget.com/api/v2/spot/market/tickers?symbol=TONUSDT',{signal:AbortSignal.timeout(4500)});
+      if(r.ok){const json=await r.json() as any;
+        if(json.code==='00000')for(const t of json.data||[]){
+          const price=+t.lastPr, pct=+t.change24h;
+          if(!results.has('TONUSDT'))put('TONUSDT',price,price/(1+pct),+t.high24h,+t.low24h,+t.baseVolume,Math.floor(+t.ts/1000),'Bitget Spot');
+        }
+      }
+    }catch{}})();
     try {
       const r=await fetch('https://api.bybit.com/v5/market/tickers?category=spot',{signal:AbortSignal.timeout(4500)});
       if(r.ok){const json=await r.json() as any;if(json.retCode===0)for(const t of json.result.list||[]){
@@ -155,6 +165,7 @@ async function exchangeQuotes():Promise<Map<string,QuotePayload>>{
         if(!results.has(t.symbol))put(t.symbol,+t.lastPrice,+t.openPrice,+t.highPrice,+t.lowPrice,+t.volume,Math.floor(t.closeTime/1000),'Binance Spot');
       }}
     }catch{}
+    await tonTask;
     exchangeCache={until:Date.now()+7000,quotes:results};
     return results;
   })().finally(()=>{exchangeInFlight=undefined});
