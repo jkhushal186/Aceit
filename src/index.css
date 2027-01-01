@@ -690,7 +690,7 @@ body,
 .ace-dark-sheet .border-\[\#ECEEF2\],
 .ace-dark-sheet .border-\[\#E5E7EB\],
 .ace-dark-sheet .border-\[\#F1F3F5\],
-.ace-dark-sheet .divide-black\/5 > :not(:first-child):not(section.fixed),
+.ace-dark-sheet .divide-black\/5 > :not(:first-child),
 .ace-dark-sheet .divide-\[\#ECEEF2\] > :not(:first-child),
 .ace-dark-sheet .divide-\[\#F3F4F6\] > :not(:first-child) {
   border-color: rgba(255, 255, 255, 0.09) !important;
@@ -961,7 +961,7 @@ body,
 main[data-desk="dashboard"] :is(.bg-white,[class*=" bg-white/"],[class^="bg-white/"],[class*="bg-[#FFFFFF]"],[class*="bg-[#F5F6E8]"],[class*="bg-[#FAFBF2]"],[class*="bg-[#F8FAFC]"],[class*="bg-[#FAFCFA]"],[class*="bg-[#FAF9F5]"],[class*="bg-[#F7F8F5]"],[class*="bg-[#F2F3E6]"],[class*="bg-[#F2F2F7]"],[class*="bg-[#F3F4F6]"],[class*="bg-[#F5F5F4]"],[class*="bg-[#F4F5F2]"]),
 main[data-desk="assets"] .bg-white {background-color:transparent!important}
 main[data-panel="drawer"] .ace-desk > :nth-child(n+3):not(section),
-main[data-panel="trade"] .ace-desk > :not(:first-child),
+main[data-panel="trade"] .ace-desk > :not(:first-child):not(section.fixed),
 main[data-panel="trade"] .ace-desk > section:not(.fixed),
 .asset-stage:has(.asset-launch) > :not(:first-child):not(.asset-launch) {visibility:hidden;pointer-events:none}
 main[data-panel="drawer"] .ace-desk > :nth-child(2) {max-height:clamp(168px,24svh,188px);overflow:hidden}
