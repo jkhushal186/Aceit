@@ -319,53 +319,33 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
   ],
   'Real Estate': [
     {
-      id: 'portfolio',
-      label: 'Property Portfolio',
-      shortLabel: 'Portfolio',
-      angle: -74,
+      id: 'physicalLand',
+      label: 'Physical Rent',
+      shortLabel: 'Physical Rent',
+      angle: -52,
       delayMs: 0,
-      tint: 'from-[#FEF3C7] via-[#E5E6EB] to-[#DCFCE7]',
-      accentRing: 'ring-[#D97706]/65',
-      Icon: PortfolioFanIcon,
-    },
-    {
-      id: 'watchlist',
-      label: 'Property Watchlist',
-      shortLabel: 'Watchlist',
-      angle: -37,
-      delayMs: 45,
-      tint: 'from-[#DBEAFE] via-[#E2E4EC] to-[#D6D8E4]',
-      accentRing: 'ring-[#2563EB]/65',
-      Icon: PortfolioFanIcon,
-    },
-    {
-      id: 'events',
-      label: 'Property Listings',
-      shortLabel: 'Listings',
-      angle: 0,
-      delayMs: 85,
-      tint: 'from-[#FEF3C7] via-[#E5E6EB] to-[#DCFCE7]',
-      accentRing: 'ring-[#D97706]/65',
+      tint: 'from-[#D1FAE5] via-[#E5E7EB] to-[#FEF3C7]',
+      accentRing: 'ring-[#047857]/70',
       Icon: PortfolioFanIcon,
     },
     {
       id: 'screener',
-      label: 'Property Screener',
+      label: 'Screener',
       shortLabel: 'Screener',
-      angle: 37,
+      angle: 0,
       delayMs: 0,
       tint: 'from-[#E2E8F0] via-[#E4E4EA] to-[#DCFCE7]',
       accentRing: 'ring-[#0F766E]/65',
       Icon: ScreenerFanIcon,
     },
     {
-      id: 'physicalLand',
-      label: 'Add Physical Land',
-      shortLabel: 'Land',
-      angle: 74,
-      delayMs: 0,
-      tint: 'from-[#D1FAE5] via-[#E5E7EB] to-[#FEF3C7]',
-      accentRing: 'ring-[#047857]/70',
+      id: 'events',
+      label: 'Listing',
+      shortLabel: 'Listing',
+      angle: 52,
+      delayMs: 85,
+      tint: 'from-[#FEF3C7] via-[#E5E6EB] to-[#DCFCE7]',
+      accentRing: 'ring-[#D97706]/65',
       Icon: PortfolioFanIcon,
     },
   ],
@@ -1272,7 +1252,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <Flame className="w-3.5 h-3.5 text-[#EA580C]" />
                         <span className={`text-[11.5px] font-bold ${isDark ? 'text-slate-100' : 'text-[#111216]'}`}>{estate?'Highest rental yield':'Volume shockers'}</span>
                       </div>
-                      <button type="button" onClick={() => estate ? openProperty('yield') : onOpenDrawer('allstocks')} className={`text-[11px] font-medium cursor-pointer ${isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'}`}>Show All</button>
+                      <button type="button" onClick={() => estate ? openProperty('show:yield') : onOpenDrawer('allstocks')} className={`text-[11px] font-medium cursor-pointer ${isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'}`}>Show All</button>
                     </div>
                     <div className="px-3.5 py-0.5 overflow-x-auto no-scrollbar">
                       <div className="flex items-center gap-2 w-max">
@@ -1299,7 +1279,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 {/* Recently Viewed strip */}
                 <div className="flex items-center justify-between px-4 pb-1">
                   <span className={`text-[11.5px] font-bold ${isDark ? 'text-slate-100' : 'text-[#111216]'}`}>{estate&&!recentProps.length?'Explore properties':'Recently viewed'}</span>
-                  <button type="button" onClick={() => onOpenDrawer(estate&&!recentProps.length?'allstocks':'recentlyviewed')} className={`text-[11px] font-medium cursor-pointer transition-colors ${isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'}`}>Show All</button>
+                  <button type="button" onClick={() => estate ? openProperty(recentProps.length?'show:recentlyviewed':'show:allstocks') : onOpenDrawer('recentlyviewed')} className={`text-[11px] font-medium cursor-pointer transition-colors ${isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'}`}>Show All</button>
                 </div>
                 <div className="px-3.5 py-1.5 overflow-x-auto no-scrollbar">
                   <div className="flex items-center gap-3 w-max sm:mx-auto">
@@ -1541,7 +1521,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       onMouseEnter={() => setSelectedFanId(id)}
                       onFocus={() => setSelectedFanId(id)}
                       onBlur={() => setSelectedFanId((curr) => (curr === id ? null : curr))}
-                      onClick={() => id === 'physicalLand' ? openProperty('physicalLand') : estate && id==='events' ? openProperty('allstocks') : onOpenDrawer(id)}
+                      onClick={() => id === 'physicalLand' ? openProperty('physicalRent') : estate && id==='events' ? openProperty('allstocks') : onOpenDrawer(id)}
                       style={
                       {
                       '--petal-deg': `${angle}deg`,
