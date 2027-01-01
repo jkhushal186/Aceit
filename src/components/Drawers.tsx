@@ -3474,10 +3474,10 @@ export const Drawers: React.FC<DrawersProps> = ({
         className={`w-full h-full max-h-none max-w-none rounded-none border-0 shadow-none flex flex-col overflow-hidden ${
           isDark
             ? 'ace-dark-sheet bg-[#0F141E] border-white/10'
-            : 'bg-[#F5F6E8] border-black/8'
+            : 'stock-paper border-black/8'
         }`}
       >
-        <div className={`flex items-center justify-between px-4 sm:px-5 py-3 border-b shrink-0 ${isDark ? 'border-white/10 bg-[#0F141E]' : 'border-black/8 bg-white/35'}`}>
+        <div className={`flex items-center justify-between px-4 sm:px-5 py-3 border-b shrink-0 ${isDark ? 'border-white/10 bg-[#0F141E]' : 'border-black/8 stock-header'}`}>
           <h2 className={`text-[15.5px] font-bold ${isDark ? 'text-slate-100' : 'text-[#0D0E12]'}`}>
             {activeDrawer === 'sector' && selectedSector
               ? selectedSector.name
@@ -3507,7 +3507,7 @@ export const Drawers: React.FC<DrawersProps> = ({
           </button>
         </div>
 
-        <div className={`flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 pb-[max(env(safe-area-inset-bottom,24px),28px)] ${isDark ? 'thin-scrollbar-dark' : 'thin-scrollbar'} ${activeDrawer === 'profile' ? 'bg-[#F2F2F7]' : ''}`}>
+        <div className={`flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 pb-[max(env(safe-area-inset-bottom,24px),28px)] ${isDark ? 'thin-scrollbar-dark' : 'thin-scrollbar'} ${activeDrawer === 'profile' ? 'stock-body' : ''}`}>
           {renderContent()}
         </div>
       </div>
