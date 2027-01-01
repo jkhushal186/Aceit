@@ -84,6 +84,9 @@ type IndicatorId =
   | 'macd';
 
 interface FullScreenChartProps {
+  chartOrders?: import('../types/trading').TradeOrder[];
+  cancelChartOrder?: (id:string)=>void;
+
   instrument: Instrument;
   allInstruments: Instrument[];
   initialTimeframe: string;
@@ -236,12 +239,15 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
   openPosition,
   isDarkDefault = true,
   onSelectInstrument,
+  chartOrders=[],cancelChartOrder,
   onExecuteOrder,
   onUpdateFunds,
   onUpdatePositionLevels,
   onSquareOffPosition,
   onClose,
 }) => {
+  const [showBook,setShowBook]=useState(false);
+  const pending=chartOrders.filter(o=>o.status==='OPEN');
   const [dark, setDark] = useState(isDarkDefault);
   const [timeframe, setTimeframe] = useState(initialTimeframe || '5m');
   const [chartStyle, setChartStyle] = useState<ChartStyle>(
@@ -891,6 +897,7 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
     });
     priceLinesRef.current = [];
 
+    for(const o of pending)priceLinesRef.current.push(main.createPriceLine({price:o.price,color:'#d97706',lineWidth:1,lineStyle:LineStyle.Dashed,axisLabelVisible:true,title:o.side+' '+o.qty+' LIMIT'}));
     if (!openPosition) return;
     const livePnl = (instrument.price - openPosition.avgPrice) * openPosition.qty;
     priceLinesRef.current.push(
@@ -900,7 +907,7 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
         lineWidth: 2,
         lineStyle: LineStyle.Dashed,
         axisLabelVisible: true,
-        title: `${openPosition.qty > 0 ? 'LONG' : 'SHORT'} ${Math.abs(openPosition.qty)} (${livePnl >= 0 ? '+' : ''}${instrument.currency}${livePnl.toFixed(0)})`,
+        title: `${openPosition.qty > 0 ? 'BUY' : 'SELL'} ${Math.abs(openPosition.qty)} (${livePnl >= 0 ? '+' : ''}${instrument.currency}${livePnl.toFixed(0)})`,
       }),
     );
     if (openPosition.stopLoss !== undefined) {
@@ -927,7 +934,7 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
         }),
       );
     }
-  }, [openPosition, instrument.price, instrument.currency, plottedCandles, chartStyle, dark]);
+  }, [openPosition, instrument.price, instrument.currency, plottedCandles, chartStyle, dark, chartOrders,activeIndicators,logScale,autoScale,scaleTopPad,scaleBottomPad,compareCandles,compareInstrument]);
 
   const toggleIndicator = (id: IndicatorId) => {
     setActiveIndicators((prev) =>
@@ -982,8 +989,10 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
       flashNotice('Add funds to execute Buy order');
       return;
     }
+    if(!Number.isFinite(qty)||qty<=0||!Number.isFinite(execPrice)||execPrice<=0||(orderType==='LIMIT'&&!(Number(limitPriceInput)>0))){window.alert('Enter a valid quantity and price.');return}
     const parsedSl = Number(slInput);
     const parsedTp = Number(tpInput);
+    if((slInput&&(!(parsedSl>0)||(orderSide==='BUY'?parsedSl>=execPrice:parsedSl<=execPrice)))||(tpInput&&(!(parsedTp>0)||(orderSide==='BUY'?parsedTp<=execPrice:parsedTp>=execPrice)))){window.alert('Check stop and target prices for this side.');return}
     onExecuteOrder({
       instrument,
       side: orderSide,
@@ -996,6 +1005,7 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
       keepSheetOpen: true,
     });
     setShowOrderTicket(false);
+    setShowBook(orderType==="LIMIT");
     flashNotice(`${orderSide} ${qty} ${instrument.symbol} placed`);
   };
 
@@ -1107,6 +1117,7 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
             <span className="capitalize hidden sm:inline">{chartStyle}</span>
           </button>
 
+          <button type="button" onClick={()=>setShowBook(x=>!x)} className="shrink-0 rounded-lg px-2 py-2 text-xs font-semibold border">Orders {pending.length}</button>
           {/* Indicators */}
           <button
             type="button"
@@ -1290,7 +1301,10 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
         )}
 
         {/* Primary Hardware-Accelerated Canvas Chart */}
-        <div ref={mainContainerRef} className="flex-1 w-full min-w-0 min-h-0 overflow-hidden" />
+        <div className="relative flex-1 w-full min-w-0 min-h-0 overflow-hidden">
+          <div ref={mainContainerRef} className="absolute inset-0"/>
+          <ChartStudio key={instrument.id+':'+timeframe} storageKey={'ace:draw:v1:'+instrument.id+':'+timeframe} chartRef={mainChartRef} seriesRef={mainSeriesRef} position={openPosition} update={onUpdatePositionLevels} dark={dark} notice={flashNotice} indicators={()=>setShowIndicators(true)} rsi={()=>toggleIndicator('rsi')} macd={()=>toggleIndicator('macd')} active={activeIndicators}/>
+        </div>
 
         {/* Optional RSI(14) Sub-Pane */}
         {showRsi && (
@@ -1391,6 +1405,11 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
         </div>
       )}
 
+      {showBook&&<section aria-label="Paper orders" className="shrink-0 max-h-[25svh] overflow-y-auto px-3 py-2 text-xs border-t" style={{borderColor:theme.border,background:theme.headerBg}}>
+      <div className="flex justify-between items-center mb-1"><b>{instrument.symbol} · Paper orders</b><button type="button" onClick={()=>setShowBook(false)}>Close</button></div>
+      {chartOrders.length===0&&<p>No orders for this instrument</p>}
+      {chartOrders.map(o=><div key={o.id} className="flex items-center justify-between gap-2 py-2"><span style={{color:o.side==='BUY'?theme.up:theme.dn}}>{o.side} {o.qty} · {o.type} @ {fmtPrice(o.price)}</span><span>{o.status}</span>{o.status==='OPEN'&&<button type="button" className="rounded-lg px-3 py-2 bg-rose-600 text-white" onClick={()=>cancelChartOrder?.(o.id)}>Cancel</button>}</div>)}
+      </section>}
       {/* Bottom Live Trade Bar */}
       <footer
         className="shrink-0 px-3 py-2 border-t pb-[max(env(safe-area-inset-bottom,10px),10px)] flex items-center justify-between gap-2.5"
@@ -1398,7 +1417,7 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
       >
         <div className="min-w-0">
           <div className="text-[10px] font-medium" style={{ color: theme.muted }}>
-            Available Balance
+            <button type="button" aria-expanded={showBook} onClick={()=>setShowBook(v=>!v)} className="underline font-bold">Paper orders ({pending.length})</button>
           </div>
           <button
             type="button"
@@ -1421,7 +1440,7 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
               setOrderSide('SELL');
               setShowOrderTicket(true);
             }}
-            className="h-10 px-5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] active:scale-95 text-white text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all"
+            className="h-10 px-3 sm:px-5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] active:scale-95 text-white text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all"
           >
             <TrendingDown className="w-4 h-4" />
             <span>SELL</span>
@@ -1432,7 +1451,7 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
               setOrderSide('BUY');
               setShowOrderTicket(true);
             }}
-            className="h-10 px-5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] active:scale-95 text-white text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all"
+            className="h-10 px-3 sm:px-5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] active:scale-95 text-white text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all"
           >
             <TrendingUp className="w-4 h-4" />
             <span>BUY</span>
@@ -1493,13 +1512,13 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
       {showOrderTicket && (
         <div className="fixed inset-0 z-[95] flex items-end sm:items-center justify-center bg-black/55 p-0 sm:p-4">
           <div
-            className="w-full max-w-[440px] rounded-t-[24px] sm:rounded-[22px] p-4 border shadow-2xl space-y-3 pb-[max(env(safe-area-inset-bottom,16px),16px)]"
+            className="w-full max-w-[440px] max-h-[94svh] overflow-y-auto rounded-t-[24px] sm:rounded-[22px] p-4 border shadow-2xl space-y-3 pb-[max(env(safe-area-inset-bottom,16px),16px)]"
             style={{ backgroundColor: theme.headerBg, borderColor: theme.border }}
           >
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-[15px] font-extrabold">
-                  {orderSide} {instrument.symbol}
+                  Paper · {orderSide} {instrument.symbol}
                 </div>
                 <div className="text-[11px]" style={{ color: theme.muted }}>
                   LTP {instrument.currency}
@@ -1818,3 +1837,111 @@ export const FullScreenChart: React.FC<FullScreenChartProps> = ({
     </div>
   );
 };
+
+type MarkPoint = {time:number;price:number};
+type ChartMark = {tool:string;points:MarkPoint[];color:string;note?:string};
+const drawTools = [['Pan','✥'],['Trend line','╱'],['Horizontal','━'],['Vertical','┃'],['Ray','↗'],['Rectangle','▭'],['Fibonacci','≡'],['Measure','↔'],['Brush','✎'],['Text','T'],['Erase','⌫']];
+function ChartStudio({chartRef,seriesRef,storageKey,position,update,dark,notice,indicators,rsi,macd,active}:{
+ chartRef:React.RefObject<IChartApi|null>;seriesRef:React.RefObject<any>;storageKey:string;position?:Position|null;
+ update:FullScreenChartProps['onUpdatePositionLevels']; dark:boolean;notice:(s:string)=>void; indicators:()=>void;rsi:()=>void;macd:()=>void;active:string[]
+}){
+ const [tool,setTool]=useState('Pan'),[color,setColor]=useState('#2688ed');
+ const [marks,setMarks]=useState<ChartMark[]>(()=>{try{return JSON.parse(localStorage.getItem(storageKey)||'[]')}catch{return []}});
+ const [redo,setRedo]=useState<ChartMark[]>([]),[hidden,hide]=useState(false);
+ const canvas=useRef<HTMLCanvasElement>(null),draft=useRef<ChartMark|null>(null);
+ const handles=useRef<Record<string,HTMLButtonElement|null>>({});
+ const drag=useRef<{key:'stopLoss'|'target';price:number}|null>(null);
+ const [collapsed,fold]=useState(false);
+ useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(marks))}catch{notice('Drawing storage full')}},[marks,storageKey]);
+ function coords(pt:MarkPoint){
+   const scale=chartRef.current?.timeScale(),series=seriesRef.current;
+   if(!scale||!series)return null;
+   const x=scale.timeToCoordinate(pt.time as UTCTimestamp),y=series.priceToCoordinate(pt.price);
+   return x==null||y==null?null:{x:Number(x),y:Number(y)};
+ }
+ function point(e:React.PointerEvent){
+   const el=canvas.current,chart=chartRef.current,series=seriesRef.current;
+   if(!el||!chart||!series)return null;
+   const rect=el.getBoundingClientRect(),scale=chart.timeScale();
+   const raw=scale.coordinateToLogical(Math.max(0,Math.min(scale.width()-1,e.clientX-rect.left)));
+   const price=series.coordinateToPrice(e.clientY-rect.top);
+   if(raw==null||price==null)return null;
+   const item=series.dataByIndex(Math.round(raw),raw<0?1:-1);
+   if(!item)return null;
+   return {time:Number(item.time),price:Number(price)};
+ }
+ useEffect(()=>{
+  let id=0,last='';
+  function render(){
+   id=requestAnimationFrame(render);
+   const el=canvas.current,series=seriesRef.current,chart=chartRef.current;
+   if(!el||!chart||!series)return;
+   const scale=chart.timeScale(),w=scale.width(),h=el.clientHeight-chart.timeScale().height();
+   if(w<1||h<1)return;
+   const key=[w,h,scale.getVisibleLogicalRange()?.from,scale.getVisibleLogicalRange()?.to,series.coordinateToPrice(0),series.coordinateToPrice(h),draft.current?.points.length,draft.current?.points.at(-1)?.price,draft.current?.points.at(-1)?.time,drag.current?.price].join(':');
+   if(last===key)return;last=key;
+   const ratio=window.devicePixelRatio||1;
+   if(el.width!==Math.round(el.clientWidth*ratio)||el.height!==Math.round(el.clientHeight*ratio)){el.width=Math.round(el.clientWidth*ratio);el.height=Math.round(el.clientHeight*ratio)}
+   const c=el.getContext('2d');if(!c)return;c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,el.clientWidth,el.clientHeight);
+   c.save();c.beginPath();c.rect(0,0,w,h);c.clip();c.font='600 11px system-ui';c.lineWidth=1.7;
+   const line=(a:number,b:number,x:number,y:number)=>{c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke()};
+   for(const m of [...(hidden?[]:marks),...(draft.current?[draft.current]:[])]){
+    const points=m.points.map(coords).filter(Boolean) as {x:number;y:number}[];if(!points.length)continue;
+    const a=points[0],b=points[points.length-1];c.strokeStyle=m.color;c.fillStyle=m.color;
+    if(m.tool==='Horizontal')line(0,a.y,w,a.y);
+    else if(m.tool==='Vertical')line(a.x,0,a.x,h);
+    else if(m.tool==='Text')c.fillText(m.note||'T',a.x,a.y);
+    else if(m.tool==='Brush'){c.beginPath();points.forEach(p=>c.lineTo(p.x,p.y));c.stroke()}
+    else if(m.tool==='Fibonacci'){for(const r of [0,.236,.382,.5,.618,.786,1]){const y=a.y+r*(b.y-a.y);line(a.x,y,b.x,y);c.fillText(String(r),Math.min(a.x,b.x)+3,y-3)}}
+    else if(m.tool==='Rectangle'||m.tool==='Measure'){c.globalAlpha=.12;c.fillRect(a.x,a.y,b.x-a.x,b.y-a.y);c.globalAlpha=1;c.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);if(m.tool==='Measure'){const delta=m.points.at(-1)!.price-m.points[0].price;c.fillText(delta.toFixed(3)+'  '+(100*delta/m.points[0].price).toFixed(2)+'%',Math.max(2,Math.min(w-122,a.x,b.x)),Math.max(13,Math.min(a.y,b.y)-5))}}
+    else if(m.tool==='Ray'&&a.x!==b.x){const end=b.x>a.x?w:0;line(a.x,a.y,end,a.y+(end-a.x)*(b.y-a.y)/(b.x-a.x))}
+    else line(a.x,a.y,b.x,b.y);
+    for(const p of [a,b]){c.beginPath();c.arc(p.x,p.y,3,0,Math.PI*2);c.fill()}
+   }
+   for(const k of ['stopLoss','target'] as const){
+    const node=handles.current[k],value=drag.current?.key===k?drag.current.price:position?.[k];
+    if(!node||value==null)continue;
+    const y=series.priceToCoordinate(value);if(y==null)continue;
+    node.style.top=Math.max(0,Math.min(h-26,y-13))+'px';
+    node.textContent=(k==='stopLoss'?'SL ':'TP ')+Number(value.toPrecision(7))+(y<0?' ↑':y>h?' ↓':' ↕');
+    if(drag.current?.key===k){c.strokeStyle=k==='stopLoss'?'#ef476f':'#00aa82';line(0,y,w,y)}
+   }
+   c.restore();
+  }
+  render();return()=>cancelAnimationFrame(id)
+ },[marks,hidden,position,dark,tool,chartRef,seriesRef]);
+ const undo=()=>{if(marks.length){setRedo([...redo,marks[marks.length-1]]);setMarks(marks.slice(0,-1))}};
+ const rail=(name:string,icon:string,click:()=>void,pressed=false)=><button key={name} type="button" title={name} aria-label={name} aria-pressed={pressed} onClick={click} style={{height:33,width:34,flexShrink:0,borderRadius:7,fontSize:icon.length>1?10:17,fontWeight:600,background:pressed?'#2563eb':'transparent',color:pressed?'white':'inherit'}}>{icon}</button>;
+ return <>
+ <canvas ref={canvas} aria-label="Chart drawings" style={{position:'absolute',inset:0,width:'100%',height:'100%',zIndex:4,pointerEvents:tool==='Pan'?'none':'auto',touchAction:'none',cursor:'crosshair'}}
+ onPointerDown={e=>{
+  if(!e.isPrimary)return;const p=point(e);if(!p)return;e.currentTarget.setPointerCapture(e.pointerId);
+  if(tool==='Erase'){const rect=e.currentTarget.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+   const idx=marks.map(m=>m.points.some(v=>{const a=coords(v);return a&&Math.hypot(a.x-x,a.y-y)<20})).lastIndexOf(true);
+   if(idx>=0){setMarks(marks.filter((_,i)=>i!==idx));setRedo([])}else notice('Tap a drawing endpoint');return}
+  draft.current={tool,color,points:[p]};
+ }}
+ onPointerMove={e=>{const m=draft.current;if(!m||!e.currentTarget.hasPointerCapture(e.pointerId))return;const p=point(e);if(!p)return;
+ if(tool==='Brush'){if(m.points.length<1500)m.points.push(p)}else if(!['Text','Vertical','Horizontal'].includes(tool))m.points[1]=p}}
+ onPointerCancel={()=>{draft.current=null}}
+ onPointerUp={e=>{const m=draft.current;draft.current=null;if(!m)return;
+ if(tool==='Text'){m.note=window.prompt('Chart label')?.trim().slice(0,80);if(!m.note)return}
+ if(m.points.length<2&&!['Text','Vertical','Horizontal'].includes(tool)){notice('Drag across the chart');return}
+ setMarks([...marks,m]);setRedo([]);setTool('Pan')}}/>
+ <aside aria-label="Chart tools" style={{position:'absolute',left:3,top:3,maxHeight:'calc(100% - 6px)',overflowY:'auto',scrollbarWidth:'none',display:'flex',flexDirection:'column',padding:2,zIndex:8,background:dark?'#101b2df2':'#fffffff2',borderRadius:9,boxShadow:'0 1px 6px #0002'}}>
+ {rail(collapsed?'Expand tools':'Collapse tools',collapsed?'›':'‹',()=>{fold(!collapsed);setTool('Pan')})}
+ {!collapsed&&<>{drawTools.map(([name,icon])=>rail(name,icon,()=>{hide(false);setTool(name);notice(name==='Pan'?'Pan and zoom':name==='Erase'?'Tap an endpoint':name)},tool===name))}
+ {rail('Undo','↶',undo)}{rail('Redo','↷',()=>{if(redo.length){setMarks([...marks,redo[redo.length-1]]);setRedo(redo.slice(0,-1))}})}
+ {rail('Hide drawings','◉',()=>hide(!hidden),hidden)}
+ <input aria-label="Drawing color" type="color" value={color} onChange={e=>setColor(e.target.value)} style={{width:30,minHeight:30,margin:2}}/>
+ {rail('RSI','RSI',rsi,active.includes('rsi'))}{rail('MACD','MACD',macd,active.includes('macd'))}{rail('Indicators','ƒx',indicators)}
+ {rail('Clear drawings','×',()=>{if(marks.length&&window.confirm('Clear drawings on this chart?')){setMarks([]);setRedo([])}})}</>}
+ </aside>
+ {position&&(['stopLoss','target'] as const).map(k=>position[k]==null?null:<button type="button" key={k} ref={node=>{handles.current[k]=node}} aria-label={k==='stopLoss'?'Drag stop loss':'Drag target'}
+ style={{position:'absolute',left:k==='stopLoss'?45:'46%',top:0,zIndex:7,touchAction:'none',background:k==='stopLoss'?'#be123c':'#047857',color:'white',padding:'5px 7px',borderRadius:6,fontSize:10,cursor:'ns-resize'}}
+ onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);drag.current={key:k,price:position[k]!}}}
+ onPointerMove={e=>{if(!drag.current||!canvas.current)return;const value=seriesRef.current?.coordinateToPrice(e.clientY-canvas.current.getBoundingClientRect().top);if(value>0)drag.current.price=+value.toPrecision(7)}}
+ onPointerCancel={()=>{drag.current=null}}
+ onPointerUp={()=>{const change=drag.current;drag.current=null;if(change)update?.(position.id,{stopLoss:position.stopLoss,target:position.target,[k]:change.price})}}/>)}
+ </>
+}
