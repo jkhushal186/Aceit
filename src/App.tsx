@@ -948,6 +948,8 @@ export default function App() {
       {/* Real-Time Chart & Instant Trade Sheet */}
       {selectedInstrument && (
         <TradeSheet
+          chartOrders={orders.filter(o=>o.instrumentId===selectedInstrument.id)}
+          cancelChartOrder={handleCancelOrder}
           key={selectedInstrument.id}
           instrument={selectedInstrument}
           allInstruments={assetInstruments}
