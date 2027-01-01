@@ -4,6 +4,9 @@ import {
   Briefcase,
   Building2,
   ChevronRight,
+  ChevronLeft,
+  ChevronDown,
+  ChevronUp,
   CreditCard,
   HandCoins,
   Landmark,
@@ -27,11 +30,12 @@ const LAUNCH_DELAY_MS = 260;
 
 type HeatmapTile = { symbol: string; changePercent: number; x: number; y: number; width: number; height: number };
 
-const buildHeatmapLayout = (items: { symbol: string; changePercent: number }[]): HeatmapTile[] => {
+const buildHeatmapLayout = (items: { symbol: string; changePercent: number }[], balanceSmallTiles = false): HeatmapTile[] => {
+  const minWeight = balanceSmallTiles ? Math.max(.12, ...items.map(item => Math.abs(item.changePercent) * .32)) : .12;
   const ranked = items
     .filter((item) => Number.isFinite(item.changePercent))
     .slice(0, 28)
-    .map((item) => ({ ...item, weight: Math.max(0.12, Math.abs(item.changePercent)) }))
+    .map((item) => ({ ...item, weight: Math.max(minWeight, Math.abs(item.changePercent)) }))
     .sort((a, b) => b.weight - a.weight);
   const total = ranked.reduce((sum, item) => sum + item.weight, 0) || 1;
   const output: HeatmapTile[] = [];
@@ -240,6 +244,72 @@ const LIABILITY_ROWS = [
   },
 ];
 
+/** Expanded quote viewer: each horizontally swipeable page has readable weighted tiles. */
+const ExpandedMarketHeatmap: React.FC<{
+  items: AssetSelectViewProps['marketHeatmap'];
+  onRestore: () => void;
+}> = ({ items, onRestore }) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(0);
+  const unique = [...new Map(items.filter(item => Number.isFinite(item.changePercent)).map(item => [item.symbol, item])).values()];
+  const pageSize = 8;
+  const pages = Array.from({length: Math.max(1, Math.ceil(unique.length / pageSize))}, (_, i) => unique.slice(i * pageSize, (i + 1) * pageSize));
+  const maxMove = Math.max(.01, ...unique.map(item => Math.abs(item.changePercent)));
+  const currentPage = Math.min(page, pages.length - 1);
+  const movePage = (direction: number) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const next = Math.max(0, Math.min(pages.length - 1, Math.round(el.scrollLeft / Math.max(1, el.clientWidth)) + direction));
+    el.scrollTo({left: next * el.clientWidth, behavior: 'smooth'});
+  };
+  return (
+    <motion.div initial={{opacity:0}} animate={{opacity:1}} className="absolute inset-0 z-20 flex flex-col overflow-hidden">
+      <div className="shrink-0 flex justify-center items-center gap-2 pt-[max(env(safe-area-inset-top,8px),8px)] pb-2">
+        <AceCrest className="w-9 h-[46px]" leftRayColor="#B91C3B" rightRayColor="#111827"/>
+        <AceWordmark size="sm" className="text-[26px]"/>
+      </div>
+      <div ref={scrollRef}
+        role="region" aria-label="Full screen market heatmap" tabIndex={0}
+        onScroll={e => {const el=e.currentTarget; setPage(Math.round(el.scrollLeft / Math.max(1,el.clientWidth)));}}
+        onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();movePage(e.key==='ArrowLeft'?-1:1);}}}
+        className="flex flex-1 min-h-0 w-full overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory touch-pan-x thin-scrollbar focus:outline-none">
+        {pages.map((group, i) => (
+          <div key={i} className="relative h-full w-full shrink-0 snap-start overflow-hidden" aria-label={`Heatmap page ${i+1}`}>
+            {group.length === 0 && <div className="absolute inset-0 grid place-items-center text-sm text-slate-700">Market data unavailable</div>}
+            {buildHeatmapLayout(group, true).map(tile => {
+              const positive = tile.changePercent >= 0;
+              const fill = Math.max(12, Math.min(88, 12 + Math.abs(tile.changePercent) / maxMove * 76));
+              const liquid = positive ? 'linear-gradient(180deg,#35FF78 0%,#00E85D 48%,#00C853 100%)' : 'linear-gradient(180deg,#FF5268 0%,#FF1744 48%,#E6002E 100%)';
+              return (
+                <div key={tile.symbol}
+                  className="absolute overflow-hidden border border-[#EDEFD9]/70"
+                  style={{left:`${tile.x}%`,top:`${tile.y}%`,width:`${tile.width}%`,height:`${tile.height}%`,background:positive?'rgba(0,200,83,.09)':'rgba(255,23,68,.09)'}}
+                  aria-label={`${tile.symbol} ${tile.changePercent>0?'+':''}${tile.changePercent.toFixed(2)}%`}>
+                  <motion.div className="absolute inset-x-0 bottom-0" initial={false} animate={{height:`${fill}%`}} transition={{duration:.35}} style={{background:liquid}} aria-hidden="true">
+                    <motion.div className="absolute -top-[6px] left-[-10%] w-[120%] h-[12px] rounded-[45%]" style={{background:positive?'rgba(209,250,229,.54)':'rgba(255,228,230,.56)'}} animate={{x:['-3%','3%','-3%']}} transition={{duration:4,repeat:Infinity,ease:'easeInOut'}}/>
+                  </motion.div>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center p-1 text-center text-[#10251C] [text-shadow:0_1px_1px_rgba(255,255,255,.65)]">
+                    <span className="max-w-full break-all text-[clamp(10px,3vw,15px)] leading-tight font-bold">{tile.symbol}</span>
+                    <span className="whitespace-nowrap font-black tabular-nums text-[clamp(12px,3.8vw,19px)]">{tile.changePercent>0?'+':''}{tile.changePercent.toFixed(2)}%</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      <div className="shrink-0 flex items-center justify-between gap-2 px-4 pt-2 pb-[max(env(safe-area-inset-bottom,10px),10px)]">
+        <button type="button" aria-label="Previous heatmap page" disabled={currentPage===0} onClick={()=>movePage(-1)} className="w-9 h-9 grid place-items-center rounded-full border border-[#263342]/20 text-[#263342] disabled:opacity-25"><ChevronLeft size={21}/></button>
+        <div className="flex items-center gap-3">
+          <button type="button" aria-label="Reopen asset selector" onClick={onRestore} className="w-10 h-10 grid place-items-center rounded-full border border-[#263342]/30 bg-[#EDEFD9] text-[#263342] shadow-sm"><ChevronUp size={23}/></button>
+          {pages.length>1 && <span className="text-[11px] tabular-nums text-[#263342]" aria-live="polite">{currentPage+1}/{pages.length}</span>}
+        </div>
+        <button type="button" aria-label="Next heatmap page" disabled={currentPage>=pages.length-1} onClick={()=>movePage(1)} className="w-9 h-9 grid place-items-center rounded-full border border-[#263342]/20 text-[#263342] disabled:opacity-25"><ChevronRight size={21}/></button>
+      </div>
+    </motion.div>
+  );
+};
+
 /**
  * Responsive full-screen Asset Selector with Framer Motion shared-origin
  * iris wipe and precision reticle reveal when launching any asset desk.
@@ -250,6 +320,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
   marketHeatmap,
 }) => {
   const [tab, setTab] = useState<'assets' | 'liabilities'>('assets');
+  const [heatmapExpanded, setHeatmapExpanded] = useState(false);
   const [expandedLiability, setExpandedLiability] = useState<string | null>(null);
   const [launching, setLaunching] = useState<{
     asset: AssetClass;
@@ -304,6 +375,9 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(237,239,217,0.10)_0%,rgba(237,239,217,0.06)_34%,rgba(237,239,217,0.16)_60%,rgba(237,239,217,0.82)_100%)]" />
         </div>
 
+        {heatmapExpanded ? (
+          <ExpandedMarketHeatmap items={marketHeatmap} onRestore={()=>setHeatmapExpanded(false)}/>
+        ) : (<>
         {/* Full-bleed proportional market treemap; liquid fill reflects each move */}
         <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden" aria-hidden="true">
           {buildHeatmapLayout(marketHeatmap).map((tile, index) => {
@@ -398,6 +472,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
           className="relative z-10 h-[45%] min-h-0 shrink-0 w-full max-w-[560px] mx-auto stock-paper rounded-t-[30px] px-4 sm:px-6 pt-3 pb-[max(env(safe-area-inset-bottom,10px),12px)] shadow-[0_-10px_36px_rgba(13,14,18,0.07)] flex flex-col"
         >
+          <button type="button" aria-label="Collapse asset selector and expand heatmap" title="Expand heatmap" onClick={()=>setHeatmapExpanded(true)} className="absolute z-30 top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 grid place-items-center rounded-full bg-[#EDEFD9] border border-[#263342]/25 text-[#263342] shadow-sm"><ChevronDown size={21}/></button>
           {/* Two Centered Circular Toggles: ASSETS & LIABILITIES */}
           <div className="flex items-center justify-center gap-8 pb-2.5 shrink-0">
             <button
@@ -578,6 +653,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
             </div>
           )}
         </motion.section>
+        </>)}
 
         {/* Minimal white asset launch: selected asset mark with rotating orbit loader */}
         <AnimatePresence>
