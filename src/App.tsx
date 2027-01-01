@@ -4,7 +4,7 @@ import { AssetSelectView } from './components/AssetSelectView';
 import { DashboardView } from './components/DashboardView';
 import { Drawers } from './components/Drawers';
 import { NewsStoryModal } from './components/NewsStoryModal';
-import { RealEstateView } from './components/RealEstateView';
+import { REAL_ESTATE_LISTINGS } from './data/realEstateData';
 import { SplashView } from './components/SplashView';
 import { TradeSheet } from './components/TradeSheet';
 import {
@@ -205,7 +205,6 @@ export default function App() {
     saved.userProfile ?? null,
   );
   const [activeDrawer, setActiveDrawer] = useState<DrawerType>(null);
-  const [realEstateLandFormRequest, setRealEstateLandFormRequest] = useState(0);
   const [selectedSector, setSelectedSector] = useState<SectorInfo | null>(null);
   const [boostFire, setBoostFire] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -670,19 +669,11 @@ export default function App() {
 
   const realEstateIndices = useMemo<Instrument[]>(() => {
     const base = indices[0];
-    const specs = [
-      ['re-idx-residential','RESI','Residential','Residential', 1.24],
-      ['re-idx-commercial','COMM','Commercial','Commercial', 0.86],
-      ['re-idx-reit','REIT','REIT Index','REITs', 1.12],
-      ['re-idx-land','LAND','Land & Plots','Land', 1.58],
-      ['re-idx-warehouse','INDUS','Industrial','Industrial', 0.72],
-    ] as const;
-    return specs.map(([id,symbol,name,shortName,changePercent],i) => ({
-      ...base, id, symbol, name, shortName, exchange: 'PROPERTY', assetClass: 'Index' as const,
-      price: 1000 + i * 125, open: 1000 + i * 125, high: 1000 + i * 125, low: 1000 + i * 125,
-      prevClose: 1000 + i * 125, change: changePercent, changePercent, volume: '—', currency: '₹' as const,
-      badgeKey: ['residential','commercial','reit','land','industrial'][i], yahooSymbol: undefined, isLive: false,
-    }));
+    return ['REITs','Commercial','Residential','Plots','Fractional'].map(name=>{
+      const group=REAL_ESTATE_LISTINGS.filter(p=>p.category===name);
+      const yieldRate=group.reduce((s,p)=>s+p.yieldPercent,0)/Math.max(1,group.length);
+      return {...base,id:'re-'+name,symbol:name,name,shortName:name,exchange:'PROPERTY',assetClass:'Index' as const,change:yieldRate,changePercent:yieldRate,badgeKey:name,yahooSymbol:undefined,isLive:false};
+    });
   }, [indices]);
 
   const activeTopIndices = useMemo(() => {
@@ -694,18 +685,13 @@ export default function App() {
   }, [activeAsset, indices, usIndices, assetInstruments, realEstateIndices]);
 
   const activeSectors = useMemo(() => {
-    if (activeAsset === 'Real Estate') return {
-      top: [
-        { id:'re-residential', name:'Residential Markets', changePercent:1.42, advances:8, declines:2, topStockId:'', sparkline:[10,12,13,15,16,18,20,22] },
-        { id:'re-land', name:'Land & Plots', changePercent:1.18, advances:6, declines:2, topStockId:'', sparkline:[10,11,13,14,16,17,19,21] },
-        { id:'re-reit', name:'REITs', changePercent:0.86, advances:4, declines:1, topStockId:'', sparkline:[10,11,12,13,14,15,16,18] },
-      ],
-      weak: [
-        { id:'re-retail', name:'Retail Spaces', changePercent:-0.92, advances:2, declines:5, topStockId:'', sparkline:[22,20,19,18,17,15,14,12] },
-        { id:'re-office', name:'Office Leasing', changePercent:-0.64, advances:2, declines:4, topStockId:'', sparkline:[21,20,19,18,17,16,15,14] },
-        { id:'re-industrial', name:'Industrial Parks', changePercent:-0.38, advances:3, declines:4, topStockId:'', sparkline:[20,19,18,17,16,15,14,13] },
-      ],
-    };
+    if(activeAsset==='Real Estate'){
+      const sectors=realEstateIndices.map(idx=>{
+        const group=REAL_ESTATE_LISTINGS.filter(p=>p.category===idx.name);
+        return {id:idx.id,name:idx.name,changePercent:idx.changePercent,advances:group.length,declines:0,topStockId:group[0]?.id||'',sparkline:group.map(p=>p.yieldPercent).concat(idx.changePercent)};
+      }).sort((a,b)=>b.changePercent-a.changePercent);
+      return {top:sectors.slice(0,3),weak:sectors.slice(3)};
+    }
     const base = ASSET_SECTORS_BY_CLASS[activeAsset] ?? ASSET_SECTORS_BY_CLASS.Stocks;
     // Build the treemap only from instruments with a successfully refreshed live quote.
     // Never fall back to the demo/static sector percentages when live members are absent.
@@ -924,7 +910,6 @@ export default function App() {
             onQuickTrade={handleQuickTrade}
             onOpenStory={(id) => setStoryInstrumentId(id)}
             onOpenDrawer={(drawer) => setActiveDrawer(drawer)}
-            onOpenPhysicalLand={() => setRealEstateLandFormRequest((n) => n + 1)}
             onGoToAssets={() => setScreen('assets')}
             boostFire={boostFire}
             fundsBalance={fundsBalance}
@@ -948,13 +933,7 @@ export default function App() {
             onSquareOffAll={handleSquareOffAll}
             actionContent={
               <>
-      {activeAsset === 'Real Estate' && (
-        <RealEstateView
-          onBack={() => setScreen('assets')}
-          onNotify={showToast}
-          landFormRequest={realEstateLandFormRequest}
-        />
-      )}
+
 
       {/* Instagram-style Stock News Story Modal */}
       {storyInstrument && (
