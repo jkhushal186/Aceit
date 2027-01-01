@@ -858,7 +858,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       aria-pressed={isExpanded}
                     >
                       <div className="w-full h-full rounded-full overflow-hidden bg-white shadow-inner">
-                        {estate?<span className="flex h-full items-center justify-center text-[10px] font-bold text-black">{idx.shortName}</span>:<IndexBadge instrument={idx} />}
+                        {estate?<span className="flex h-full items-center justify-center text-[10px] font-bold text-black"><svg viewBox="0 0 70 24" width="94%"><text x="35" y="16" textAnchor="middle" fontSize={idx.shortName.length>9?10:12} fill="currentColor">{idx.shortName}</text></svg></span>:<IndexBadge instrument={idx} />}
                       </div>
                     </button>
                     <span className={`h-[3px] w-8 rounded-full transition-all duration-200 ${isExpanded ? (isUp ? 'bg-emerald-500' : 'bg-rose-500') : 'bg-transparent'}`} />
@@ -1280,7 +1280,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           const up = stk.change >= 0;
                           return (
                             <button key={`vol-${stk.id}`} type="button" onClick={() => onOpenInstrument(stk.id)} className={`flex items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-2xl border shrink-0 cursor-pointer active:scale-95 transition-all ${isDark ? 'bg-[#141C2B]/90 border-white/10 hover:bg-[#1A2438]' : 'bg-white/85 border-black/8 hover:bg-white shadow-[0_2px_8px_rgba(13,14,18,0.06)]'}`}>
-                              {estate?<span className="inline-flex rounded-full border-2 border-emerald-600 bg-white text-emerald-900 items-center justify-center font-bold text-[10px] size-8">{stk.symbol.slice(0,5)}</span>:<StockCircleBadge badgeKey={stk.badgeKey} symbol={stk.symbol} size="sm" isPositive={up} />}
+                              {estate?<span className="inline-flex rounded-full border-2 border-emerald-600 bg-white text-emerald-900 items-center justify-center font-bold text-[10px] size-8">{stk.symbol.slice(0,2).toUpperCase()}</span>:<StockCircleBadge badgeKey={stk.badgeKey} symbol={stk.symbol} size="sm" isPositive={up} />}
                               <div className="text-left leading-tight">
                                 <div className="flex items-center gap-1">
                                   <span className={`text-[11px] font-extrabold ${isDark ? 'text-white' : 'text-[#0D0E12]'}`}>{stk.symbol}</span>
@@ -1305,7 +1305,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <div className="flex items-center gap-3 w-max sm:mx-auto">
                     {recentlyViewed.map((stk) => (
                       <button key={stk.id} type="button" onClick={() => onOpenInstrument(stk.id)} aria-label={`Open ${stk.symbol}`} className="relative shrink-0 cursor-pointer active:scale-95 transition-transform">
-                        {estate?<span className="inline-flex rounded-full border-2 border-emerald-600 bg-white text-emerald-900 items-center justify-center font-bold text-[10px] size-12">{stk.symbol.slice(0,5)}</span>:<StockCircleBadge badgeKey={stk.badgeKey} symbol={stk.symbol} weight={stk.weight} isPositive={stk.change >= 0} storyRing={true} />}
+                        {estate?<span className="inline-flex rounded-full border-2 border-emerald-600 bg-white text-emerald-900 items-center justify-center font-bold text-[10px] size-12">{stk.symbol.slice(0,4)}</span>:<StockCircleBadge badgeKey={stk.badgeKey} symbol={stk.symbol} weight={stk.weight} isPositive={stk.change >= 0} storyRing={true} />}
                       </button>
                     ))}
                   </div>
@@ -1313,11 +1313,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </>
             </div>
             {/* Positions Pill | Centered 4-Dot Nav | Orders Pill */}
-            <div className="grid grid-cols-3 items-center px-3.5 pt-3 pb-2 gap-2">
+            <div style={estate?{gridTemplateColumns:'minmax(0,1fr) auto minmax(0,1fr)',paddingInline:'clamp(6px,3vw,14px)',gap:6}:undefined} className="grid grid-cols-3 items-center px-3.5 pt-3 pb-2 gap-2">
               <button
                 type="button"
                 onClick={() => onOpenDrawer('positions')}
-                className={`justify-self-start relative h-[40px] min-w-[112px] px-4 rounded-2xl flex items-center gap-2 text-[11.5px] font-extrabold hover:brightness-99 active:scale-95 transition-all cursor-pointer overflow-hidden whitespace-nowrap ${
+                style={estate?{minWidth:0,maxWidth:'100%',paddingInline:'clamp(6px,2.3vw,14px)',gap:4,fontSize:'clamp(10px,3vw,12px)',justifyContent:'center'}:undefined} className={`justify-self-start relative h-[40px] min-w-[112px] px-4 rounded-2xl flex items-center gap-2 text-[11.5px] font-extrabold hover:brightness-99 active:scale-95 transition-all cursor-pointer overflow-hidden whitespace-nowrap ${
                   isDark
                     ? positionsCount === 0
                       ? 'bg-[#151C2A] border border-white/12 text-slate-100 shadow-[0_6px_16px_rgba(0,0,0,0.4)]'
@@ -1592,7 +1592,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <span className="block w-full h-full [&_svg]:w-full [&_svg]:h-full"><Icon /></span>
                       </span>
                       <span
-                      style={{ transform: `rotate(${-angle}deg)` }}
+                      style={{...(estate?{fontSize:'clamp(7px,2.1vw,9px)',padding:'3px 4px',lineHeight:1.2,maxWidth:'none',overflow:'visible',whiteSpace:'nowrap'}:{}), transform: `rotate(${-angle}deg)` }}
                       className={`relative z-20 mt-1 rounded-full whitespace-nowrap leading-none transition-all duration-200 ${
                       isSelected
                       ? 'bg-[#111216] text-white text-[clamp(6px,2.4vw,9.5px)] font-extrabold px-1.5 py-[3px] shadow-md max-w-full overflow-hidden text-ellipsis'
@@ -1621,7 +1621,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenDrawer(estate?'allstocks':'orders')}
-                className={`justify-self-end relative h-[40px] min-w-[104px] px-4 rounded-2xl border flex items-center gap-2 text-[11.5px] font-extrabold hover:brightness-99 active:scale-95 transition-all cursor-pointer overflow-hidden whitespace-nowrap ${
+                style={estate?{minWidth:0,maxWidth:'100%',paddingInline:'clamp(6px,2.3vw,14px)',gap:4,fontSize:'clamp(10px,3vw,12px)',justifyContent:'center'}:undefined} className={`justify-self-end relative h-[40px] min-w-[104px] px-4 rounded-2xl border flex items-center gap-2 text-[11.5px] font-extrabold hover:brightness-99 active:scale-95 transition-all cursor-pointer overflow-hidden whitespace-nowrap ${
                   isDark
                     ? 'bg-[#151C2A] border-white/12 text-slate-100 shadow-[0_6px_16px_rgba(0,0,0,0.4)]'
                     : 'bg-gradient-to-b from-white via-[#FAFBF6] to-[#EBECE1] border-white text-[#111216] shadow-[0_4px_12px_rgba(13,14,18,0.1),inset_0_1.5px_0.5px_rgba(255,255,255,0.95),inset_0_-1.5px_3px_rgba(0,0,0,0.05)]'
@@ -1669,8 +1669,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             }`}
             aria-label={`Search ${activeAsset}`}
           >
-            <span className={`text-[14px] font-normal tracking-[-0.01em] truncate ${isDark ? 'text-slate-200' : 'text-[#0D0E12]'}`}>
-              {estate ? 'Search city, REIT or project' : activeAsset === 'Crypto'
+            <span style={estate?{fontSize:'clamp(11px,3.2vw,14px)',whiteSpace:'normal',lineHeight:1.2,textAlign:'center'}:undefined} className={`text-[14px] font-normal tracking-[-0.01em] truncate ${isDark ? 'text-slate-200' : 'text-[#0D0E12]'}`}>
+              {estate ? 'Search properties' : activeAsset === 'Crypto'
                 ? 'Search crypto coins & tokens'
                 : activeAsset === 'US Stocks'
                 ? 'Search US stocks & tech'
