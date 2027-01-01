@@ -956,3 +956,15 @@ body,
   height: 0;
 }
 
+
+/* Stock landing artwork for full-page surfaces. Controls keep their own fills. */
+.stock-paper {
+  background-color:#EDEFD9;
+  background-image:linear-gradient(180deg,rgba(237,239,217,.99),rgba(237,239,217,.82) 24%,rgba(237,239,217,.42) 54%,rgba(237,239,217,.66) 84%,rgba(237,239,217,.96)),linear-gradient(rgba(237,239,217,.88),rgba(237,239,217,.88)),url('/assets/aistudio/image_d58afaf8.png');
+  background-position:center,center,50% 78%;
+  background-size:cover,cover,cover;
+  background-repeat:no-repeat;
+}
+.stock-paper > .stock-header,.stock-paper .stock-body{background-color:transparent}
+.estate-page .estate-actions{background-color:#EDEFD9!important}
+.estate-page .absolute.inset-0 > .bg-white{background-color:transparent}
