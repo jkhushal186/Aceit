@@ -108,7 +108,7 @@ interface FanToolItem {
   Icon: React.FC;
 }
 
-// Matte pastel fan colors are chosen once per page load and shared by all asset classes.
+// Pastel accents shuffle once per load; the fan blends them with the navigation button palette.
 const FAN_PASTELS = [
   { light: '#DDEFE2', shade: '#B6D8C1', edge: '#83AC93' },
   { light: '#DCE9FA', shade: '#B5C9E7', edge: '#839DC8' },
@@ -117,6 +117,14 @@ const FAN_PASTELS = [
   { light: '#F5DFE7', shade: '#E5BFCF', edge: '#C593A8' },
   { light: '#F5EDCE', shade: '#E5D5A4', edge: '#BDA76D' },
 ] as const;
+// Mix the navigation button's metallic palette with the original light pastel accents.
+const mixFanColor = (from: string, to: string, amount: number) => {
+  const hex = (v: string) => /^#[0-9a-f]{6}$/i.test(v) ? v : '#AAB9CB';
+  const a = hex(from), b = hex(to);
+  const channels = [1, 3, 5].map(i => Math.round(parseInt(a.slice(i,i+2),16)*(1-amount) +
+    parseInt(b.slice(i,i+2),16)*amount).toString(16).padStart(2,'0'));
+  return '#' + channels.join('');
+};
 const FAN_PASTEL_ORDER = (() => {
   const key = 'ace_fan_pastel_order_v1';
   let previous: number[] = [];
@@ -1546,7 +1554,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       {fanItems.map(({ id, label, shortLabel, angle, delayMs, Icon }, index) => {
                       const pastel = FAN_PASTEL_ORDER[index % FAN_PASTEL_ORDER.length];
                       const gradientId = `ace-petal-matte-${index}`;
-                      const ink='#283933';
+                      const navTint = gridBtnColor || '#AAB9CB';
+                      const topTone = mixFanColor(pastel.light, '#E7EDF5', .38);
+                      const midTone = mixFanColor(pastel.shade, navTint, .25);
+                      const bottomTone = mixFanColor(pastel.shade, gridBtnColor || '#52647C', .26);
+                      const edgeTone = mixFanColor(pastel.edge, navTint, .32);
+                      // Outer leaves turn gently toward the centre instead of flaring out.
+                      const bend = -Math.sign(angle) * Math.min(10, Math.abs(angle) / 7);
+                      const petalPath = `M50 218 C46 175 18 139 18 105 C17 73 ${5+bend*.45} 47 ${31+bend} 17 Q${50+bend} 1 ${69+bend} 17 C${95+bend*.45} 47 83 73 82 105 C82 139 54 175 50 218Z`;
+                      const ink='#263342';
                       const isSelected = selectedFanId === id;
                       const hasSelection = selectedFanId !== null;
                       return (
@@ -1586,12 +1602,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <svg aria-hidden="true" viewBox="0 0 100 220" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none">
                         <defs>
                           <linearGradient id={gradientId} x1="0" y1="0" x2="0.85" y2="1">
-                            <stop offset="0%" stopColor={pastel.light}/>
-                            <stop offset="100%" stopColor={pastel.shade}/>
+                            <stop offset="0%" stopColor={topTone}/>
+                            <stop offset="56%" stopColor={midTone}/>
+                            <stop offset="100%" stopColor={bottomTone}/>
                           </linearGradient>
                         </defs>
-                        <path d="M50 218 C48 174 4 109 4 57 Q4 18 50 3 Q96 18 96 57 C96 109 52 174 50 218Z"
-                          stroke={pastel.edge} strokeOpacity={isSelected?1:.8} strokeWidth={isSelected?2.8:1.6} fill={`url(#${gradientId})`}/>
+                        <path d={petalPath}
+                          stroke={edgeTone} strokeOpacity={isSelected?1:.85} strokeWidth={isSelected?2.8:1.6} fill={`url(#${gradientId})`}/>
                       </svg>
                       <span style={{transform:'rotate('+(-angle)+'deg)',color:ink}}
                         className="absolute top-[24%] -mt-4 flex flex-col items-center gap-0.5">
