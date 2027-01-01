@@ -1140,7 +1140,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           className={`absolute left-0 top-[10px] z-20 flex flex-col items-center justify-center rounded-r-[22px] rounded-l-none pl-2 pr-2.5 py-1.5 min-h-[50px] w-[78px] border border-l-0 hover:translate-x-0.5 active:scale-95 transition-all cursor-pointer overflow-hidden group ${
             isDark
               ? 'bg-[#151C2A]/90 backdrop-blur-md border-white/12 shadow-[0_8px_20px_rgba(0,0,0,0.45)]'
-              : 'bg-gradient-to-b from-white via-[#FEFEFB] to-[#F3F3EC] border-white shadow-[0_6px_16px_rgba(13,14,18,0.12),inset_0_1.5px_0_rgba(255,255,255,0.95),inset_0_-2px_4px_rgba(0,0,0,0.04)]'
+              : 'flat-action border-white shadow-[0_6px_16px_rgba(13,14,18,0.12),inset_0_1.5px_0_rgba(255,255,255,0.95),inset_0_-2px_4px_rgba(0,0,0,0.04)]'
           }`}
           aria-label={estate?"Explore":"Open market events calendar"}
         >
@@ -1172,7 +1172,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           className={`absolute right-0 top-[14px] z-20 h-[48px] flex items-center gap-2 pl-4 pr-4 backdrop-blur-xl border border-r-0 hover:-translate-x-1 active:scale-96 transition-all duration-200 cursor-pointer overflow-hidden group ${
             isDark
               ? 'bg-[#151C2A]/90 border-white/12 shadow-[0_8px_22px_rgba(0,0,0,0.45)] hover:bg-[#1B2436]'
-              : 'bg-[linear-gradient(145deg,rgba(255,255,255,0.98),rgba(232,229,218,0.88)_48%,rgba(255,255,255,0.96))] border-white shadow-[0_10px_26px_rgba(13,14,18,0.16),inset_0_1.5px_0_rgba(255,255,255,1),inset_0_-2px_4px_rgba(120,113,98,0.16)] hover:brightness-105'
+              : 'flat-action border-white shadow-[0_10px_26px_rgba(13,14,18,0.16),inset_0_1.5px_0_rgba(255,255,255,1),inset_0_-2px_4px_rgba(120,113,98,0.16)] hover:brightness-105'
           }`}
           aria-label="Open watchlist"
           style={{ clipPath: "polygon(0 0,100% 0,100% 100%,0 100%,10% 76%,0 50%,10% 24%)" }}
@@ -1306,10 +1306,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       ? 'bg-[#0F241A] border-[2px] border-[#22C55E] text-[#86EFAC] shadow-[0_4px_14px_rgba(22,163,74,0.3)]'
                       : 'bg-[#2A1216] border-[2px] border-[#F43F5E] text-[#FDA4AF] shadow-[0_4px_14px_rgba(244,63,94,0.3)]'
                     : positionsCount === 0
-                    ? 'bg-gradient-to-b from-white via-[#FAFBF6] to-[#EBECE1] border border-white text-[#111216] shadow-[0_4px_12px_rgba(13,14,18,0.1),inset_0_1.5px_0.5px_rgba(255,255,255,0.95),inset_0_-1.5px_3px_rgba(0,0,0,0.05)]'
+                    ? 'flat-action border border-white text-[#111216] shadow-[0_4px_12px_rgba(13,14,18,0.1),inset_0_1.5px_0.5px_rgba(255,255,255,0.95),inset_0_-1.5px_3px_rgba(0,0,0,0.05)]'
                     : totalGain >= 0
-                    ? 'bg-gradient-to-b from-white via-[#FAFBF6] to-[#EBECE1] border-[2px] border-[#16A34A] text-[#14532D] shadow-[0_4px_12px_rgba(22,163,74,0.22),inset_0_1.5px_0.5px_rgba(255,255,255,0.95),inset_0_-1.5px_3px_rgba(22,163,74,0.08)]'
-                    : 'bg-gradient-to-b from-white via-[#FAFBF6] to-[#EBECE1] border-[2px] border-[#DC2626] text-[#7F1D1D] shadow-[0_4px_12px_rgba(220,38,38,0.24),inset_0_1.5px_0.5px_rgba(255,255,255,0.95),inset_0_-1.5px_3px_rgba(220,38,38,0.08)]'
+                    ? 'flat-action border-[2px] border-[#16A34A] text-[#14532D] shadow-[0_4px_12px_rgba(22,163,74,0.22),inset_0_1.5px_0.5px_rgba(255,255,255,0.95),inset_0_-1.5px_3px_rgba(22,163,74,0.08)]'
+                    : 'flat-action border-[2px] border-[#DC2626] text-[#7F1D1D] shadow-[0_4px_12px_rgba(220,38,38,0.24),inset_0_1.5px_0.5px_rgba(255,255,255,0.95),inset_0_-1.5px_3px_rgba(220,38,38,0.08)]'
                 }`}
               >
                 {positionsCount > 0 && (
@@ -1558,11 +1558,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <path d="M50 218 C48 174 4 109 4 57 Q4 18 50 3 Q96 18 96 57 C96 109 52 174 50 218Z"
                           stroke={ink} strokeOpacity={isSelected?1:.56} strokeWidth={isSelected?2.8:1.6} fill={ink} fillOpacity={isSelected ? .16 : .045}/>
                       </svg>
-                      <span style={{transform:'rotate('+(-angle)+'deg)',color:ink}} className="relative mt-2 flex items-center justify-center">
-                        <Glyph size={22} strokeWidth={1.85}/>
+                      <span style={{transform:'rotate('+(-angle)+'deg)',color:ink}}
+                        className="absolute top-[27%] -mt-4 flex flex-col items-center gap-1">
+                        <Glyph size={20} strokeWidth={1.85}/>
+                        <span style={{fontSize:'clamp(8px,2.3vw,9.5px)'}} className="font-semibold leading-tight whitespace-nowrap">{shortLabel}</span>
                       </span>
-                      <span style={{transform:'rotate('+(-angle)+'deg)',fontSize:'clamp(8px,2.45vw,10px)'}}
-                        className="relative mt-2 font-semibold whitespace-nowrap leading-tight">{shortLabel}</span>
                       </button>
                       );
                       })}
@@ -1584,7 +1584,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 style={estate?{minWidth:0,maxWidth:'100%',paddingInline:'clamp(6px,2.3vw,14px)',gap:4,fontSize:'clamp(10px,3vw,12px)',justifyContent:'center'}:undefined} className={`justify-self-end relative h-[40px] min-w-[104px] px-4 rounded-2xl border flex items-center gap-2 text-[11.5px] font-extrabold hover:brightness-99 active:scale-95 transition-all cursor-pointer overflow-hidden whitespace-nowrap ${
                   isDark
                     ? 'bg-[#151C2A] border-white/12 text-slate-100 shadow-[0_6px_16px_rgba(0,0,0,0.4)]'
-                    : 'bg-gradient-to-b from-white via-[#FAFBF6] to-[#EBECE1] border-white text-[#111216] shadow-[0_4px_12px_rgba(13,14,18,0.1),inset_0_1.5px_0.5px_rgba(255,255,255,0.95),inset_0_-1.5px_3px_rgba(0,0,0,0.05)]'
+                    : 'flat-action border-white text-[#111216] shadow-[0_4px_12px_rgba(13,14,18,0.1),inset_0_1.5px_0.5px_rgba(255,255,255,0.95),inset_0_-1.5px_3px_rgba(0,0,0,0.05)]'
                 }`}
               >
                 {!isDark && (
@@ -1625,7 +1625,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             className={`flex-1 h-[38px] rounded-full border px-3.5 flex items-center justify-center transition-colors cursor-pointer min-w-0 ${
               isDark
                 ? 'bg-[#151C2A] border-white/15 hover:bg-[#1C2538]'
-                : 'bg-[#F9F9F4] border-[#9E9F93] shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] hover:bg-white'
+                : 'bg-transparent border-[#9E9F93] shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] hover:bg-white'
             }`}
             aria-label={`Search ${activeAsset}`}
           >
