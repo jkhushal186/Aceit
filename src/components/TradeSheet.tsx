@@ -351,12 +351,12 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
   };
 
   return (
-    <section className="fixed inset-0 z-[80] w-full h-[100dvh] min-h-0 overflow-hidden bg-white animate-fade-in">
+    <section className="fixed inset-0 z-[80] w-full h-[100dvh] min-h-0 overflow-hidden stock-paper animate-fade-in">
       <div
         className={`w-full h-full max-h-none max-w-none rounded-none border-0 shadow-none flex flex-col overflow-hidden ${
           isDark
             ? 'ace-dark-sheet bg-[#0F141E] border-white/10'
-            : 'bg-white/70 border-black/8'
+            : 'bg-transparent border-black/8'
         }`}
       >
 
