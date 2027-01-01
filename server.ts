@@ -69,7 +69,7 @@ const chartCache = new Map<string, CachedEntry<CandlePayload[]>>();
 const searchCache = new Map<string, CachedEntry<SearchItemPayload[]>>();
 const newsCache = new Map<string, CachedEntry<NewsItemPayload[]>>();
 
-const QUOTE_TTL_MS = 10_000;
+const QUOTE_TTL_MS = 7_000;
 const CHART_TTL_MS = 15_000;
 const SEARCH_TTL_MS = 60_000;
 const NEWS_TTL_MS = 120_000;
@@ -203,7 +203,8 @@ async function fetchYahooQuote(yahooSymbol: string): Promise<QuotePayload | null
         : price;
 
     const change = Number((price - prevClose).toFixed(2));
-    const changePercent = prevClose > 0 ? Number(((change / prevClose) * 100).toFixed(2)) : 0;
+    const changePercent = prevCloseRaw > 0
+    ? Number((((meta.regularMarketPrice - prevCloseRaw) / prevCloseRaw) * 100).toFixed(2)) : 0;
 
     const data: QuotePayload = {
       symbol: yahooSymbol,
@@ -218,7 +219,7 @@ async function fetchYahooQuote(yahooSymbol: string): Promise<QuotePayload | null
       currency: meta.currency === 'USD' ? '$' : '₹',
       exchange: meta.exchangeName ?? (yahooSymbol.endsWith('.NS') ? 'NSE' : yahooSymbol.endsWith('.BO') ? 'BSE' : 'NASDAQ'),
       marketState: 'LIVE',
-      timestamp: typeof meta.regularMarketTime === 'number' ? meta.regularMarketTime : Math.floor(Date.now() / 1000),
+      timestamp: typeof meta.regularMarketTime === 'number' ? meta.regularMarketTime : 0,
     };
 
     quoteCache.set(yahooSymbol, { data, expiresAt: Date.now() + QUOTE_TTL_MS });
