@@ -320,8 +320,8 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
   'Real Estate': [
     {
       id: 'physicalLand',
-      label: 'Physical Rent',
-      shortLabel: 'Physical Rent',
+      label: 'Physical Land',
+      shortLabel: 'Physical Land',
       angle: -52,
       delayMs: 0,
       tint: 'from-[#D1FAE5] via-[#E5E7EB] to-[#FEF3C7]',
@@ -646,6 +646,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     }
   };
 
+  const fanUid = React.useId().replace(/:/g,"");
   const fanItems = FAN_ITEMS_BY_ASSET[activeAsset] ?? FAN_ITEMS_BY_ASSET.Stocks;
 
   return (
@@ -1511,7 +1512,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       className="relative pointer-events-auto" style={{ width: "min(400px, calc(100vw - 28px))", aspectRatio: "400 / 144" }}
                       onMouseLeave={() => setSelectedFanId(null)}
                       >
-                      {fanItems.map(({ id, label, shortLabel, angle, delayMs, tint, accentRing, Icon }) => {
+                      {fanItems.map(({ id, label, shortLabel, angle, delayMs, Icon }, i) => {
+                      const uid = fanUid+'petal'+i;
+                      const [pearl, edge] = [
+                        ['#bdebe4','#357d80'], ['#ccd9ff','#5766a7'], ['#ffe2bc','#a56144'],
+                        ['#f1cff0','#995a88'], ['#bbe4fc','#35678b']
+                      ][i%5];
                       const isSelected = selectedFanId === id;
                       const hasSelection = selectedFanId !== null;
                       return (
@@ -1521,7 +1527,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       onMouseEnter={() => setSelectedFanId(id)}
                       onFocus={() => setSelectedFanId(id)}
                       onBlur={() => setSelectedFanId((curr) => (curr === id ? null : curr))}
-                      onClick={() => id === 'physicalLand' ? openProperty('physicalRent') : estate && id==='events' ? openProperty('allstocks') : onOpenDrawer(id)}
+                      onClick={() => id === 'physicalLand' ? openProperty('physicalLand') : estate && id==='events' ? openProperty('allstocks') : onOpenDrawer(id)}
                       style={
                       {
                       '--petal-deg': `${angle}deg`,
@@ -1548,19 +1554,29 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       aria-label={label}
                       title={label}
                       >
+                      <svg aria-hidden="true" viewBox="0 0 100 220" preserveAspectRatio="none"
+                        className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
+                        style={{filter:isSelected?'drop-shadow(0 6px 7px #12213b40)':'drop-shadow(0 3px 3px #11254233)'}}>
+                        <defs>
+                          <linearGradient id={uid} x1="0" y1="0" x2="1" y2=".18">
+                            <stop stopColor={edge}/><stop offset=".12" stopColor={pearl}/>
+                            <stop offset=".38" stopColor="#fff"/><stop offset=".56" stopColor={pearl}/>
+                            <stop offset=".89" stopColor={edge} stopOpacity=".86"/><stop offset="1" stopColor={pearl}/>
+                          </linearGradient>
+                          <linearGradient id={uid+'fold'} x2="0" y2="1">
+                            <stop stopColor="white" stopOpacity=".64"/><stop offset=".47" stopColor={pearl} stopOpacity=".38"/>
+                            <stop offset="1" stopColor={edge} stopOpacity=".86"/>
+                          </linearGradient>
+                        </defs>
+                        <path id={uid+'body'} d="M50 219 C46 185 2 110 2 54 Q2 14 50 1 Q98 14 98 54 C98 110 54 185 50 219Z"
+                          fill={'url(#'+uid+')'} stroke={edge} strokeOpacity=".42" strokeWidth="1.6"/>
+                        <use href={'#'+uid+'body'} fill={'url(#'+uid+'fold)'}/>
+                        <path d="M34 145 Q-29 23 50 4 Q76 11 87 28 Q70 14 50 10 C6 24 0 60 34 145Z" fill="white" opacity=".76"/>
+                        <path d="M50 214 Q49 147 85 97 Q60 153 50 214Z" fill={edge} opacity=".24"/>
+                        <path d="M50 210 Q46 153 25 108 Q51 146 50 210Z" fill="white" opacity=".64"/>
+                      </svg>
                       <span
-                      className={`absolute inset-0 bg-gradient-to-b ${tint} transition-all duration-300 ${
-                      isSelected
-                      ? 'opacity-100 shadow-[0_12px_28px_rgba(13,14,18,0.22)]'
-                      : 'opacity-95 shadow-[0_3px_10px_rgba(13,14,18,0.08)] group-hover:brightness-95'
-                      }`}
-                      style={{
-                      clipPath: 'polygon(50% 100%, 4% 22%, 18% 4%, 50% 0%, 82% 4%, 96% 22%)',
-                      borderRadius: isSelected ? '38px 38px 8px 8px' : '26px 26px 6px 6px',
-                      }}
-                      />
-                      <span
-                      style={{ transform: `rotate(${-angle}deg)` }}
+                      style={{ transform: `rotate(${-angle}deg)`,background:"linear-gradient(145deg,#fff 35%,"+pearl+")",boxShadow:"inset 0 2px 2px white, 0 2px 4px #17243b30, 0 0 0 1px #ffffffbf" }}
                       className={`relative z-10 rounded-full shadow-sm ring-1 ring-black/6 bg-white flex items-center justify-center transition-all duration-300 ${
                       isSelected
                       ? 'w-[79%] aspect-square scale-105 shadow-lg'
@@ -1572,7 +1588,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <span className="block w-full h-full [&_svg]:w-full [&_svg]:h-full"><Icon /></span>
                       </span>
                       <span
-                      style={{...(estate?{fontSize:'clamp(7px,2.1vw,9px)',padding:'3px 4px',lineHeight:1.2,maxWidth:'none',overflow:'visible',whiteSpace:'nowrap'}:{}), transform: `rotate(${-angle}deg)` }}
+                      style={{fontSize:'clamp(8px,2.35vw,10px)',padding:'3px 4px',lineHeight:1.2,maxWidth:'none',overflow:'visible',whiteSpace:'nowrap', transform: `rotate(${-angle}deg)` }}
                       className={`relative z-20 mt-1 rounded-full whitespace-nowrap leading-none transition-all duration-200 ${
                       isSelected
                       ? 'bg-[#111216] text-white text-[clamp(6px,2.4vw,9.5px)] font-extrabold px-1.5 py-[3px] shadow-md max-w-full overflow-hidden text-ellipsis'
