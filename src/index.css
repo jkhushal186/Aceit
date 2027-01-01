@@ -973,3 +973,8 @@ main[data-desk="dashboard"] .ace-desk:has(.fixed.z-20) .sticky.bg-white {positio
 
 main[data-desk="dashboard"] .ace-desk:has(> .fixed.z-20) > :nth-child(n+3):not(.fixed):not(section){visibility:hidden;pointer-events:none}
 main[data-desk="assets"] .asset-stage button:hover{background-color:rgb(16 87 71 / 6%)}
+
+.ace-desk .flat-action, .ace-desk .flat-action:hover{background:transparent!important;box-shadow:none!important}
+.ace-desk .flat-action.border-white{border-color:rgb(16 87 71 / 25%)}
+.ace-desk .flat-action > .pointer-events-none[class*="from-white"]{display:none}
+.ace-desk [class*="bg-[#F9F9F4]"], .ace-desk [class*="bg-[#FAFBF4]"]{background-color:transparent!important}
