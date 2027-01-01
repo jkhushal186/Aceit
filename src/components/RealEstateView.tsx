@@ -230,10 +230,10 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
               <div className="w-9 h-9 rounded-xl bg-[#E8F3EE] text-[#176B4D] flex items-center justify-center"><Building2 className="w-4.5 h-4.5" /></div>
               <div className="min-w-0"><p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#718078]">Portfolio</p><h2 className="text-[15px] font-bold leading-tight text-[#202923]">My Holdings <span className="text-[11px] font-semibold text-[#8A938D]">· {owned.length} assets</span></h2></div>
 
-            <div className="flex items-center gap-2"><span className="hidden sm:inline text-[10px] font-medium text-[#7A847D] whitespace-nowrap">Everything you buy appears here</span><span className="text-[10px] font-semibold text-[#718078]">Property assets</span></div>
+</div>
           </div>
+{owned.length ? (
 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 pb-3">
-            <div className="grid grid-flow-col auto-cols-[minmax(240px,1fr)] sm:auto-cols-[minmax(280px,1fr)] lg:auto-cols-[minmax(320px,1fr)] gap-3 overflow-x-auto no-scrollbar pb-1">
               {owned.map((p) => (
                 <article key={p.id} className="min-w-0 rounded-xl bg-[#FAFCFA] border border-[#E3EAE5] px-3.5 py-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
