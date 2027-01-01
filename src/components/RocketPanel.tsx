@@ -589,7 +589,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
             style={{ clipPath: "polygon(50% 1%, 3.1% 86.5%, 33.1% 74.2%, 50% 97.8%, 66.9% 74.2%, 96.9% 86.5%)" }}
             aria-label="Flip triangle to inspect open positions row-wise"
           >
-            <span className="inline-flex items-center gap-1 px-2.5 py-[2px] rounded-full bg-black/30 backdrop-blur-xs text-white text-[8px] font-extrabold uppercase tracking-wider mb-1">
+            <span style={estateMode?{paddingInline:4,fontSize:8,letterSpacing:0,lineHeight:1.2}:undefined} className="inline-flex items-center gap-1 px-2.5 py-[2px] rounded-full bg-black/30 backdrop-blur-xs text-white text-[8px] font-extrabold uppercase tracking-wider mb-1">
               {gainPos ? (
                 <TrendingUp className="w-2.5 h-2.5 text-[#86EFAC]" />
               ) : (
@@ -598,8 +598,8 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
               <span>{estateMode?'Holdings value':'Total Gain'}</span>
             </span>
 
-            <div className="text-[22px] font-extrabold font-mono tabular-nums text-white leading-none drop-shadow-sm mt-0.5">
-              {gainPos ? '+' : '-'}
+            <div style={estateMode?{fontSize:Math.min(18,Math.floor(147/(String(Math.round(totalGain)).length+4))),lineHeight:1.2}:undefined} className="text-[22px] font-extrabold font-mono tabular-nums text-white leading-none drop-shadow-sm mt-0.5">
+{estateMode?'':gainPos?'+':'-'}
               {currency}
               {Math.abs(totalGain).toLocaleString('en-IN', {
                 maximumFractionDigits: currency === '$' ? 2 : 0,
@@ -614,7 +614,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
               {totalGainPercent.toFixed(2)}%
             </span>
 
-            <svg viewBox="0 0 136 42" className="w-[132px] h-[34px] mt-1.5 overflow-visible">
+            <svg viewBox="0 0 136 42" style={estateMode?{maxWidth:'55%',height:'clamp(14px,3svh,26px)'}:undefined} className="w-[132px] h-[34px] mt-1.5 overflow-visible">
               <path d={gainPaths.area} fill={`url(#gainArea_${faceKey})`} />
               <path
                 d={gainPaths.line}
