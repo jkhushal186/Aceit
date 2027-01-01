@@ -904,8 +904,8 @@ body,
 }
 
 .thin-scrollbar::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 2px;
+  height: 2px;
 }
 
 .thin-scrollbar::-webkit-scrollbar-track {
@@ -933,8 +933,8 @@ body,
 }
 
 .thin-scrollbar-dark::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 2px;
+  height: 2px;
 }
 
 .thin-scrollbar-dark::-webkit-scrollbar-track {
@@ -968,3 +968,8 @@ body,
 .stock-paper > .stock-header,.stock-paper .stock-body{background-color:transparent}
 .estate-page .estate-actions{background-color:#EDEFD9!important}
 .estate-page .absolute.inset-0 > .bg-white{background-color:transparent}
+
+/* Chromium/WebKit: allow exact 2px custom tracks; Firefox retains its native thin fallback. */
+@supports selector(::-webkit-scrollbar) {
+  .thin-scrollbar, .thin-scrollbar-dark { scrollbar-width: auto; scrollbar-color: auto; }
+}
