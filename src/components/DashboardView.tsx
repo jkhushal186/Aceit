@@ -846,7 +846,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             return next;
                           });
                           setIdxFilter('all');
-                        } else if (estate) {openProperty(idx.shortName)} else {
+                        } else if (estate) {openProperty('circle:'+idx.shortName)} else {
                           onOpenInstrument(idx.id);
                         }
                       }}
