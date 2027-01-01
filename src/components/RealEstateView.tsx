@@ -209,7 +209,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
 .estate-page :is(input,select){max-width:100%}
 .estate-page button{line-height:1.3;max-width:100%;text-wrap:pretty}
 .estate-page button svg{flex-shrink:0}
-.estate-page .estate-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:8px;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:transparent}
+.estate-page .estate-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:8px;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:white}
 .estate-page .estate-actions button{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;min-height:44px;height:auto;padding:10px 8px;white-space:normal}
 .estate-actions button:last-child{grid-column:1/-1}
 .estate-page .estate-metrics{display:grid;grid-template-columns:minmax(0,1fr);gap:12px 8px}
