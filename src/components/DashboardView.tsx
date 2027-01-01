@@ -1,3 +1,5 @@
+import { REAL_ESTATE_LISTINGS as listings } from '../data/realEstateData';
+import { RealEstateView } from './RealEstateView';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
@@ -72,7 +74,6 @@ interface DashboardViewProps {
   onQuickTrade: (instrumentId: string, side: 'BUY' | 'SELL', qty: number) => void;
   onOpenStory?: (instrumentId: string) => void;
   onOpenDrawer: (drawer: DrawerType) => void;
-  onOpenPhysicalLand?: () => void;
   onGoToAssets: () => void;
   boostFire: boolean;
   fundsBalance: number;
@@ -321,7 +322,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'portfolio',
       label: 'Property Portfolio',
       shortLabel: 'Portfolio',
-      angle: -75,
+      angle: -74,
       delayMs: 0,
       tint: 'from-[#FEF3C7] via-[#E5E6EB] to-[#DCFCE7]',
       accentRing: 'ring-[#D97706]/65',
@@ -331,7 +332,7 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
       id: 'watchlist',
       label: 'Property Watchlist',
       shortLabel: 'Watchlist',
-      angle: -45,
+      angle: -37,
       delayMs: 45,
       tint: 'from-[#DBEAFE] via-[#E2E4EC] to-[#D6D8E4]',
       accentRing: 'ring-[#2563EB]/65',
@@ -339,29 +340,19 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
     },
     {
       id: 'events',
-      label: 'Property Events',
-      shortLabel: 'Events',
-      angle: -15,
+      label: 'Property Listings',
+      shortLabel: 'Listings',
+      angle: 0,
       delayMs: 85,
       tint: 'from-[#FEF3C7] via-[#E5E6EB] to-[#DCFCE7]',
       accentRing: 'ring-[#D97706]/65',
       Icon: PortfolioFanIcon,
     },
     {
-      id: 'funds',
-      label: 'Funds',
-      shortLabel: 'Funds',
-      angle: 15,
-      delayMs: 45,
-      tint: 'from-[#D1FAE5] via-[#E2E4EC] to-[#ECFDF5]',
-      accentRing: 'ring-[#047857]/65',
-      Icon: PortfolioFanIcon,
-    },
-    {
       id: 'screener',
       label: 'Property Screener',
       shortLabel: 'Screener',
-      angle: 45,
+      angle: 37,
       delayMs: 0,
       tint: 'from-[#E2E8F0] via-[#E4E4EA] to-[#DCFCE7]',
       accentRing: 'ring-[#0F766E]/65',
@@ -370,8 +361,8 @@ const FAN_ITEMS_BY_ASSET: Record<AssetClass, FanToolItem[]> = {
     {
       id: 'physicalLand',
       label: 'Add Physical Land',
-      shortLabel: 'Physical Land',
-      angle: 75,
+      shortLabel: 'Land',
+      angle: 74,
       delayMs: 0,
       tint: 'from-[#D1FAE5] via-[#E5E7EB] to-[#FEF3C7]',
       accentRing: 'ring-[#047857]/70',
@@ -388,25 +379,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   activeAsset,
   indices,
   assetInstruments = [],
-  recentlyViewed,
+  recentlyViewed: baserecentlyViewed,
   topSectors,
   underperformingSectors,
   fanOpen,
   onToggleFan,
-  onOpenInstrument,
+  onOpenInstrument: baseonOpenInstrument,
   onQuickTrade,
-  onOpenDrawer,
-  onOpenPhysicalLand,
+  onOpenDrawer: baseonOpenDrawer,
   onGoToAssets,
   boostFire,
-  positionsCount,
-  openOrdersCount,
-  watchlistCount,
+  positionsCount: basepositionsCount,
+  openOrdersCount: baseopenOrdersCount,
+  watchlistCount: basewatchlistCount,
   watchlistIds = [],
   onToggleWatch,
-  totalGain,
-  totalGainPercent,
-  onOpenSector,
+  totalGain: basetotalGain,
+  totalGainPercent: basetotalGainPercent,
+  onOpenSector: baseonOpenSector,
   onboardingMode,
   onSetOnboardingMode,
   onCompleteOnboarding,
@@ -414,10 +404,37 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   userProfile,
   isDark = false,
   onToggleCryptoDark,
-  rocketPositions = [],
+  rocketPositions: baserocketPositions = [],
   onSquareOffAll,
   actionContent,
 }) => {
+  const estateHeader=useRef<HTMLDivElement>(null);
+  const estate=activeAsset==='Real Estate';
+  const [destination,setDestination]=useState('');
+  const [headerHeight,setHeaderHeight]=useState(150);
+  useEffect(()=>{const el=estateHeader.current;if(!estate||!el)return;const sync=()=>setHeaderHeight(el.offsetHeight);sync();const obs=new ResizeObserver(sync);obs.observe(el);return ()=>obs.disconnect()},[estate]);
+  const [notice,setNotice]=useState('');
+  const readList=(key:string)=>{try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch{return []}};
+  const [historyIds,setHistoryIds]=useState<string[]>(()=>readList('ace_estate_recent'));
+  const viewed=(id:string)=>setHistoryIds(prev=>[id,...prev.filter(v=>v!==id)].slice(0,24));
+  useEffect(()=>{try{localStorage.setItem('ace_estate_recent',JSON.stringify(historyIds))}catch{}},[historyIds]);
+  useEffect(()=>{setDestination('')},[activeAsset]);
+  useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),3500);return ()=>clearTimeout(timer)},[notice]);
+  const owned=estate?readList('ace_it_owned_v1'):[];
+  const positionsCount=estate?owned.length:basepositionsCount, openOrdersCount=estate?0:baseopenOrdersCount;
+  const watchlistCount=estate?readList('ace_it_real_estate_saved_v1').length:basewatchlistCount;
+  const totalGain=estate?owned.reduce((sum,p)=>sum+Number(p.totalValue||0),0):basetotalGain;
+  const totalGainPercent=estate?0:basetotalGainPercent, rocketPositions=estate?[]:baserocketPositions;
+  const openProperty=(target:string)=>{onToggleFan(false);setDestination(target)};
+  const onOpenDrawer=(id:DrawerType)=>{ if(estate)setDestination('');
+    if(!estate||id==='profile'||id==='funds'||id==='menu'){baseonOpenDrawer(id);return}
+    openProperty(id==='portfolio'?'positions':id==='quicktrade'?'physicalLand':id==='events'?'all':id||'all')
+  };
+  const onOpenInstrument=(id:string)=>estate?openProperty(id):baseonOpenInstrument(id);
+  const onOpenSector=(s:SectorInfo)=>estate?openProperty(s.name):baseonOpenSector(s);
+  const propertyRows=useMemo(()=>listings.map(p=>({...indices[0],id:p.id,name:p.name,shortName:p.name,symbol:p.name.split(' ')[0],badgeKey:p.id,change:p.yieldPercent,changePercent:p.yieldPercent,volume:p.priceLabel,assetClass:'Real Estate' as const})),[indices]);
+  const recentProps=historyIds.map(id=>propertyRows.find(p=>p.id===id)).filter(Boolean) as Instrument[];
+  const recentlyViewed=estate?(recentProps.length?recentProps:propertyRows.slice(0,6)):baserecentlyViewed;
   const GRID_BTN_STORAGE_KEY = 'ace_it_grid_btn_color_v6';
   const GRID_COLOR_SWATCHES = [
     { label: 'Sand', hex: '#BEB999' },
@@ -636,12 +653,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   }, [expandedIndex, rawExpandedConstituents, idxFilter, idxSortKey, idxSortDir]);
 
   const volumeShockers = useMemo(() => {
+    if(estate)return [...propertyRows].sort((a,b)=>b.changePercent-a.changePercent).slice(0,8);
     const pool = assetInstruments.filter((item) => item.assetClass !== 'Index');
     const source = pool.length > 0 ? pool : recentlyViewed;
     return [...source]
       .sort((a, b) => parseVolumeValue(b.volume) - parseVolumeValue(a.volume))
       .slice(0, 8);
-  }, [assetInstruments, recentlyViewed]);
+  }, [assetInstruments, recentlyViewed, estate, propertyRows]);
 
   const handleIdxSortClick = (key: SortKey) => {
     if (idxSortKey === key) setIdxSortDir((d) => (d === 'desc' ? 'asc' : 'desc'));
@@ -655,7 +673,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div
-      className={`relative w-full h-full min-h-0 flex flex-col ${expandedIndex || activeAsset === 'Real Estate' ? "justify-start overflow-hidden" : "justify-between overflow-hidden"} animate-screen-enter transition-colors duration-300 ${
+      className={`relative w-full h-full min-h-0 flex flex-col ${expandedIndex ? "justify-start overflow-hidden" : "justify-between overflow-hidden"} animate-screen-enter transition-colors duration-300 ${
         isDark ? 'bg-[#0B0E14] text-slate-100' : 'bg-[#EDEFD9] text-[#0D0E12]'
       }`}
     >
@@ -683,7 +701,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* Top Zone: Non-overlapping 3-Column Header + Live Indices Story Rings */}
-      <div className="relative z-10 shrink-0">
+      <div ref={estateHeader} className="relative z-10 shrink-0">
         <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 px-3.5 pt-[max(env(safe-area-inset-top,8px),8px)] pb-0.5 min-h-[54px]">
           {/* Left: Ace Wordmark + Crypto Dark Mode ON/OFF pill */}
           <div className="flex items-center gap-1.5 min-w-0 justify-self-start">
@@ -831,7 +849,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             return next;
                           });
                           setIdxFilter('all');
-                        } else if (activeAsset !== 'Real Estate') {
+                        } else if (estate) {openProperty(idx.shortName)} else {
                           onOpenInstrument(idx.id);
                         }
                       }}
@@ -839,11 +857,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         ? 'bg-gradient-to-br from-[#22C55E] via-[#16A34A] to-[#15803D] shadow-[0_3px_10px_rgba(22,163,74,0.24)]'
                         : 'bg-gradient-to-br from-[#F43F5E] via-[#DC2626] to-[#B91C1C] shadow-[0_3px_10px_rgba(220,38,38,0.22)]'
                       } ${isExpanded ? 'ring-2 ring-slate-400/55 ring-offset-1' : ''}`}
-                      aria-label={isStocksAsset ? `Show ${idx.shortName} constituents` : `Open ${idx.shortName} chart`}
+                      aria-label={estate ? "Browse "+idx.shortName : isStocksAsset ? `Show ${idx.shortName} constituents` : `Open ${idx.shortName} chart`}
                       aria-pressed={isExpanded}
                     >
                       <div className="w-full h-full rounded-full overflow-hidden bg-white shadow-inner">
-                        <IndexBadge instrument={idx} />
+                        {estate?<span className="flex h-full items-center justify-center text-[10px] font-bold text-black">{idx.shortName}</span>:<IndexBadge instrument={idx} />}
                       </div>
                     </button>
                     <span className={`h-[3px] w-8 rounded-full transition-all duration-200 ${isExpanded ? (isUp ? 'bg-emerald-500' : 'bg-rose-500') : 'bg-transparent'}`} />
@@ -860,7 +878,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       </div>
 
-      {activeAsset !== 'Real Estate' && actionContent}
+      {actionContent}
 
       {/* Full-screen Index Constituents Panel (Stocks ONLY) */}
       {expandedIndex && (
@@ -1135,7 +1153,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       )}
       <>
           {/* Middle Zone: Events Pill (left) + Neutral White Watchlist Pill (right) + Rotating Rocket */}
-          <div className={`relative z-10 flex flex-col justify-end pt-1 pb-0 ${expandedIndex ? "hidden" : activeAsset === 'Real Estate' ? "h-[clamp(150px,23svh,190px)] shrink-0" : "flex-1 min-h-[clamp(168px,30svh,220px)]"}`}>
+          <div className={`relative z-10 flex flex-col justify-end pt-1 pb-0 ${expandedIndex ? "hidden" : "flex-1 min-h-[clamp(168px,30svh,220px)]"}`}>
         {/* Enhanced Glossy Events Edge Pill (left) with miniature live calendar date */}
         <button
           type="button"
@@ -1164,7 +1182,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               isDark ? 'text-slate-100' : 'text-[#111216]'
             }`}
           >
-            Events
+            {estate?'Explore':'Events'}
           </span>
         </button>
 
@@ -1216,7 +1234,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         {/* Rotating 3D Paper-Plane Rocket Hero with Live Gain & Tappable Sectors */}
         <div className="flex items-end justify-center flex-1 w-full px-1 pt-1 pb-0.5 min-h-0">
-          <RocketPanel
+          <RocketPanel estateMode={estate} key={activeAsset}
             topSectors={topSectors}
             underperformingSectors={underperformingSectors}
             showArrows={true}
@@ -1228,7 +1246,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             positionsCount={positionsCount}
             positionRows={rocketPositions}
             currency={currencyGlyph as '₹' | '$'}
-            onSquareOffAll={onSquareOffAll}
+            onSquareOffAll={estate?undefined:onSquareOffAll}
             boostFire={boostFire}
             compact={false}
             navigationOpen={fanOpen}
@@ -1242,14 +1260,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
-      {activeAsset === 'Real Estate' && (
-        <div className="relative z-10 flex-1 min-h-0 overflow-hidden">
-          {actionContent}
-        </div>
-      )}
+      {estate && destination && <div style={{top:headerHeight}} className="absolute inset-x-0 bottom-0 z-[45] bg-white"><RealEstateView key={destination} destination={destination} historyIds={historyIds} onViewed={viewed} landFormRequest={destination==='physicalLand'?1:0} onNotify={setNotice} onBack={()=>setDestination('')}/></div>}
+      {estate&&notice&&<div role="status" className="absolute z-[99] bottom-5 inset-x-5 bg-black text-white p-3 rounded-xl text-xs">{notice}</div>}
 
       {/* Bottom Zone: Recently viewed + Dead-Center Glossy Grid Button + Search Bar */}
-      <div className={`relative z-10 shrink-0 pb-2.5 pt-0 ${activeAsset === 'Real Estate' ? 'hidden' : ''}`}>
+      <div className={`relative z-10 shrink-0 pb-2.5 pt-0 `}>
         {(
           <div className="flex flex-col animate-fade-in">
             <div className={fanOpen ? "invisible pointer-events-none" : ""}>
@@ -1260,7 +1275,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <div className="flex items-center justify-between px-4 pb-1">
                       <div className="flex items-center gap-1">
                         <Flame className="w-3.5 h-3.5 text-[#EA580C]" />
-                        <span className={`text-[11.5px] font-bold ${isDark ? 'text-slate-100' : 'text-[#111216]'}`}>Volume shockers</span>
+                        <span className={`text-[11.5px] font-bold ${isDark ? 'text-slate-100' : 'text-[#111216]'}`}>{estate?'Highest rental yield':'Volume shockers'}</span>
                       </div>
                       <button type="button" onClick={() => onOpenDrawer('allstocks')} className={`text-[11px] font-medium cursor-pointer ${isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'}`}>Show All</button>
                     </div>
@@ -1270,13 +1285,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           const up = stk.change >= 0;
                           return (
                             <button key={`vol-${stk.id}`} type="button" onClick={() => onOpenInstrument(stk.id)} className={`flex items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-2xl border shrink-0 cursor-pointer active:scale-95 transition-all ${isDark ? 'bg-[#141C2B]/90 border-white/10 hover:bg-[#1A2438]' : 'bg-white/85 border-black/8 hover:bg-white shadow-[0_2px_8px_rgba(13,14,18,0.06)]'}`}>
-                              <StockCircleBadge badgeKey={stk.badgeKey} symbol={stk.symbol} size="sm" isPositive={up} />
+                              {estate?<span className="inline-flex rounded-full border-2 border-emerald-600 bg-white text-emerald-900 items-center justify-center font-bold text-[10px] size-8">{stk.symbol.slice(0,5)}</span>:<StockCircleBadge badgeKey={stk.badgeKey} symbol={stk.symbol} size="sm" isPositive={up} />}
                               <div className="text-left leading-tight">
                                 <div className="flex items-center gap-1">
                                   <span className={`text-[11px] font-extrabold ${isDark ? 'text-white' : 'text-[#0D0E12]'}`}>{stk.symbol}</span>
                                   <span className={`text-[9.5px] font-mono font-bold ${up ? 'text-emerald-600' : 'text-rose-600'}`}>{up ? '+' : ''}{stk.changePercent.toFixed(1)}%</span>
                                 </div>
-                                <div className={`text-[9.5px] font-mono tabular-nums font-semibold ${isDark ? 'text-amber-300/90' : 'text-[#9A3412]'}`}>Vol {stk.volume || '—'}</div>
+                                <div className={`text-[9.5px] font-mono tabular-nums font-semibold ${isDark ? 'text-amber-300/90' : 'text-[#9A3412]'}`}>{estate?'':'Vol '}{stk.volume || '—'}</div>
                               </div>
                             </button>
                           );
@@ -1288,14 +1303,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                 {/* Recently Viewed strip */}
                 <div className="flex items-center justify-between px-4 pb-1">
-                  <span className={`text-[11.5px] font-bold ${isDark ? 'text-slate-100' : 'text-[#111216]'}`}>Recently viewed</span>
-                  <button type="button" onClick={() => onOpenDrawer('recentlyviewed')} className={`text-[11px] font-medium cursor-pointer transition-colors ${isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'}`}>Show All</button>
+                  <span className={`text-[11.5px] font-bold ${isDark ? 'text-slate-100' : 'text-[#111216]'}`}>{estate&&!recentProps.length?'Explore properties':'Recently viewed'}</span>
+                  <button type="button" onClick={() => onOpenDrawer(estate&&!recentProps.length?'allstocks':'recentlyviewed')} className={`text-[11px] font-medium cursor-pointer transition-colors ${isDark ? 'text-slate-300 hover:text-[#4ADE80]' : 'text-[#111216] hover:text-[#0F766E]'}`}>Show All</button>
                 </div>
                 <div className="px-3.5 py-1.5 overflow-x-auto no-scrollbar">
                   <div className="flex items-center gap-3 w-max sm:mx-auto">
                     {recentlyViewed.map((stk) => (
                       <button key={stk.id} type="button" onClick={() => onOpenInstrument(stk.id)} aria-label={`Open ${stk.symbol}`} className="relative shrink-0 cursor-pointer active:scale-95 transition-transform">
-                        <StockCircleBadge badgeKey={stk.badgeKey} symbol={stk.symbol} weight={stk.weight} isPositive={stk.change >= 0} storyRing={true} />
+                        {estate?<span className="inline-flex rounded-full border-2 border-emerald-600 bg-white text-emerald-900 items-center justify-center font-bold text-[10px] size-12">{stk.symbol.slice(0,5)}</span>:<StockCircleBadge badgeKey={stk.badgeKey} symbol={stk.symbol} weight={stk.weight} isPositive={stk.change >= 0} storyRing={true} />}
                       </button>
                     ))}
                   </div>
@@ -1363,7 +1378,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       : 'text-[#DC2626]'
                   }`}
                 />
-                <span className="relative z-10">Positions</span>
+                <span className="relative z-10">{estate?'Holdings':'Positions'}</span>
                 {positionsCount > 0 && (
                   <span
                     className={`relative z-10 min-w-[16px] h-[16px] px-1 rounded-full text-white text-[8.5px] font-extrabold font-mono flex items-center justify-center shrink-0 ${
@@ -1531,7 +1546,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       onMouseEnter={() => setSelectedFanId(id)}
                       onFocus={() => setSelectedFanId(id)}
                       onBlur={() => setSelectedFanId((curr) => (curr === id ? null : curr))}
-                      onClick={() => id === 'physicalLand' ? onOpenPhysicalLand?.() : onOpenDrawer(id)}
+                      onClick={() => id === 'physicalLand' ? openProperty('physicalLand') : onOpenDrawer(id)}
                       style={
                       {
                       '--petal-deg': `${angle}deg`,
@@ -1610,7 +1625,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
               <button
                 type="button"
-                onClick={() => onOpenDrawer('orders')}
+                onClick={() => onOpenDrawer(estate?'allstocks':'orders')}
                 className={`justify-self-end relative h-[40px] min-w-[104px] px-4 rounded-2xl border flex items-center gap-2 text-[11.5px] font-extrabold hover:brightness-99 active:scale-95 transition-all cursor-pointer overflow-hidden whitespace-nowrap ${
                   isDark
                     ? 'bg-[#151C2A] border-white/12 text-slate-100 shadow-[0_6px_16px_rgba(0,0,0,0.4)]'
@@ -1621,7 +1636,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <span className="pointer-events-none absolute top-0 left-2 right-2 h-[44%] rounded-full bg-gradient-to-b from-white/85 to-transparent" />
                 )}
                 <ClipboardList className={`relative z-10 w-3.5 h-3.5 shrink-0 ${isDark ? 'text-[#60A5FA]' : 'text-[#1D4ED8]'}`} />
-                <span className="relative z-10">Orders</span>
+                <span className="relative z-10">{estate?'Listings':'Orders'}</span>
                 {openOrdersCount > 0 && (
                   <span className="relative z-10 min-w-[16px] h-[16px] px-1 rounded-full bg-[#2563EB] text-white text-[8.5px] font-extrabold font-mono flex items-center justify-center shrink-0">
                     {openOrdersCount}
@@ -1660,7 +1675,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             aria-label={`Search ${activeAsset}`}
           >
             <span className={`text-[14px] font-normal tracking-[-0.01em] truncate ${isDark ? 'text-slate-200' : 'text-[#0D0E12]'}`}>
-              {activeAsset === 'Crypto'
+              {estate ? 'Search city, REIT or project' : activeAsset === 'Crypto'
                 ? 'Search crypto coins & tokens'
                 : activeAsset === 'US Stocks'
                 ? 'Search US stocks & tech'
@@ -1674,7 +1689,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             type="button"
             onClick={() => onOpenDrawer('quicktrade')}
             className="ace-blue-orb w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0 relative active:scale-90 transition-transform cursor-pointer"
-            aria-label="Instant quick trade pad"
+            aria-label={estate?"Add physical land":"Instant quick trade pad"}
           >
             <span className="animate-orb-ring w-[22px] h-[22px] rounded-full border-[2px] border-[#3B82F6] shadow-[0_0_8px_#2563EB,inset_0_0_6px_#60A5FA] block" />
           </button>
