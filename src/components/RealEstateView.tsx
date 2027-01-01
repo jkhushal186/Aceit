@@ -55,7 +55,8 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
   landFormRequest = 0, destination:route='all', historyIds=[], onViewed,
 }) => {
   const fromCircle=route.startsWith('circle:');
-  const destination=fromCircle?route.slice(7):route;
+  const showAll=route.startsWith('show:');
+  const destination=fromCircle?route.slice(7):showAll?route.slice(5):route;
   const [category, setCategory] = useState<'All' | RealEstateCategory>(CATEGORIES.find(c=>c===destination) ?? 'All');
   const [sortBy, setSortBy] = useState<RealEstateSort>('yield');
   const [query, setQuery] = useState('');
@@ -152,6 +153,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
     const q = query.trim().toLowerCase();
     const list = REAL_ESTATE_LISTINGS.filter((item) => {
       
+      if(destination==='physicalRent' && (!['Commercial','Residential','Plots'].includes(item.category) || item.yieldPercent<=0)) return false;
       if(destination==="recentlyviewed" && !historyIds.includes(item.id)) return false;
       if (showSavedOnly && !savedIds.includes(item.id)) return false;
       if (category !== 'All' && item.category !== category) return false;
@@ -197,7 +199,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
   const direct=REAL_ESTATE_LISTINGS.some(p=>p.id===destination);
   const closeDetails=()=>direct?onBack():setSelected(null);
   const browsing=destination==='explore' && category==='All';
-  const title=({explore:category==='All'?'Explore':category,watchlist:'Watchlist',positions:'Holdings',recentlyviewed:'Recently viewed',search:'Search',screener:'Property Screener',yield:'Highest rental yield',allstocks:'Listings'} as Record<string,string>)[destination]||destination;
+  const title=({explore:category==='All'?'Explore':category,watchlist:'Watchlist',positions:'Holdings',recentlyviewed:'Recently viewed',search:'Search',screener:'Property Screener',yield:'Highest rental yield',physicalRent:'Physical Rent',allstocks:'Listings'} as Record<string,string>)[destination]||destination;
   const goBack=()=>destination==='explore'&&category!=='All'?setCategory('All'):onBack();
   useEffect(()=>{if((direct&&!selected)||(destination==='physicalLand'&&!showLandForm))onBack()},[selected,showLandForm,direct,destination]);
   return (
@@ -288,7 +290,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
       </>}
       {['allstocks','screener'].includes(destination)&&<>
           {/* Clean Underline Category Tabs */}
-          <div className="flex items-center gap-5 border-b border-[#E7E5E0] overflow-x-auto no-scrollbar">
+          <div className={showAll?"flex flex-wrap gap-x-4 gap-y-2":"flex items-center gap-5 border-b border-[#E7E5E0] overflow-x-auto no-scrollbar"}>
             {CATEGORIES.map((cat) => {
               const active = category === cat;
               return (
@@ -342,7 +344,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
               </p>
             </div>
           ) : (
-            <div className={fromCircle?"flex flex-col w-full min-w-0 divide-y divide-stone-200":"grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4"}>
+            <div className={fromCircle?"flex flex-col w-full min-w-0 divide-y divide-stone-200":showAll||destination==='physicalRent'?"grid grid-cols-1 gap-4":"grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4"}>
               {filtered.map((item) => {
                 const isSaved = savedIds.includes(item.id);
                 const isInquired = inquiredIds.includes(item.id);
