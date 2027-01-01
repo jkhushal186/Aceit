@@ -245,7 +245,7 @@ const LIABILITY_ROWS = [
  * iris wipe and precision reticle reveal when launching any asset desk.
  */
 export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
-  selectedAsset, links, setLinks, quoteStatus,
+  selectedAsset, links, setLinks,
   onSelectAsset,
   marketHeatmap,
 }) => {
@@ -368,11 +368,10 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           })}
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(237,239,217,0.015)_0%,rgba(237,239,217,0.02)_58%,rgba(237,239,217,0.48)_100%)]" />
           {marketHeatmap.length === 0 && (
-            <div className="absolute top-3 right-3 text-[10px] text-slate-800">{quoteStatus}</div>
+            <div className="absolute top-3 right-3 text-[10px] text-slate-800">Market data unavailable</div>
           )}
         </div>
 
-        {marketHeatmap.length>0 && <div data-quote-check="" className="absolute z-20 left-1/2 -translate-x-1/2 bottom-[46%] whitespace-nowrap text-[10px] tabular-nums font-medium rounded-full bg-[#EDEFD9]/95 text-[#263342] py-1 px-3">{quoteStatus}</div>}
         {/* Top Brand Stage */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
