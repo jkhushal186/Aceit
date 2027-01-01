@@ -35,6 +35,9 @@ import { LiveChart } from './LiveChart';
 import { StockCircleBadge } from './StockBadge';
 
 interface TradeSheetProps {
+  chartOrders?: import('../types/trading').TradeOrder[];
+  cancelChartOrder?: (id:string)=>void;
+
   instrument: Instrument;
   allInstruments: Instrument[];
   allSectors: SectorInfo[];
@@ -108,6 +111,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
   fundsBalance,
   onSelectInstrument,
   onOpenStory,
+  chartOrders,cancelChartOrder,
   onExecuteOrder,
   onUpdateFunds,
   openPosition,
@@ -1432,6 +1436,7 @@ export const TradeSheet: React.FC<TradeSheetProps> = ({
 
       {fullScreenOpen && (
         <FullScreenChart
+          chartOrders={chartOrders} cancelChartOrder={cancelChartOrder}
           instrument={instrument}
           allInstruments={allInstruments}
           initialTimeframe={timeframe}
