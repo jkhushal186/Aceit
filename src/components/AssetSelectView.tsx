@@ -91,7 +91,7 @@ const LAUNCH_THEMES: Record<
     accentSoft: 'rgba(74, 222, 128, 0.16)',
     ringStroke: 'rgba(74, 222, 128, 0.45)',
     renderEmblem: () => (
-      <div className="w-[88px] h-[88px] rounded-[26px] bg-transparent text-[#0D0E12] flex items-center justify-center shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+      <div className="w-[88px] h-[88px] rounded-[26px] bg-white text-[#0D0E12] flex items-center justify-center shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
         <TrendingUp className="w-11 h-11 stroke-[2.5] text-[#15803D]" />
       </div>
     ),
@@ -292,7 +292,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative w-full h-full bg-[#EDEFD9] asset-stage flex flex-col overflow-hidden">
+      <div className="relative w-full h-full bg-[#EDEFD9] flex flex-col overflow-hidden">
         {/* Subtle Ace of Spades watermark in top cream area */}
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
           <img
@@ -304,7 +304,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
         </div>
 
         {/* Full-bleed proportional market treemap; liquid fill reflects each move */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[55%] z-[1] overflow-hidden" aria-hidden="true">
+        <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden" aria-hidden="true">
           {buildHeatmapLayout(marketHeatmap).map((tile, index) => {
             const move = Math.abs(tile.changePercent);
             const maxMove = Math.max(0.01, ...marketHeatmap.slice(0, 60).map((item) => Math.abs(item.changePercent)));
@@ -390,12 +390,12 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           </div>
         </motion.div>
 
-        {/* Asset and liability controls */}
+        {/* Crisp White Rounded-Top Bottom Sheet */}
         <motion.section
           initial={{ y: 28, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 h-[45%] min-h-0 shrink-0 w-full max-w-[560px] mx-auto bg-transparent border-t border-black/10 px-4 sm:px-6 pt-3 pb-[max(env(safe-area-inset-bottom,10px),12px)]  flex flex-col"
+          className="relative z-10 h-[45%] min-h-0 shrink-0 w-full max-w-[560px] mx-auto bg-white rounded-t-[30px] px-4 sm:px-6 pt-3 pb-[max(env(safe-area-inset-bottom,10px),12px)] shadow-[0_-10px_36px_rgba(13,14,18,0.07)] flex flex-col"
         >
           {/* Two Centered Circular Toggles: ASSETS & LIABILITIES */}
           <div className="flex items-center justify-center gap-8 pb-2.5 shrink-0">
@@ -410,7 +410,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                 className={`w-[62px] h-[62px] rounded-full flex flex-col items-center justify-center transition-all duration-200 ${
                   tab === 'assets'
                     ? 'bg-gradient-to-b from-[#FBBF24] to-[#F59E0B] text-[#111216] shadow-[0_8px_20px_rgba(245,158,11,0.32)] ring-2 ring-[#F59E0B]/40 scale-105'
-                    : 'bg-transparent ring-1 ring-black/20 text-[#374151] hover:bg-[#ECEFF5]'
+                    : 'bg-[#F4F6FA] text-[#374151] hover:bg-[#ECEFF5]'
                 }`}
               >
                 <svg viewBox="0 0 36 36" className="w-8 h-8" fill="none">
@@ -448,7 +448,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                 className={`w-[58px] h-[58px] rounded-full flex flex-col items-center justify-center transition-all duration-200 ${
                   tab === 'liabilities'
                     ? 'bg-gradient-to-b from-[#334155] to-[#0F172A] text-white shadow-[0_8px_20px_rgba(15,23,42,0.28)] ring-2 ring-[#0F172A]/25 scale-105'
-                    : 'bg-transparent ring-1 ring-black/20 text-[#111216] hover:bg-[#ECEFF5]'
+                    : 'bg-[#F4F6FA] text-[#111216] hover:bg-[#ECEFF5]'
                 }`}
               >
                 <HandCoins className="w-7 h-7 stroke-[1.9]" />
@@ -539,7 +539,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                       className="w-full py-2.5 px-3 flex items-center justify-between gap-3 text-left cursor-pointer rounded-xl hover:bg-[#FAFBF4] active:bg-[#F1F3E6] transition-colors group"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-9 h-9 rounded-xl bg-transparent text-[#0F172A] flex items-center justify-center shrink-0">
+                        <span className="w-9 h-9 rounded-xl bg-[#F1F5F9] text-[#0F172A] flex items-center justify-center shrink-0">
                           <Icon className="w-4.5 h-4.5 stroke-[2.1]" />
                         </span>
                         <div className="min-w-0">
@@ -578,19 +578,21 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
           )}
         </motion.section>
 
-        {/* Transparent asset launch: selected asset mark with rotating orbit loader */}
+        {/* Minimal white asset launch: selected asset mark with rotating orbit loader */}
         <AnimatePresence>
           {launchTheme && launching && (
             <motion.div
               key={launching.asset}
-              className="asset-launch fixed inset-0 z-[95] flex flex-col items-center justify-center overflow-hidden"
-              
+              className="fixed inset-0 z-[95] flex flex-col items-center justify-center overflow-hidden"
+              style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F8F9F3 100%)' }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.24, ease: 'easeOut' }}
               aria-live="polite"
             >
+              {/* Soft landing-page tone, kept almost white */}
+              <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_50%_43%,rgba(237,239,217,0.48)_0%,rgba(255,255,255,0)_58%)]" />
 
               {/* Orbiting loader rings */}
               <div className="relative z-10 w-[190px] h-[190px] sm:w-[220px] sm:h-[220px] flex items-center justify-center">
@@ -621,7 +623,7 @@ export const AssetSelectView: React.FC<AssetSelectViewProps> = ({
                   initial={{ scale: 0.72, opacity: 0, y: 8, filter: 'blur(5px)' }}
                   animate={{ scale: 1, opacity: 1, y: 0, filter: 'blur(0px)' }}
                   transition={{ delay: 0.08, type: 'spring', stiffness: 240, damping: 23 }}
-                  className="relative z-10 w-[76px] h-[76px] rounded-[24px] bg-transparent border border-[#E7E9E1] shadow-[0_12px_36px_rgba(15,23,42,0.10)] flex items-center justify-center"
+                  className="relative z-10 w-[76px] h-[76px] rounded-[24px] bg-white border border-[#E7E9E1] shadow-[0_12px_36px_rgba(15,23,42,0.10)] flex items-center justify-center"
                 >
                   {launching.asset === 'Stocks' && <TrendingUp className="w-9 h-9" style={{ color: launchTheme.accent }} strokeWidth={2.2} />}
                   {launching.asset === 'MF/ETF' && <Briefcase className="w-9 h-9" style={{ color: launchTheme.accent }} strokeWidth={2.1} />}
