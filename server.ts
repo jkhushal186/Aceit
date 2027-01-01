@@ -141,11 +141,18 @@ async function exchangeQuotes():Promise<Map<string,QuotePayload>>{
         put(t.symbol,+t.lastPrice,+t.prevPrice24h,+t.highPrice24h,+t.lowPrice24h,+t.volume24h,Math.floor(json.time/1000),'Bybit Spot');
       }}
     }catch{}
+    if([...pairs].some(p=>!results.has(p)))try {
+      const r=await fetch('https://www.okx.com/api/v5/market/tickers?instType=SPOT',{signal:AbortSignal.timeout(3500)});
+      if(r.ok){const json=await r.json() as any;if(json.code==='0')for(const t of json.data||[]){
+        const symbol=String(t.instId).replace('-','');
+        if(!results.has(symbol))put(symbol,+t.last,+t.open24h,+t.high24h,+t.low24h,+t.vol24h,Math.floor(+t.ts/1000),'OKX Spot');
+      }}
+    }catch{}
     const missing=[...pairs].filter(p=>!results.has(p));
     if(missing.length)try {
-      const r=await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(missing)),{signal:AbortSignal.timeout(4500)});
+      const r=await fetch('https://data-api.binance.vision/api/v3/ticker/24hr',{signal:AbortSignal.timeout(4500)});
       if(r.ok){const ticks=await r.json() as any[];for(const t of ticks){
-        put(t.symbol,+t.lastPrice,+t.openPrice,+t.highPrice,+t.lowPrice,+t.volume,Math.floor(t.closeTime/1000),'Binance Spot');
+        if(!results.has(t.symbol))put(t.symbol,+t.lastPrice,+t.openPrice,+t.highPrice,+t.lowPrice,+t.volume,Math.floor(t.closeTime/1000),'Binance Spot');
       }}
     }catch{}
     exchangeCache={until:Date.now()+7000,quotes:results};
