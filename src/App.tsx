@@ -249,6 +249,7 @@ export default function App() {
 
   const [quoteStatus,setQuoteStatus]=useState('Checking quotes…');
   const lastCheck=useRef(0);
+  const [quoteTimes,setQuoteTimes]=useState<Record<string,number>>({});
   const clock=(time:number)=>new Date(time).toLocaleTimeString('en-GB',{hour12:false});
   // Publish each successful quote batch without waiting for slower markets.
   useEffect(() => {
@@ -307,6 +308,7 @@ export default function App() {
         ];
         const received = await fetchLiveQuotes(symbolList, controller.signal, quotes=>{
         if (!mounted || Object.keys(quotes).length === 0) return;
+        setQuoteTimes(prev=>({...prev,...Object.fromEntries(Object.entries(quotes).map(([key,q])=>[key,q.timestamp*1000]))}));
 
         setIndices((prev) => prev.map((idx) => applyQuote(idx, quotes[getYahooSymbol(idx)])));
         setUsIndices((prev) => prev.map((idx) => applyQuote(idx, quotes[getYahooSymbol(idx)])));
@@ -897,7 +899,7 @@ export default function App() {
           <AssetSelectView quoteStatus={quoteStatus} links={links} setLinks={setLinks}
             selectedAsset={activeAsset}
             marketHeatmap={[...indices, ...usIndices, ...instruments]
-              .filter((item) => item.isLive && Number.isFinite(item.changePercent))
+              .filter((item) => item.isLive && Number.isFinite(item.changePercent) && (item.assetClass!=='Crypto' || item.symbol==='USDT/USD' || Date.now()-(quoteTimes[getYahooSymbol(item)]||0)<180000))
               .sort((a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent))
               .map((item) => ({ symbol: item.symbol, changePercent: item.changePercent }))}
             onSelectAsset={(asset) => {
