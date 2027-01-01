@@ -85,6 +85,7 @@ export function formatCompactVolume(vol: number, fallback: string): string {
 export async function fetchLiveQuotes(
   yahooSymbols: string[],
   signal?: AbortSignal,
+  onBatch?: (quotes: Record<string,LiveQuote>) => void,
 ): Promise<Record<string, LiveQuote>> {
   if (yahooSymbols.length === 0) return {};
   const unique = Array.from(new Set(yahooSymbols));
@@ -93,12 +94,18 @@ export async function fetchLiveQuotes(
   // The API accepts up to 100 symbols per request; larger batches avoid
   // serial round-trips during the initial market sync without exceeding its limit.
   const chunkSize = 100;
-  for (let i = 0; i < unique.length; i += chunkSize) {
+  let offset=0;
+  const worker=async()=>{while(offset<unique.length){
+    const i=offset; offset+=chunkSize;
     if (signal?.aborted) break;
     const chunk = unique.slice(i, i + chunkSize);
+    const request=new AbortController();
+    const abort=()=>request.abort();
+    signal?.addEventListener('abort',abort,{once:true});
+    const timer=setTimeout(abort,16000);
     try {
       const resp = await fetch(`/api/quotes?symbols=${encodeURIComponent(chunk.join(','))}`, {
-        signal,
+        signal:request.signal,
         cache: 'no-store',
         headers: { 'Cache-Control': 'no-cache' },
       });
@@ -106,11 +113,16 @@ export async function fetchLiveQuotes(
       const data = (await resp.json()) as { quotes?: Record<string, LiveQuote> };
       if (data.quotes) {
         Object.assign(merged, data.quotes);
+        if(!signal?.aborted && Object.keys(data.quotes).length) onBatch?.(data.quotes);
       }
     } catch {
-      // Keep running gracefully with existing data on transient errors
+      // Keep prior values for unavailable batches.
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort',abort);
     }
-  }
+  }};
+  await Promise.all([worker(),worker()]);
   return merged;
 }
 
