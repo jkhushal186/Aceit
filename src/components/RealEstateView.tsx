@@ -199,7 +199,27 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
   const goBack=()=>destination==='explore'&&category!=='All'?setCategory('All'):onBack();
   useEffect(()=>{if((direct&&!selected)||(destination==='physicalLand'&&!showLandForm))onBack()},[selected,showLandForm,direct,destination]);
   return (
-  <div className="relative h-full min-h-0 flex flex-col bg-white text-[#1C1917] overflow-hidden">
+  <div className="estate-page relative h-full min-h-0 flex flex-col bg-white text-[#1C1917] overflow-hidden">
+<style>{`
+.estate-page{container-type:inline-size;overflow-wrap:anywhere}
+.estate-page :is(article,article div,header h1,label,input,select,.estate-metrics>div){min-width:0}
+.estate-page :is(input,select){max-width:100%}
+.estate-page button{line-height:1.3;max-width:100%;text-wrap:pretty}
+.estate-page button svg{flex-shrink:0}
+.estate-page .estate-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:8px;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:white}
+.estate-page .estate-actions button{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;min-height:44px;height:auto;padding:10px 8px;white-space:normal}
+.estate-actions button:last-child{grid-column:1/-1}
+.estate-page .estate-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,106px),1fr));gap:12px 8px}
+.estate-page .estate-metrics>div{text-align:left}
+.estate-page .estate-metrics .tabular-nums{font-family:inherit;font-size:13px;line-height:1.4}
+@container (max-width:365px){
+.estate-page .estate-metrics{grid-template-columns:1fr}
+.estate-page .estate-metrics>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 10px}
+.estate-page .estate-metrics>div>:nth-child(3){flex-basis:100%}
+.estate-page article{padding:12px}}
+@container (min-width:500px){.estate-page .estate-actions{grid-template-columns:1fr 1.4fr 1.9fr}.estate-page .estate-actions button:last-child{grid-column:auto}}
+@media(max-height:520px){.estate-page .estate-actions{padding-block:6px}.estate-page .estate-actions button{min-height:34px;padding-block:5px}}
+`}</style>
     {!selected&&!showLandForm&&!sellTarget&&!direct&&destination!=='physicalLand'&&<>
     <header className="shrink-0 flex items-center justify-between border-b px-4 py-3"><h1 className="font-bold text-lg">{title}</h1><button type="button" className="p-2 text-xs font-semibold" onClick={goBack}>Back</button></header>
     {destination==='positions'?(
@@ -209,20 +229,21 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
             <div className="min-w-0 flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-[#E8F3EE] text-[#176B4D] flex items-center justify-center"><Building2 className="w-4.5 h-4.5" /></div>
               <div className="min-w-0"><p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#718078]">Portfolio</p><h2 className="text-[15px] font-bold leading-tight text-[#202923]">My Holdings <span className="text-[11px] font-semibold text-[#8A938D]">· {owned.length} assets</span></h2></div>
-            </div>
+
             <div className="flex items-center gap-2"><span className="hidden sm:inline text-[10px] font-medium text-[#7A847D] whitespace-nowrap">Everything you buy appears here</span><span className="text-[10px] font-semibold text-[#718078]">Property assets</span></div>
           </div>
-          {owned.length ? (
+<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 pb-3">
             <div className="grid grid-flow-col auto-cols-[minmax(240px,1fr)] sm:auto-cols-[minmax(280px,1fr)] lg:auto-cols-[minmax(320px,1fr)] gap-3 overflow-x-auto no-scrollbar pb-1">
               {owned.map((p) => (
                 <article key={p.id} className="min-w-0 rounded-xl bg-[#FAFCFA] border border-[#E3EAE5] px-3.5 py-2.5">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#39765B]">{p.category || 'Property'}</span>
-                    <span className="text-[9px] font-bold rounded-full bg-[#E8F3EE] text-[#176B4D] px-2 py-1">Owned</span>\n                    <button type="button" onClick={() => { setSellTarget(p); setSellQuantity(String(Math.max(1, Number(p.quantity || 1)))); }} className="text-[10px] font-bold rounded-lg border border-[#E7C9C5] bg-white text-[#B42318] px-2.5 py-1 hover:bg-[#FFF5F4]">Sell</button>
+                    <span className="text-[9px] font-bold rounded-full bg-[#E8F3EE] text-[#176B4D] px-2 py-1">Owned</span>
+                    <button type="button" onClick={() => { setSellTarget(p); setSellQuantity(String(Math.max(1, Number(p.quantity || 1)))); }} className="text-[10px] font-bold rounded-lg border border-[#E7C9C5] bg-white text-[#B42318] px-3 py-2 hover:bg-[#FFF5F4]">Sell</button>
                   </div>
-                  <div className="mt-1 text-[12px] font-bold text-[#252D28] truncate">{p.name}</div>
-                  <div className="mt-0.5 text-[10px] text-[#7C8780] truncate">{p.location ? `${p.location}, ${p.city || ''}` : 'Real estate investment'}</div>
-                  <div className="mt-2 grid grid-cols-3 gap-2 border-t border-[#E8EEE9] pt-2">
+                  <div className="mt-1 text-[12px] font-bold text-[#252D28] whitespace-normal break-words">{p.name}</div>
+                  <div className="mt-0.5 text-[10px] text-[#7C8780] whitespace-normal break-words">{p.location ? `${p.location}, ${p.city || ''}` : 'Real estate investment'}</div>
+                  <div className="mt-2 estate-metrics border-t border-[#E8EEE9] pt-2">
                     <div><div className="text-[8px] text-[#89938C]">Quantity</div><div className="text-[11px] font-bold tabular-nums">{p.quantity || 1}</div></div>
                     <div><div className="text-[8px] text-[#89938C]">Avg. buy</div><div className="text-[11px] font-bold tabular-nums">₹{(p.averagePrice || 0).toLocaleString('en-IN',{maximumFractionDigits:2})}</div></div>
                     <div><div className="text-[8px] text-[#89938C]">Invested</div><div className="text-[11px] font-bold tabular-nums">₹{(p.totalValue || 0).toLocaleString('en-IN',{maximumFractionDigits:0})}</div></div>
@@ -336,7 +357,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
                     <div className="space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="flex items-center gap-2 text-[11px] font-semibold text-[#78716C]">
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[#78716C]">
                             <span style={{ color: item.accentColor }}>{item.category}</span>
                             <span>·</span>
                             <span>{item.status}</span>
@@ -350,9 +371,9 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
                           <h2 className="text-[16.5px] font-bold text-[#1C1917] leading-snug mt-1 group-hover:text-[#78350F] transition-colors">
                             {item.name}
                           </h2>
-                          <div className="flex items-center gap-1 text-[12px] text-[#78716C] mt-0.5 truncate">
+                          <div className="flex items-center gap-1 text-[12px] text-[#78716C] mt-0.5 whitespace-normal break-words">
                             <MapPin className="w-3.5 h-3.5 shrink-0" />
-                            <span className="truncate">
+                            <span className="whitespace-normal break-words">
                               {item.location}, {item.city}
                             </span>
                           </div>
@@ -376,7 +397,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
                     </div>
 
                     {/* Clean Horizontal Metrics Rule */}
-                    <div className="pt-3 border-t border-[#F0EDE8] grid grid-cols-3 gap-2">
+                    <div className="pt-3 border-t border-[#F0EDE8] estate-metrics">
                       <div>
                         <div className="text-[10.5px] font-medium text-[#78716C]">Price</div>
                         <div className="text-[14px] font-bold font-mono tabular-nums text-[#1C1917] mt-0.5">
@@ -417,22 +438,22 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
       {sellTarget && (
         <div className="absolute inset-0 z-[70] bg-white flex items-start justify-center overflow-y-auto" onClick={() => setSellTarget(null)}>
           <div className="w-full max-w-[400px] rounded-t-[22px] sm:rounded-[22px] bg-white p-5 shadow-none" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#B42318]">Portfolio action</p><h3 className="text-[18px] font-bold mt-1">Sell holding</h3><p className="text-[12px] text-[#78716C] mt-1">{sellTarget.name}</p></div><button type="button" onClick={() => setSellTarget(null)} className="w-8 h-8 rounded-full hover:bg-[#F5F5F4] flex items-center justify-center"><X className="w-4 h-4"/></button></div>
+            <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#B42318]">Portfolio action</p><h3 className="text-[18px] font-bold mt-1">Sell holding</h3><p className="text-[12px] text-[#78716C] mt-1">{sellTarget.name}</p></div><button type="button" onClick={() => setSellTarget(null)} className="shrink-0 w-8 h-8 rounded-full hover:bg-[#F5F5F4] flex items-center justify-center"><X className="w-4 h-4"/></button></div>
             <div className="mt-4"><label className="text-[11px] font-semibold text-[#57534E]">Quantity to sell (held: {Math.max(1, Number(sellTarget.quantity || 1))})</label><input type="number" min="1" max={Math.max(1, Number(sellTarget.quantity || 1))} step="1" value={sellQuantity} onChange={(e) => setSellQuantity(e.target.value)} className="mt-1 w-full h-11 rounded-lg border border-[#E7E5E0] px-3 text-[13px] outline-none focus:border-[#B42318]"/></div>
             <p className="mt-3 rounded-lg bg-[#FFF7F6] p-3 text-[10.5px] leading-relaxed text-[#8D514B]">This updates your demo holdings only. It does not place a real property or market sell order.</p>
-            <div className="mt-4 flex gap-2"><button type="button" onClick={() => setSellTarget(null)} className="flex-1 h-10 rounded-lg border border-[#E7E5E0] text-[12px] font-semibold">Cancel</button><button type="button" onClick={confirmSell} className="flex-1 h-10 rounded-lg bg-[#B42318] text-white text-[12px] font-bold hover:bg-[#912018]">Confirm Sell</button></div>
+            <div className="mt-4 flex gap-2"><button type="button" onClick={() => setSellTarget(null)} className="flex-1 min-h-11 px-2 py-2 rounded-lg border border-[#E7E5E0] text-[12px] font-semibold">Cancel</button><button type="button" onClick={confirmSell} className="flex-1 min-h-11 px-2 py-2 rounded-lg bg-[#B42318] text-white text-[12px] font-bold hover:bg-[#912018]">Confirm Sell</button></div>
           </div>
         </div>
       )}
       {showLandForm && (
         <div className="absolute inset-0 z-[60] bg-white flex items-start justify-center overflow-y-auto" onClick={() => setShowLandForm(false)}>
           <div className="w-full max-w-[540px] h-full max-h-full overflow-y-auto rounded-t-[24px] sm:rounded-[22px] bg-white p-5 shadow-none" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start justify-between gap-3 mb-4"><div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#176B4D]">My Holdings</p><h3 className="text-[19px] font-bold mt-1">Add Physical Land</h3><p className="text-[11px] text-[#78716C] mt-1">Enter registry identifiers to attach the land record.</p></div><button type="button" onClick={() => setShowLandForm(false)} className="w-8 h-8 rounded-full hover:bg-[#F5F5F4] flex items-center justify-center"><X className="w-4 h-4"/></button></div>
+            <div className="flex items-start justify-between gap-3 mb-4"><div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#176B4D]">My Holdings</p><h3 className="text-[19px] font-bold mt-1">Add Physical Land</h3><p className="text-[11px] text-[#78716C] mt-1">Enter registry identifiers to attach the land record.</p></div><button type="button" onClick={() => setShowLandForm(false)} className="shrink-0 w-8 h-8 rounded-full hover:bg-[#F5F5F4] flex items-center justify-center"><X className="w-4 h-4"/></button></div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {([{key:'name',label:'Property / Land name',placeholder:'Name on registered deed'},{key:'registrationNo',label:'Registration / Deed number',placeholder:'Registration number'},{key:'reraNo',label:'RERA number (if applicable)',placeholder:'RERA ID'},{key:'mobile',label:'Registered mobile number',placeholder:'10-digit mobile'},{key:'area',label:'Land area',placeholder:'e.g. 2,400 sq.ft'},{key:'location',label:'Address / locality',placeholder:'Village, ward, locality'},{key:'city',label:'City / District',placeholder:'District, State'},{key:'value',label:'Purchase value (₹)',placeholder:'0'}] as const).map((f) => <label key={f.key} className="block"><span className="text-[11px] font-semibold text-[#57534E]">{f.label}</span><input value={landForm[f.key]} onChange={(e) => setLandForm((p) => ({...p,[f.key]:e.target.value}))} placeholder={f.placeholder} inputMode={f.key==='mobile'||f.key==='value'?'numeric':'text'} className="mt-1 w-full h-10 rounded-lg border border-[#E7E5E0] px-3 text-[12px] outline-none focus:border-[#176B4D]"/></label>)}
             </div>
             <div className="mt-4 rounded-xl bg-[#F7F8F5] border border-[#E7EAE4] p-3"><p className="text-[11px] font-semibold text-[#34443A]">Registry verification & auto-fill</p><p className="text-[10.5px] leading-relaxed text-[#737D75] mt-1">The app can store these details now. Sending an OTP to the registered mobile and fetching deed / RERA records automatically needs an authorised land-record or RERA API and an SMS OTP provider. Those services are not connected yet, so this form will not claim to verify ownership.</p></div>
-            <button type="button" onClick={addPhysicalLand} className="mt-4 w-full h-11 rounded-xl bg-[#176B4D] hover:bg-[#12583F] text-white text-[13px] font-bold">Add land to Holdings</button>
+            <button type="button" onClick={addPhysicalLand} className="mt-4 w-full min-h-11 px-3 py-3 rounded-xl bg-[#176B4D] hover:bg-[#12583F] text-white text-[13px] font-bold">Add land to Holdings</button>
           </div>
         </div>
       )}
@@ -473,9 +494,9 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
             </div>
 
             {/* Body */}
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+            <div className="flex-1 overflow-y-auto min-h-0 px-4 py-4 space-y-5">
               {/* Key Metrics */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pb-4 border-b border-[#F0EDE8]">
+              <div className="grid grid-cols-2 gap-3 pb-4 border-b border-[#F0EDE8]">
                 <div>
                   <div className="text-[11px] text-[#78716C]">Price</div>
                   <div className="text-[15px] font-bold font-mono tabular-nums mt-0.5">
@@ -508,7 +529,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
 
               {/* Quick Yield & 5Y Return Estimator */}
               <div className="rounded-2xl bg-[#FAF9F5] border border-[#E7E5E0] p-4 space-y-3">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[12.5px] font-bold text-[#1C1917] inline-flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-[#78350F]" />
                     Return Estimator
@@ -526,7 +547,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
                   onChange={(e) => setInvestAmount(Number(e.target.value))}
                   className="w-full accent-[#78350F] cursor-pointer"
                 />
-                <div className="grid grid-cols-3 gap-2 pt-1 text-[12px]">
+                <div className="estate-metrics pt-1 text-[12px]">
                   <div>
                     <div className="text-[#78716C] text-[10.5px]">Monthly Rent</div>
                     <div className="font-bold font-mono tabular-nums">
@@ -566,7 +587,7 @@ export const RealEstateView: React.FC<RealEstateViewProps> = ({
             </div>
 
             {/* Footer CTA */}
-            <div className="px-5 py-3.5 border-t border-[#F0EDE8] flex items-center gap-2.5 shrink-0 pb-[max(env(safe-area-inset-bottom,14px),14px)]">
+<div className="estate-actions border-t border-[#F0EDE8] shrink-0">
               <button
                 type="button"
                 onClick={(e) => toggleSave(selected.id, e)}
