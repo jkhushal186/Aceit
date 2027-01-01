@@ -2,7 +2,6 @@ import { REAL_ESTATE_LISTINGS as listings } from '../data/realEstateData';
 import { RealEstateView } from './RealEstateView';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  MapPin, List, SlidersHorizontal, Coins, Calculator, Globe, Layers, ScrollText, TrendingUp, ChartNoAxesCombined,
   ArrowDown,
   ArrowUp,
   ArrowUpRight,
@@ -1512,11 +1511,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       className="relative pointer-events-auto" style={{ width: "min(400px, calc(100vw - 28px))", aspectRatio: "400 / 144" }}
                       onMouseLeave={() => setSelectedFanId(null)}
                       >
-                      {fanItems.map(({ id, label, shortLabel, angle, delayMs }, i) => {
-                      const Glyph = estate ? [MapPin,SlidersHorizontal,List][i] : ({
-                        Options:CandlestickChart, IPO:TrendingUp, Portfolio:Briefcase, Commodities:Coins, Screener:SlidersHorizontal,
-                        Altcoins:Coins, Futures:ChartNoAxesCombined, 'SIP Calc':Calculator, NFOs:Layers, Bonds:ScrollText, 'US IPOs':Globe, ETFs:Layers
-                      } as Record<string,typeof Briefcase>)[shortLabel] || Briefcase;
+                      {fanItems.map(({ id, label, shortLabel, angle, delayMs, Icon }) => {
                       const ink=isDark?'#9ff0db':'#105747';
                       const isSelected = selectedFanId === id;
                       const hasSelection = selectedFanId !== null;
@@ -1559,8 +1554,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           stroke={ink} strokeOpacity={isSelected?1:.56} strokeWidth={isSelected?2.8:1.6} fill={ink} fillOpacity={isSelected ? .16 : .045}/>
                       </svg>
                       <span style={{transform:'rotate('+(-angle)+'deg)',color:ink}}
-                        className="absolute top-[27%] -mt-4 flex flex-col items-center gap-1">
-                        <Glyph size={20} strokeWidth={1.85}/>
+                        className="absolute top-[24%] -mt-4 flex flex-col items-center gap-0.5">
+                        <span className="w-[clamp(25px,6.6vw,34px)] aspect-square [&_svg]:w-full [&_svg]:h-full [&_img]:w-full [&_img]:h-full"><Icon /></span>
                         <span style={{fontSize:'clamp(8px,2.3vw,9.5px)'}} className="font-semibold leading-tight whitespace-nowrap">{shortLabel}</span>
                       </span>
                       </button>
