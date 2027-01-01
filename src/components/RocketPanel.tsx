@@ -33,6 +33,7 @@ interface RocketPanelProps {
   showArrows: boolean;
   onSelectSectorStock: (stockId: string) => void;
   onOpenSector: (sector: SectorInfo) => void;
+  estateMode?: boolean;
   onOpenPositions: () => void;
   totalGain: number;
   totalGainPercent: number;
@@ -92,6 +93,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
   positionsCount,
   positionRows = [],
   currency = '₹',
+  estateMode=false, onOpenPositions,
   onSquareOffAll,
   boostFire = false,
   compact = false,
@@ -431,13 +433,13 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           <polygon
             points="160,4 10,308 106,264 160,348"
             fill={`url(#${wingLeftId})`}
-            onClick={() => !showStack && !didDragRef.current && rotateToSlot(positionsSlideIdx, 1)}
+            onClick={() => !showStack && !didDragRef.current && (estateMode?onOpenPositions():rotateToSlot(positionsSlideIdx, 1))}
             className={!showStack ? 'cursor-pointer' : ''}
           />
           <polygon
             points="160,4 310,308 214,264 160,348"
             fill={`url(#${wingRightId})`}
-            onClick={() => !showStack && !didDragRef.current && rotateToSlot(positionsSlideIdx, 1)}
+            onClick={() => !showStack && !didDragRef.current && (estateMode?onOpenPositions():rotateToSlot(positionsSlideIdx, 1))}
             className={!showStack ? 'cursor-pointer' : ''}
           />
 
@@ -582,7 +584,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
         ) : (
           <button
             type="button"
-            onClick={() => !didDragRef.current && rotateToSlot(positionsSlideIdx, 1)}
+            onClick={() => !didDragRef.current && (estateMode?onOpenPositions():rotateToSlot(positionsSlideIdx, 1))}
             className="pointer-events-auto absolute inset-0 overflow-hidden flex flex-col items-center justify-end pb-[24%] px-3 text-center cursor-pointer active:scale-97 transition-transform"
             style={{ clipPath: "polygon(50% 1%, 3.1% 86.5%, 33.1% 74.2%, 50% 97.8%, 66.9% 74.2%, 96.9% 86.5%)" }}
             aria-label="Flip triangle to inspect open positions row-wise"
@@ -593,7 +595,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
               ) : (
                 <TrendingDown className="w-2.5 h-2.5 text-[#FCA5A5]" />
               )}
-              <span>Total Gain</span>
+              <span>{estateMode?'Holdings value':'Total Gain'}</span>
             </span>
 
             <div className="text-[22px] font-extrabold font-mono tabular-nums text-white leading-none drop-shadow-sm mt-0.5">
@@ -635,7 +637,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
             <span className="inline-flex max-w-[94%] min-w-0 flex-wrap items-center justify-center gap-x-1 gap-y-0.5 text-[7.5px] leading-[1.15] font-semibold text-white/90 mt-1 text-center">
               <RotateCw className="w-2.5 h-2.5 shrink-0" />
               <span className="min-w-0 text-center whitespace-normal break-words">
-                {positionsCount} {positionsCount === 1 ? 'Holding' : 'Holdings'} · Tap to flip
+                {positionsCount} {positionsCount === 1 ? 'Holding' : 'Holdings'} · {estateMode?'View':'Tap to flip'}
               </span>
             </span>
           </button>
@@ -840,7 +842,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
           onClick={() => !didDragRef.current && onOpenSector(sec)}
           className="pointer-events-auto absolute inset-0 cursor-pointer active:scale-[0.99] transition-transform"
           style={{ clipPath: "polygon(50% 1%, 3.1% 86.5%, 33.1% 74.2%, 50% 97.8%, 66.9% 74.2%, 96.9% 86.5%)" }}
-          aria-label={`Open ${sec.name} stocks sorted by gain`}
+          aria-label={estateMode?'Browse '+sec.name:'Open '+sec.name+' stocks sorted by gain'}
         />
         <div className="pointer-events-none absolute inset-0 z-[1] flex flex-col items-center justify-center text-center min-w-0 max-h-full overflow-hidden px-[23%] pt-[4%] pb-[12%] gap-y-[clamp(1px,0.35svh,3px)]">
           <span className="inline-flex max-w-full min-w-0 items-center justify-center gap-0.5 px-1.5 py-[2px] rounded-full bg-black/30 backdrop-blur-xs text-white text-[clamp(5.5px,1.45vw,7px)] font-extrabold uppercase tracking-tight whitespace-nowrap shrink-0">
@@ -859,7 +861,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
             <circle cx={spark.last.x} cy={spark.last.y} r="3.4" fill="#FFFFFF" stroke={palette.line} strokeWidth="1.5" />
           </svg>
           <div className="w-full min-w-0 max-w-full whitespace-normal break-words [overflow-wrap:anywhere] text-[clamp(5px,1.35vw,6.5px)] font-mono tabular-nums font-bold text-white leading-tight text-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]">
-            {sec.advances} Adv · {sec.declines} Decline
+            {estateMode?sec.advances+' listings · Yield':sec.advances+' Adv · '+sec.declines+' Decline'}
           </div>
           <div className="w-full min-w-0 max-w-full whitespace-normal break-words text-[clamp(5px,1.3vw,6px)] font-semibold text-white leading-tight text-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]">
             Tap to view more
@@ -875,7 +877,7 @@ export const RocketPanel: React.FC<RocketPanelProps> = ({
     if (slide.kind === 'home') {
       return renderRocketHomeFace(faceKey);
     }
-    if (slide.kind === 'positions') {
+    if (slide.kind === 'positions') { if(estateMode)return renderRocketHomeFace(faceKey);
       return renderPositionsFace(faceKey);
     }
     return renderSectorTriangle(slide, faceKey, slotIdx);
